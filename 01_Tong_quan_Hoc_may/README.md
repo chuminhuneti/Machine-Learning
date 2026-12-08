@@ -1,4 +1,4 @@
-# 01. Giới thiệu về Học máy
+# 01. Tổng quan về Học máy
 
 ## 1. Giới thiệu
 Tài liệu, bản minh họa tương tác và mã nguồn cho Bài 1 của giáo trình Học máy. Bài này xây dựng khung khái niệm chung; từ Bài 2 đến Bài 11, mỗi bài áp dụng khung đó cho một họ mô hình cụ thể.
@@ -29,7 +29,7 @@ Thực hiện một quy trình học máy hoàn chỉnh bằng Python và scikit
 
 | Thư mục | Nội dung |
 |---|---|
-| `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Linear_Regression.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/02_Linear_Regression/notebooks/Linear_Regression.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/02_Linear_Regression/notebooks/Linear_Regression.ipynb) |
+| `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Bai1_Gioi_thieu_ve_Hoc_may.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/02_Linear_Regression/notebooks/Bai1_Gioi_thieu_ve_Hoc_may.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/02_Linear_Regression/notebooks/Linear_Regression.ipynb) |
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/hoi_quy_tuyen_tinh_minh_hoa.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Linear_Regression.pdf) |
 | `html/` | Bài giảng trực tuyến: [Xem minh họa Linear Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/02_Linear_Regression/html/Linear_Regression_tung_buoc.html) |
