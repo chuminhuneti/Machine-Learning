@@ -30,9 +30,9 @@ Thực hiện một quy trình học máy hoàn chỉnh bằng Python và scikit
 | Thư mục | Nội dung |
 |---|---|
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Bai1_Gioi_thieu_ve_Hoc_may.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/01_Tong_quan_Hoc_may/notebooks/Bai1_Gioi_thieu_ve_Hoc_may.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/01_Tong_quan_Hoc_may/notebooks/Bai1_Gioi_thieu_ve_Hoc_may.ipynb) |
-| `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/hoi_quy_tuyen_tinh_minh_hoa.py) |
-| `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Linear_Regression.pdf) |
-| `html/` | Bài giảng trực tuyến: [Xem minh họa Linear Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/02_Linear_Regression/html/Linear_Regression_tung_buoc.html) |
+| `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/bai1_gioi_thieu_hoc_may.py) |
+| `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Bai1_Gioi_thieu_ve_Hoc_may.pdf) |
+| `html/` | Bài giảng trực tuyến: [Xem minh họa Linear Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/01_Tong_quan_Hoc_may/html/bai1_hoc_may_minh_hoa.html) |
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Linear_Regressiom_Slides.pdf) |
 
 
