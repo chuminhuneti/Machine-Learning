@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 1. Giới thiệu về học máy: bản minh họa trực quan</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--muted:#59636e;--card:#f6f8fa;--accent:#0b5cad;--border:#d0d7de;--code:#f3f5f7;--warn:#fff8e1;--ok:#1a7f37;--bad:#cf222e}
+[data-theme="dark"]{--bg:#0f1318;--fg:#e6e9ee;--muted:#9aa5b1;--card:#171c23;--accent:#6cb2ff;--border:#2f3844;--code:#171c23;--warn:#2b2614;--ok:#56d364;--bad:#ff7b72}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--fg:#e6e9ee;--muted:#9aa5b1;--card:#171c23;--accent:#6cb2ff;--border:#2f3844;--code:#171c23;--warn:#2b2614;--ok:#56d364;--bad:#ff7b72}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:290px;overflow-y:auto;padding:18px 16px 40px;background:var(--card);border-right:1px solid var(--border);font-size:14px}
+#sidebar h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+#sidebar ul{list-style:none;margin:0;padding:0}
+#sidebar a{color:var(--fg);text-decoration:none;display:block;padding:4px 6px;border-radius:5px;font-weight:600}
+#sidebar a:hover{background:var(--border)}
+main{margin-left:290px;padding:30px 44px 80px;max-width:1040px}
+h1,h2,h3{line-height:1.3}
+header h1{font-size:2.05rem;margin:0 0 .3em}
+header p{color:var(--muted);margin:0 0 1.2em;font-size:1.05rem}
+main section>h1{margin-top:2.4em;padding-top:.6em;border-top:2px solid var(--border);font-size:1.6rem}
+main h2{margin-top:1.6em;font-size:1.2rem}
+a{color:var(--accent)}
+table{border-collapse:collapse;margin:1em 0;display:block;overflow-x:auto;font-size:.93rem}
+th,td{border:1px solid var(--border);padding:5px 10px}th{background:var(--card)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 4px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.45}pre code{background:none;padding:0}
+math{font-size:1.08em}
+.st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.st span{border:2px solid var(--border);background:var(--bg);border-radius:8px;padding:5px 10px;font-size:.88rem;opacity:.6}
+.st span.on{border-color:#e36209;opacity:1;font-weight:700;box-shadow:0 0 0 3px rgba(227,98,9,.25)}
+.st span.pass{opacity:1;border-color:var(--ok)}
+.t4{font-size:.88rem;margin:6px 0}.t4 td,.t4 th{padding:3px 10px;text-align:right}
+#hist4{font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:120px;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-top:6px}
+.eq{display:block;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:1.15rem;margin:.8em 0;overflow-x:auto}
+details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:.2em 1em}
+details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent)}
+.keybox{border:1px solid var(--accent);border-left-width:5px;border-radius:8px;padding:.6em 1em;margin:1em 0;background:var(--card)}
+.warnbox{border:1px solid #e0b000;border-left-width:5px;border-radius:8px;padding:.6em 1em;margin:1em 0;background:var(--warn)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:.6em 0}
+.flow span{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:6px 12px;font-size:.92rem}
+.flow b.out{color:var(--ok)}.flow i{font-style:normal;color:var(--muted)}
+.flow .rule{border-color:var(--accent);color:var(--accent);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1em 0}
+.grid3>div{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--card);font-size:.93rem}
+.grid3 b{display:block;margin-bottom:2px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:.85rem;color:#fff;margin:.8em 0}
+.bar div{display:flex;align-items:center;justify-content:center}
+.demo{border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:1.6em 0;background:var(--card)}
+.demo-title{font-weight:700;font-size:1.05rem;margin-bottom:8px;color:var(--accent)}
+.demo canvas{max-width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0;font-size:.92rem}
+.ctrl label{display:flex;gap:6px;align-items:center}.ctrl input[type=range]{width:160px}
+.ctrl button{font:inherit;padding:3px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.info{font-size:.92rem;color:var(--muted);min-height:2.6em}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;max-width:460px;font-size:.92rem;text-align:center}
+.cm div{padding:6px}.cm .h{color:var(--muted)}
+.cm .tp,.cm .tn{background:rgba(26,127,55,.2);border-radius:6px}.cm .fp,.cm .fn{background:rgba(207,34,46,.2);border-radius:6px}
+.meter{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.meter div{border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:6px 14px;text-align:center}
+.meter b{display:block;font-size:1.25rem;color:var(--accent)}
+#themebtn{position:fixed;top:12px;right:14px;z-index:10;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px}
+#menubtn{display:none;position:fixed;top:12px;left:12px;z-index:11;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 10px;cursor:pointer}
+@media (max-width:980px){#sidebar{transform:translateX(-100%);transition:transform .2s;z-index:12;width:280px}#sidebar.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.4)}main{margin-left:0;padding:56px 18px 60px}#menubtn{display:block}.grid3{grid-template-columns:1fr}}
+@media print{#sidebar,#themebtn,#menubtn{display:none}main{margin:0;max-width:none}.demo{break-inside:avoid}}
+</style>
+</head>
+<body>
+<button id="menubtn">☰ Mục lục</button>
+<button id="themebtn">◐ Sáng/Tối</button>
+<div id="sidebar"><h2>Mục lục</h2>
+<ul>
+<li><a href="#m1">1. Từ lập trình truyền thống đến học máy</a></li>
+<li><a href="#m2">2. Dữ liệu và cách biểu diễn</a></li>
+<li><a href="#m3">3. Các dạng bài toán và mô hình</a></li>
+<li><a href="#m4">4. Khung huấn luyện</a></li>
+<li><a href="#m5">5. Khái quát hóa và đánh giá</a></li>
+<li><a href="#m6">6. Quy trình và thực hành Python</a></li>
+<li><a href="#m7">Tóm tắt toàn bài</a></li>
+</ul></div>
+<main>
+<header>
+<h1>Bài 1. Giới thiệu về học máy: bản minh họa trực quan</h1>
+<p>Tóm tắt 6 mục của bài giảng: sơ đồ, công thức, bảng, mã Python và 4 demo tương tác</p>
+</header>
+<div class="keybox"><p><strong>Cách dùng trang này.</strong> Mục lục bên trái dẫn đến từng mục (1 đến 6). Có <strong>4 demo tương tác</strong> chạy ngay trong trình duyệt, không cần mạng: <em>Demo 1</em> ở mục 4 (hạ gradient và tốc độ học η) và <em>Demo 3</em> và <em>Demo 4</em> ở mục 4.4 (GD, momentum, Adam; vòng lặp huấn luyện từng bước) và <em>Demo 2</em> ở mục 5 (ma trận nhầm lẫn và các thang đo). Mã Python nằm trong khung <strong>“Xem mã”</strong> (bấm để mở). Số liệu giả định lấy theo bài giảng.</p></div>
+
+<section id="m1"><h1>1. Từ lập trình truyền thống đến học máy</h1>
+<p>Thay vì viết từng quy tắc lọc thư rác, ta <strong>cho máy xem nhiều email đã gán nhãn</strong> rồi để máy tự rút ra quy tắc. Đó là ý tưởng cốt lõi của học máy.</p>
+<h2>1.1. Hai luồng xử lý</h2>
+<p><strong>(a) Lập trình truyền thống</strong>: luật là đầu vào.</p>
+<div class="flow"><span>Dữ liệu</span><i>+</i><span class="rule">Luật (con người viết)</span><i>→</i><span>Chương trình</span><i>→</i><span><b class="out">Kết quả</b></span></div>
+<p><strong>(b) Học máy</strong>: luật là đầu ra của quá trình học.</p>
+<div class="flow"><span>Dữ liệu</span><i>+</i><span>Kết quả đã biết (nhãn)</span><i>→</i><span>Thuật toán học</span><i>→</i><span class="rule">Mô hình (luật học được)</span></div>
+<div class="flow"><span>Dữ liệu mới</span><i>→</i><span class="rule">Mô hình</span><i>→</i><span><b class="out">Dự đoán</b></span></div>
+<table><tr><th>Tiêu chí</th><th>Lập trình truyền thống</th><th>Học máy</th></tr>
+<tr><td>Ai tạo ra luật?</td><td>Lập trình viên</td><td>Thuật toán, dựa trên dữ liệu</td></tr>
+<tr><td>Khi bài toán thay đổi</td><td>Sửa luật bằng tay</td><td>Thu thêm dữ liệu, huấn luyện lại</td></tr>
+<tr><td>Độ chính xác</td><td>Tuyệt đối nếu luật đúng</td><td>Có sai số, đo bằng thước đo</td></tr>
+<tr><td>Ví dụ</td><td>Tính tiền điện, tính thuế</td><td>Lọc thư rác, dự đoán giá nhà</td></tr></table>
+<h2>1.2. Định nghĩa học máy (T, E, P) của Mitchell</h2>
+<div class="keybox">Một chương trình <strong>học</strong> từ <strong>kinh nghiệm E</strong> đối với <strong>nhiệm vụ T</strong> và <strong>thước đo P</strong>, nếu hiệu quả khi làm T, đo bằng P, được cải thiện khi E tăng lên.</div>
+<div class="grid3"><div><b>T: nhiệm vụ</b>Việc muốn máy làm: dự đoán số, gán nhãn.</div><div><b>E: kinh nghiệm</b>Dữ liệu để học: các mẫu kèm kết quả đã biết.</div><div><b>P: thước đo</b>Con số cho biết làm tốt đến đâu.</div></div>
+<table><tr><th>Bài toán</th><th>T</th><th>E</th><th>P</th></tr>
+<tr><td>Lọc thư rác</td><td>Phân loại rác / không rác</td><td>Email đã gán nhãn</td><td>Tỷ lệ phân loại đúng</td></tr>
+<tr><td>Dự đoán giá nhà</td><td>Dự đoán giá bán</td><td>Giao dịch trước đây</td><td>Sai số trung bình</td></tr>
+<tr><td>Đậu hay rớt</td><td>Dự đoán kết quả cuối kỳ</td><td>Hồ sơ các khóa trước</td><td>Tỷ lệ dự đoán đúng</td></tr></table>
+<div class="warnbox"><strong>Lưu ý.</strong> “Tăng hiệu quả” phải hiểu là tăng trên <strong>dữ liệu chưa thấy</strong>. Hiệu quả trên dữ liệu huấn luyện có thể tăng mãi mà mô hình vẫn quá khớp.</div>
+<h2>1.3. AI, học máy, học sâu và khoa học dữ liệu</h2>
+<p>Ba vòng lồng nhau: <strong>AI ⊃ Học máy ⊃ Học sâu</strong>. Khoa học dữ liệu là lĩnh vực cắt ngang: dùng học máy như một công cụ, bên cạnh thống kê, cơ sở dữ liệu và kiến thức chuyên môn.</p>
+<svg viewBox="0 0 520 210" style="max-width:520px;width:100%" role="img" aria-label="AI chứa học máy chứa học sâu">
+<ellipse cx="190" cy="105" rx="180" ry="95" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="190" y="30" text-anchor="middle" fill="var(--fg)" font-size="14">Trí tuệ nhân tạo</text>
+<ellipse cx="190" cy="125" rx="125" ry="65" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="190" y="82" text-anchor="middle" fill="var(--fg)" font-size="14">Học máy</text>
+<ellipse cx="190" cy="140" rx="70" ry="32" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="190" y="144" text-anchor="middle" fill="var(--fg)" font-size="14">Học sâu</text>
+<ellipse cx="400" cy="115" rx="105" ry="60" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 4"/><text x="415" y="112" text-anchor="middle" fill="var(--fg)" font-size="13">Khoa học</text><text x="415" y="130" text-anchor="middle" fill="var(--fg)" font-size="13">dữ liệu</text></svg>
+<h2>1.4. Hai ví dụ xuyên suốt</h2>
+<table><tr><th colspan="5">Giá nhà (hồi quy), số liệu giả định</th></tr><tr><th>Nhà</th><th>Diện tích (m²)</th><th>Phòng ngủ</th><th>Cách TT (km)</th><th>Giá (tỷ)</th></tr>
+<tr><td>1</td><td>45</td><td>1</td><td>8</td><td>1,9</td></tr><tr><td>2</td><td>60</td><td>2</td><td>5</td><td>3,2</td></tr><tr><td>3</td><td>80</td><td>3</td><td>3</td><td>5,1</td></tr><tr><td>4</td><td>120</td><td>4</td><td>2</td><td>9,0</td></tr></table>
+<table><tr><th colspan="5">Đậu hay rớt (phân loại nhị phân), số liệu giả định</th></tr><tr><th>SV</th><th>Giờ tự học</th><th>Đi học (%)</th><th>Giữa kỳ</th><th>Kết quả</th></tr>
+<tr><td>1</td><td>4</td><td>60</td><td>4,5</td><td>Rớt (0)</td></tr><tr><td>2</td><td>8</td><td>85</td><td>6,5</td><td>Đậu (1)</td></tr><tr><td>3</td><td>12</td><td>95</td><td>8,0</td><td>Đậu (1)</td></tr><tr><td>4</td><td>3</td><td>50</td><td>5,0</td><td>Rớt (0)</td></tr></table>
+<h2>1.5. Khi nào nên dùng học máy?</h2>
+<table><tr><th>Tình huống</th><th>Dùng?</th><th>Lý do</th></tr>
+<tr><td>Tính tiền điện theo bậc giá</td><td style="color:var(--bad)">Không</td><td>Luật rõ ràng, cần chính xác tuyệt đối</td></tr>
+<tr><td>Lọc thư rác</td><td style="color:var(--ok)">Có</td><td>Luật khó viết, thủ đoạn thay đổi, có nhiều nhãn</td></tr>
+<tr><td>Dự đoán giá nhà</td><td style="color:var(--ok)">Có</td><td>Nhiều yếu tố tác động lẫn nhau, có dữ liệu cũ</td></tr>
+<tr><td>Kiểm tra số nguyên tố</td><td style="color:var(--bad)">Không</td><td>Có thuật toán chính xác, đơn giản</td></tr>
+<tr><td>Cảnh báo SV có nguy cơ rớt</td><td style="color:var(--ok)">Có, có điều kiện</td><td>Cần kiểm tra thiên lệch; dự đoán chỉ để hỗ trợ</td></tr></table>
+</section>
+
+<section id="m2"><h1>2. Dữ liệu và cách biểu diễn dữ liệu</h1>
+<p>Mỗi <strong>dòng</strong> là một <strong>mẫu</strong>, mỗi <strong>cột</strong> là một <strong>đặc trưng</strong>, cột cần dự đoán là <strong>nhãn</strong>. Có nhãn: học có giám sát; không nhãn: học không giám sát.</p>
+<h2>2.1. Vector và ma trận</h2>
+<p>Với bảng giá nhà (n = 4, d = 3), thêm cột 1 cho hệ số chặn. <strong>Quy ước:</strong> chữ hoa in đậm là <em>ma trận</em> (𝐗, 𝐘, 𝐖), chữ thường in đậm là <em>vector</em> (𝐱ᵢ là vector hàng, 𝐰, 𝐲, 𝐲̂ là vector cột), chữ thường nghiêng là <em>vô hướng</em> (n, d, yᵢ, η).</p>
+<span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>𝐗</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>45</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>60</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>80</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>120</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1.5em"/><mi>𝐲</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1,9</mn></mtd></mtr><mtr><mtd><mn>3,2</mn></mtd></mtr><mtr><mtd><mn>5,1</mn></mtd></mtr><mtr><mtd><mn>9,0</mn></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math></span>
+<span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mo>=</mo><mi>𝐗</mi><mi>𝐰</mi></mrow></math></span><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mi>𝐰</mi><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>d</mi></mrow></msub></mrow></math></span>
+<p>Kiểm tra kích thước: <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐗</mi></math> là <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>×</mo><mrow><mo>(</mo><mi>d</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐰</mi></math> là <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mo>(</mo><mi>d</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>×</mo><mn>1</mn></mrow></math>, nên <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝐗</mi><mi>𝐰</mi></mrow></math> là <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>×</mo><mn>1</mn></mrow></math>. Ví dụ 1000 sinh viên, 5 đặc trưng: <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐗</mi></math> là 1000×6, <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐰</mi></math> là 6×1, <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover></math> là 1000×1.</p>
+<h2>2.2. Các kiểu đặc trưng</h2>
+<table><tr><th>Kiểu</th><th>Ví dụ</th><th>Cách đưa vào mô hình</th></tr>
+<tr><td>Số liên tục / số đếm</td><td>Diện tích, số phòng</td><td>Dùng trực tiếp, thường chuẩn hóa</td></tr>
+<tr><td>Hạng mục danh nghĩa</td><td>Quận, mã sinh viên</td><td>One-hot; không gán 0, 1, 2</td></tr>
+<tr><td>Văn bản</td><td>Nội dung email</td><td>Túi từ (đếm tần suất từ)</td></tr>
+<tr><td>Ảnh</td><td>Ảnh 28×28</td><td>784 điểm ảnh, chia cho 255</td></tr></table>
+<h2>2.3. Chuẩn hóa cột diện tích (45, 60, 80, 120)</h2>
+<p>Có μ ≈ 76,25 và σ ≈ 28,15. Chuẩn hóa z-score và min-max:</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>min</mi></msub></mrow><mrow><msub><mi>x</mi><mi>max</mi></msub><mo>−</mo><msub><mi>x</mi><mi>min</mi></msub></mrow></mfrac></mrow></math></span>
+<table><tr><th>Diện tích</th><th>Z-score</th><th>Min-max</th></tr><tr><td>45</td><td>−1,11</td><td>0,00</td></tr><tr><td>60</td><td>−0,58</td><td>0,20</td></tr><tr><td>80</td><td>0,13</td><td>0,47</td></tr><tr><td>120</td><td>1,55</td><td>1,00</td></tr></table>
+<h2>2.4. Chia dữ liệu và rò rỉ dữ liệu</h2>
+<div class="bar"><div style="width:60%;background:#0b5cad">Huấn luyện 60%</div><div style="width:20%;background:#bf8700">Xác thực 20%</div><div style="width:20%;background:#cf222e">Kiểm tra 20%</div></div>
+<div class="grid3"><div><b>Huấn luyện</b>“Bài tập về nhà”: học tham số, tính μ, σ, trung vị.</div><div><b>Xác thực</b>“Bài kiểm tra thử”: chọn mô hình, siêu tham số.</div><div><b>Kiểm tra</b>“Kỳ thi thật”: chỉ dùng một lần ở cuối.</div></div>
+<div class="warnbox"><strong>Quy tắc vàng chống rò rỉ.</strong> Mọi thứ được học từ dữ liệu (trung vị, μ, σ…) chỉ được học từ <strong>tập huấn luyện</strong>. Đừng dùng đặc trưng chứa đáp án (như điểm cuối kỳ), đừng để mẫu trùng giữa các tập, đừng chỉnh mô hình nhiều lần bằng tập kiểm tra.</div>
+</section>
+
+<section id="m3"><h1>3. Các dạng bài toán và phân loại mô hình</h1>
+<table><tr><th>Dạng học</th><th>Dữ liệu</th><th>Mục tiêu</th><th>Ví dụ</th></tr>
+<tr><td><strong>Hồi quy</strong> (có giám sát)</td><td>X, y là số thực</td><td>Dự đoán số</td><td>Giá nhà</td></tr>
+<tr><td><strong>Phân loại</strong> (có giám sát)</td><td>X, y là lớp</td><td>Dự đoán lớp (2 hoặc K lớp)</td><td>Đậu hay rớt, chữ số</td></tr>
+<tr><td><strong>Gom cụm</strong> (không giám sát)</td><td>Chỉ X</td><td>Chia nhóm tương tự</td><td>Phân nhóm khách hàng</td></tr>
+<tr><td><strong>Giảm chiều</strong> (không giám sát)</td><td>Chỉ X</td><td>Ít đặc trưng hơn, giữ thông tin</td><td>Vẽ dữ liệu 2D</td></tr>
+<tr><td>Bán giám sát / tự giám sát / tăng cường</td><td>Ít nhãn / nhãn tự tạo / môi trường</td><td>Chỉ giới thiệu</td><td>Ảnh y khoa, đoán từ bị che, chơi cờ</td></tr></table>
+<p>Mô hình còn được phân loại theo hai tiêu chí độc lập: <strong>tham số / phi tham số</strong> (số tham số cố định hay tăng theo dữ liệu) và <strong>tuyến tính / phi tuyến</strong> (ranh giới thẳng hay cong).</p>
+<h2>Bản đồ mô hình Bài 2 đến Bài 11</h2>
+<table><tr><th>Họ mô hình</th><th>Mô hình</th><th>Bài toán</th></tr>
+<tr><td>Tuyến tính cho hồi quy</td><td>Hồi quy tuyến tính (Bài 2)</td><td>Hồi quy</td></tr>
+<tr><td>Tuyến tính cho phân loại</td><td>Perceptron (3), Logistic (4), Softmax (5)</td><td>Phân loại</td></tr>
+<tr><td>Mạng nơ-ron</td><td>Mạng nhiều tầng (6)</td><td>Cả hai</td></tr>
+<tr><td>Lề cực đại</td><td>SVM, SVR (7)</td><td>Cả hai</td></tr>
+<tr><td>Dựa trên khoảng cách</td><td>k láng giềng gần nhất (8)</td><td>Cả hai</td></tr>
+<tr><td>Cây</td><td>Cây quyết định, rừng ngẫu nhiên (9)</td><td>Cả hai</td></tr>
+<tr><td>Không giám sát</td><td>K-means (10), PCA (11)</td><td>Gom cụm, giảm chiều</td></tr></table>
+<div class="keybox">Không có họ mô hình nào tốt nhất cho mọi bài toán (định lý “không có bữa trưa miễn phí” của Wolpert).</div>
+</section>
+
+<section id="m4"><h1>4. Khung huấn luyện: mô hình, hàm mất mát, thuật toán tối ưu</h1>
+<div class="grid3"><div><b>Mô hình f(𝐱; θ)</b>Tìm luật trong họ luật nào?</div><div><b>Hàm mất mát L(θ)</b>Đo một luật tốt hay xấu.</div><div><b>Thuật toán tối ưu</b>Tìm luật có mất mát nhỏ nhất.</div></div>
+<h2>4.1. Hàm mất mát MSE với mô hình ŷ = wx</h2>
+<span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>(</mo><mi>w</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>′</mo><mo>(</mo><mi>w</mi><mo>)</mo><mo>=</mo><mn>1,32125</mn><mi>w</mi><mo>−</mo><mn>8,8275</mn></mrow></math></span>
+<p>Với x tính theo trăm m² (0,45; 0,6; 0,8; 1,2): L(5) ≈ 2,593; đáy parabol ở w ≈ 6,681 với L ≈ 0,726.</p>
+<h2>4.2. Hạ gradient và tốc độ học</h2>
+<span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>w</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>w</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mi>L</mi><mo>′</mo><mo>(</mo><msub><mi>w</mi><mi>t</mi></msub><mo>)</mo></mrow></math></span>
+<p>Mỗi bước nhân khoảng cách tới đáy với hệ số <code>1 − 1,32125η</code>. Hội tụ khi |hệ số| &lt; 1, tức η &lt; 1,514.</p>
+<div class="demo"><div class="demo-title">Demo 1. Hạ gradient trên L(w): kéo thử tốc độ học η</div>
+<canvas id="cv1" width="620" height="300" aria-label="Hạ gradient"></canvas>
+<div class="ctrl"><label>η = <input type="range" id="eta" min="0.02" max="1.7" step="0.01" value="0.5"><b id="etav">0,50</b></label>
+<label>Số lần lặp = <input type="range" id="steps" min="1" max="20" step="1" value="5"><b id="stepv">5</b></label>
+<button id="p05">η = 0,05 (quá nhỏ)</button><button id="p5">η = 0,5 (phù hợp)</button><button id="p16">η = 1,6 (quá lớn)</button></div>
+<div class="info" id="info1"></div>
+<p class="info">Thử η = 1,6: w nhảy qua lại đáy, mất mát tăng dần, thuật toán phân kỳ. Xuất phát w₀ = 0.</p></div>
+<h2>4.3. Tham số và siêu tham số</h2>
+<table><tr><th></th><th>Tham số</th><th>Siêu tham số</th></tr><tr><td>Ai quyết định</td><td>Thuật toán học từ dữ liệu</td><td>Con người đặt trước</td></tr>
+<tr><td>Ví dụ</td><td>𝐰, trọng số mạng nơ-ron</td><td>η, số lần lặp, λ, k, β, kích thước lô</td></tr>
+<tr><td>Chọn bằng</td><td>Cực tiểu mất mát (tập huấn luyện)</td><td>So sánh trên tập xác thực</td></tr></table>
+<h2>4.4. Các biến thể và vòng lặp huấn luyện</h2>
+<p><strong>SGD / mini-batch</strong>: gradient tính trên một lô nhỏ, bước rẻ nhưng nhiễu. <strong>Momentum</strong> tích lũy “vận tốc” (β = 0 thì trở về hạ gradient thường):</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>𝐯</mi><mo>←</mo><mi>β</mi><mi>𝐯</mi><mo>+</mo><mo>∇</mo><mi>L</mi><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>,</mo><mspace width="1.5em"/><mi>𝐰</mi><mo>←</mo><mi>𝐰</mi><mo>−</mo><mi>η</mi><mi>𝐯</mi></mrow></math></span><p><strong>Adam</strong> dùng trung bình động bậc một <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐦</mi></math> và bậc hai <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐬</mi></math> của gradient, với <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mi>𝐦</mi><mo>^</mo></mover></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mi>𝐬</mi><mo>^</mo></mover></math> là bản đã hiệu chỉnh; mỗi tham số có tốc độ học riêng:</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>𝐰</mi><mo>←</mo><mi>𝐰</mi><mo>−</mo><mi>η</mi><mfrac><mover accent="true"><mi>𝐦</mi><mo>^</mo></mover><mrow><msqrt><mover accent="true"><mi>𝐬</mi><mo>^</mo></mover></msqrt><mo>+</mo><mi>ε</mi></mrow></mfrac></mrow></math></span><div class="demo"><div class="demo-title">Demo 3. Hạ gradient, momentum và Adam trên hàm L = ½(w₁² + 25w₂²)</div>
+<canvas id="cv3" width="620" height="300" aria-label="So sánh các biến thể hạ gradient"></canvas>
+<div class="ctrl"><label>Số lần lặp = <input type="range" id="n3" min="1" max="60" value="25"><b id="n3v">25</b></label>
+<label>η (GD) = <input type="range" id="e3" min="0.01" max="0.09" step="0.005" value="0.07"><b id="e3v"></b></label>
+<label>η (momentum) = <input type="range" id="mm3" min="0.01" max="0.06" step="0.005" value="0.03"><b id="m3v"></b></label>
+<label>β = <input type="range" id="b3" min="0" max="0.95" step="0.05" value="0.8"><b id="b3v"></b></label></div>
+<div class="info" id="info3"></div>
+<p class="info">Xuất phát từ (−8; 1,2); ★ là cực tiểu. Màu cam: hạ gradient thường; xanh: momentum; tím: Adam (η = 0,4; β₁ = 0,9; β₂ = 0,999). Hạ gradient thường zích zắc theo w₂ vì thung lũng hẹp; η ≥ 0,08 thì phân kỳ.</p></div>
+<div class="flow"><span>Khởi tạo θ</span><i>→</i><span>Dự đoán 𝐲̂ = f(𝐱; θ)</span><i>→</i><span>Tính mất mát L</span><i>→</i><span>Tính gradient 𝐠</span><i>→</i><span>θ ← θ − η𝐠</span><i>→</i><span>Đo trên tập xác thực</span><i>→</i><span><b class="out">Dừng?</b></span></div>
+<div class="demo"><div class="demo-title">Demo 4. Vòng lặp huấn luyện từng bước: mô hình ŷ = wx trên dữ liệu giá nhà</div>
+<div class="st" id="st4"><span>① Khởi tạo θ</span><span>② Dự đoán ŷ = f(x; θ)</span><span>③ Tính mất mát L</span><span>④ Tính gradient g</span><span>⑤ Cập nhật θ ← θ − ηg</span><span>⑥ Đo trên tập xác thực</span><span>⑦ Dừng?</span></div>
+<canvas id="cv4" width="620" height="250" aria-label="Đường dự đoán và sai số"></canvas>
+<div class="ctrl"><label>η = <input type="range" id="eta4" min="0.1" max="1.7" step="0.05" value="0.5"><b id="eta4v">0,50</b></label>
+<button id="nx4">Bước tiếp ▶</button><button id="ep4">Chạy hết epoch ⏭</button><button id="au4">Tự chạy ⏵</button><button id="rs4">Đặt lại ↺</button></div>
+<div class="info" id="info4"></div>
+<table class="t4"><thead><tr><th>Nhà</th><th>x (trăm m²)</th><th>y (tỷ)</th><th>ŷ = wx</th><th>(ŷ − y)²</th></tr></thead><tbody id="tb4"></tbody></table>
+<div id="hist4"></div>
+<p class="info">Dữ liệu huấn luyện: 4 chấm đặc (Bảng 4.2); xác thực: 2 chấm rỗng (số liệu giả định). Đường đỏ là sai số từng mẫu. Điều kiện dừng: |g| &lt; 0,001 hoặc 100 epoch. Thử η = 1,6 để thấy vòng lặp phân kỳ.</p></div>
+<p>Điều kiện dừng: số epoch tối đa, hội tụ (‖𝐠‖ &lt; ε) hoặc <strong>dừng sớm</strong> khi lỗi xác thực không giảm. Tập kiểm tra không tham gia vòng lặp.</p>
+<details><summary>Xem mã: huấn luyện ŷ = wx bằng NumPy</summary>
+<pre><code>import numpy as np
+x = np.array([0.45, 0.6, 0.8, 1.2])     # diện tích (trăm m²)
+y = np.array([1.9, 3.2, 5.1, 9.0])      # giá (tỷ đồng)
+w, eta, tol = 0.0, 0.5, 1e-6
+for epoch in range(1, 101):
+    y_hat = w * x                        # mô hình
+    loss = np.mean((y_hat - y) ** 2)     # hàm mất mát
+    grad = 2 * np.mean(x * (y_hat - y))  # gradient
+    if abs(grad) &lt; tol: break            # điều kiện dừng
+    w -= eta * grad                      # cập nhật
+print(epoch, round(w, 3), round(loss, 3))   # 16 6.681 0.726</code></pre></details>
+</section>
+
+<section id="m5"><h1>5. Khái quát hóa, điều chỉnh và đánh giá mô hình</h1>
+<p>Mục tiêu thực sự là dự đoán tốt trên <strong>dữ liệu chưa thấy</strong>. Khoảng cách tổng quát hóa = L<sub>val</sub> − L<sub>tr</sub>.</p>
+<table><tr><th>Tình trạng</th><th>Lỗi huấn luyện</th><th>Lỗi xác thực</th><th>Khắc phục</th></tr>
+<tr><td>Chưa khớp (thiên lệch cao)</td><td>Cao</td><td>Cao, gần lỗi huấn luyện</td><td>Mô hình phức tạp hơn, thêm đặc trưng, giảm điều chuẩn</td></tr>
+<tr><td>Vừa khớp</td><td>Thấp</td><td>Thấp</td><td>Giữ nguyên</td></tr>
+<tr><td>Quá khớp (phương sai cao)</td><td>Rất thấp</td><td>Cao hơn nhiều</td><td>Thêm dữ liệu, đơn giản hóa, điều chuẩn, dừng sớm</td></tr></table>
+<svg viewBox="0 0 520 230" style="max-width:520px;width:100%" role="img" aria-label="Lỗi theo độ phức tạp">
+<line x1="40" y1="200" x2="500" y2="200" stroke="var(--muted)"/><line x1="40" y1="20" x2="40" y2="200" stroke="var(--muted)"/>
+<path d="M40 80 C150 130 250 170 500 190" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M40 40 C120 120 190 150 260 150 C340 150 420 90 500 30" fill="none" stroke="#e36209" stroke-width="3"/>
+<line x1="260" y1="25" x2="260" y2="200" stroke="var(--ok)" stroke-dasharray="5 4"/>
+<text x="268" y="40" fill="var(--ok)" font-size="12">tối ưu</text><text x="60" y="215" fill="var(--fg)" font-size="12">chưa khớp</text><text x="410" y="215" fill="var(--fg)" font-size="12">quá khớp</text>
+<text x="270" y="228" fill="var(--muted)" font-size="11">độ phức tạp →</text>
+<text x="330" y="182" fill="var(--accent)" font-size="12">lỗi huấn luyện</text><text x="400" y="55" fill="#e36209" font-size="12">lỗi xác thực</text></svg>
+<h2>Điều chuẩn, kiểm định chéo</h2>
+<span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>λ</mi></msub><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>=</mo><mi>L</mi><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><msub><mi>w</mi><mi>j</mi></msub><mn>2</mn></msup></mrow></math></span>
+<p>λ = 0 là không điều chuẩn; λ càng lớn mô hình càng đơn giản. <strong>Kiểm định chéo k phần</strong>: mỗi phần làm tập xác thực một lần, rồi lấy trung bình (tập kiểm tra vẫn giữ riêng):</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>cv</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>k</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>L</mi><mrow><mi>val</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow></math></span>
+<h2>Thang đo đánh giá</h2>
+<p><strong>Hồi quy</strong>:</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>MAE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo>|</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><mo>|</mo></mrow></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>RMSE</mi><mo>=</mo><msqrt><mi>MSE</mi></msqrt></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mrow><mi>ȳ</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math></span><p><strong>Phân loại</strong>, từ ma trận nhầm lẫn:</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Độ chính xác</mi><mo>=</mo><mfrac><mrow><mi>TP</mi><mo>+</mo><mi>TN</mi></mrow><mrow><mi>TP</mi><mo>+</mo><mi>TN</mi><mo>+</mo><mi>FP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Precision</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><mi>Recall</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>F1</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mi>Precision</mi><mo>×</mo><mi>Recall</mi></mrow><mrow><mi>Precision</mi><mo>+</mo><mi>Recall</mi></mrow></mfrac></mrow></math></span>
+<div class="demo"><div class="demo-title">Demo 2. Ma trận nhầm lẫn (lớp dương là “rớt”)</div>
+<div class="cm"><div></div><div class="h">Dự đoán: rớt</div><div class="h">Dự đoán: đậu</div>
+<div class="h">Thực tế: rớt</div><div class="tp">TP = <b id="vtp"></b></div><div class="fn">FN = <b id="vfn"></b></div>
+<div class="h">Thực tế: đậu</div><div class="fp">FP = <b id="vfp"></b></div><div class="tn">TN = <b id="vtn"></b></div></div>
+<div class="ctrl"><label>TP <input type="range" id="tp" min="0" max="100" value="40"></label><label>FN <input type="range" id="fn" min="0" max="100" value="20"></label><label>FP <input type="range" id="fp" min="0" max="100" value="10"></label><label>TN <input type="range" id="tn" min="0" max="200" value="130"></label>
+<button id="fraud">Ví dụ gian lận: 10/1000, luôn đoán “bình thường”</button><button id="reset">Đặt lại (200 SV)</button></div>
+<div class="meter"><div>Độ chính xác<b id="macc"></b></div><div>Precision<b id="mpre"></b></div><div>Recall<b id="mrec"></b></div><div>F1<b id="mf1"></b></div></div>
+<p class="info" id="info2"></p></div>
+<div class="warnbox"><strong>Độ chính xác có thể đánh lừa.</strong> Mô hình luôn đoán “bình thường” trên dữ liệu có 1% gian lận đạt 99% chính xác nhưng recall = 0.</div>
+</section>
+
+<section id="m6"><h1>6. Quy trình học máy và thực hành đầu tiên với Python</h1>
+<table><tr><th>#</th><th>Bước</th><th>Câu hỏi chính</th></tr>
+<tr><td>1</td><td>Mục tiêu bài toán</td><td>Dự đoán gì? Xác định T, E, P, dạng bài toán, thang đo</td></tr>
+<tr><td>2</td><td>Thu thập, khám phá dữ liệu</td><td>Dữ liệu từ đâu, đủ và đáng tin không?</td></tr>
+<tr><td>3</td><td>Tiền xử lý, chia dữ liệu</td><td>Làm sạch, mã hóa, chuẩn hóa; tránh rò rỉ</td></tr>
+<tr><td>4</td><td>Chọn mô hình và mô hình cơ sở</td><td>Mốc so sánh đơn giản nhất là gì?</td></tr>
+<tr><td>5</td><td>Huấn luyện</td><td>Tìm tham số làm mất mát nhỏ nhất</td></tr>
+<tr><td>6</td><td>Điều chỉnh và đánh giá</td><td>Quá khớp không? Siêu tham số nào tốt nhất?</td></tr>
+<tr><td>7</td><td>Triển khai và bảo trì</td><td>Theo dõi, cập nhật khi dữ liệu thay đổi</td></tr></table>
+<p><strong>Thiên lệch, đạo đức, tái lập.</strong> Đánh giá riêng theo nhóm để phát hiện thiên lệch; dùng dự đoán để <em>hỗ trợ</em>, không gán nhãn con người; đặt hạt giống, ghi lại môi trường và thí nghiệm.</p>
+<h2>Kết quả thực hành giá nhà (300 mẫu giả lập, hạt giống 42)</h2>
+<table><tr><th>Mô hình</th><th>MAE xác thực</th><th>Nhận xét</th></tr>
+<tr><td>Cơ sở (luôn đoán giá trung bình)</td><td>2,118</td><td>Mốc so sánh</td></tr>
+<tr><td>Pipeline tuyến tính (RMSE 0,609; R² 0,939)</td><td>0,453</td><td>Giảm sai số hơn 4 lần</td></tr>
+<tr><td>Kiểm định chéo 5 phần</td><td>0,46 (TB)</td><td>Ổn định, gần kết quả xác thực</td></tr>
+<tr><td>Tập kiểm tra (chạm đúng một lần)</td><td>0,508</td><td>Báo cáo cuối cùng</td></tr></table>
+<table><tr><th>Bậc đa thức</th><th>MAE huấn luyện</th><th>MAE xác thực</th><th>Tình trạng</th></tr>
+<tr><td>1</td><td>0,495</td><td>0,467</td><td>Vừa khớp</td></tr><tr><td>2</td><td>0,460</td><td>0,526</td><td>Bắt đầu lệch</td></tr><tr><td>3</td><td>0,396</td><td>0,818</td><td>Quá khớp</td></tr><tr><td>5</td><td>0,000</td><td>13,854</td><td>Quá khớp nặng</td></tr></table>
+<details><summary>Xem mã: quy trình scikit-learn (chia 60/20/20, pipeline, đánh giá)</summary>
+<pre><code>from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.dummy import DummyRegressor
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import mean_absolute_error
+
+X = df[["dien_tich", "phong_ngu", "khoang_cach"]]; y = df["gia"]
+X_tv, X_test, y_tv, y_test = train_test_split(X, y, test_size=0.2, random_state=42)       # khóa tập kiểm tra
+X_train, X_val, y_train, y_val = train_test_split(X_tv, y_tv, test_size=0.25, random_state=42)
+
+base = DummyRegressor(strategy="mean").fit(X_train, y_train)    # mô hình cơ sở
+model = make_pipeline(SimpleImputer(strategy="median"),         # điền thiếu bằng trung vị
+                      StandardScaler(), LinearRegression())     # chuẩn hóa + hồi quy
+model.fit(X_train, y_train)                                     # chỉ fit trên tập huấn luyện
+print(mean_absolute_error(y_val, model.predict(X_val)))
+cv = cross_val_score(model, X_tv, y_tv, cv=5, scoring="neg_mean_absolute_error")
+print(mean_absolute_error(y_test, model.predict(X_test)))       # tập kiểm tra: đúng một lần</code></pre>
+<p>Pipeline bảo đảm trung vị, μ, σ chỉ được học từ tập huấn luyện, nên tránh rò rỉ dữ liệu.</p></details>
+</section>
+
+<section id="m7"><h1>Tóm tắt toàn bài</h1>
+<div class="keybox"><ul>
+<li>Học máy là <strong>học luật từ dữ liệu</strong>; học nghĩa là cải thiện P trên T khi E tăng, đo trên dữ liệu chưa thấy.</li>
+<li>Dữ liệu gồm mẫu, đặc trưng, nhãn; biểu diễn bằng <strong><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mo>=</mo><mi>𝐗</mi><mi>𝐰</mi></mrow></math></strong>; phải làm sạch, chuẩn hóa, chia tập và tránh rò rỉ.</li>
+<li>Bài toán: hồi quy, phân loại, gom cụm, giảm chiều; mô hình: tham số / phi tham số, tuyến tính / phi tuyến.</li>
+<li>Khung huấn luyện: <strong>mô hình + hàm mất mát + thuật toán tối ưu</strong>; tốc độ học η quá nhỏ thì chậm, quá lớn thì phân kỳ.</li>
+<li>Chưa khớp và quá khớp được chẩn đoán bằng đường cong xác thực, đường cong học, kiểm định chéo; chọn thang đo theo mục tiêu thực tế.</li>
+<li>Luôn có mô hình cơ sở, chọn mô hình trên tập xác thực, và chạm tập kiểm tra đúng một lần.</li></ul></div>
+<p>Bài tiếp theo: <strong>Bài 2. Mô hình hồi quy tuyến tính</strong>, áp dụng khung ba thành phần cho <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mo>=</mo><mi>𝐗</mi><mi>𝐰</mi></mrow></math> với mất mát bình phương.</p>
+</section>
+</main>
+<script>
+(function(){
+var root=document.documentElement,sb=document.getElementById('sidebar');
+document.getElementById('themebtn').onclick=function(){
+  var dark=root.getAttribute('data-theme')?root.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  root.setAttribute('data-theme',dark?'light':'dark');draw1();draw3();rd4();};
+document.getElementById('menubtn').onclick=function(){sb.classList.toggle('open')};
+sb.addEventListener('click',function(e){if(e.target.tagName==='A')sb.classList.remove('open')});
+function css(n){return getComputedStyle(root).getPropertyValue(n).trim()}
+function f(x,d){return x.toFixed(d).replace('.',',')}
+/* Demo 1 */
+var cv=document.getElementById('cv1'),cx=cv.getContext('2d');
+var L=function(w){return 0.660625*w*w-8.8275*w+30.215},dL=function(w){return 1.32125*w-8.8275};
+function draw1(){
+  var eta=+document.getElementById('eta').value,N=+document.getElementById('steps').value;
+  document.getElementById('etav').textContent=f(eta,2);document.getElementById('stepv').textContent=N;
+  var W=cv.width,H=cv.height,x0=-2,x1=16,ymax=60;
+  var X=function(w){return 40+(w-x0)/(x1-x0)*(W-60)},Y=function(v){return H-30-Math.min(v,ymax*1.05)/ymax*(H-50)};
+  cx.clearRect(0,0,W,H);cx.lineWidth=1;cx.strokeStyle=css('--border');cx.fillStyle=css('--muted');cx.font='12px sans-serif';
+  cx.beginPath();cx.moveTo(40,H-30);cx.lineTo(W-10,H-30);cx.moveTo(X(0),10);cx.lineTo(X(0),H-30);cx.stroke();
+  for(var t=0;t<=16;t+=2){cx.fillText(t,X(t)-4,H-14)}
+  cx.fillText('w',W-18,H-14);cx.fillText('L(w)',X(0)+6,16);
+  cx.strokeStyle=css('--accent');cx.lineWidth=2.5;cx.beginPath();
+  for(var w=x0;w<=x1;w+=.1){var v=L(w);(w===x0?cx.moveTo:cx.lineTo).call(cx,X(w),Y(v))}cx.stroke();
+  cx.setLineDash([4,4]);cx.strokeStyle=css('--ok');cx.beginPath();cx.moveTo(X(6.681),10);cx.lineTo(X(6.681),H-30);cx.stroke();cx.setLineDash([]);
+  var w=0,pts=[0];for(var i=0;i<N;i++){w=w-eta*dL(w);pts.push(w)}
+  cx.strokeStyle='#e36209';cx.lineWidth=1.5;cx.beginPath();
+  pts.forEach(function(p,i){var px=X(Math.max(x0,Math.min(x1,p))),py=Y(L(p));i?cx.lineTo(px,py):cx.moveTo(px,py)});cx.stroke();
+  pts.forEach(function(p,i){var px=X(Math.max(x0,Math.min(x1,p))),py=Y(L(p));cx.fillStyle=i===N?'#cf222e':'#e36209';cx.beginPath();cx.arc(px,py,i===N?6:3.5,0,7);cx.fill()});
+  var fac=Math.abs(1-1.32125*eta);
+  document.getElementById('info1').innerHTML='Sau '+N+' lần lặp: w = <b>'+f(w,3)+'</b>, L(w) = <b>'+f(L(w),3)+'</b> (đáy: w ≈ 6,681; L ≈ 0,726). Hệ số co mỗi bước |1 − 1,32125η| = '+f(fac,3)+(fac<1?' &lt; 1: <span style="color:var(--ok)">hội tụ</span>.':' ≥ 1: <span style="color:var(--bad)">phân kỳ</span>.');
+}
+['eta','steps'].forEach(function(id){document.getElementById(id).oninput=draw1});
+[['p05',.05],['p5',.5],['p16',1.6]].forEach(function(a){document.getElementById(a[0]).onclick=function(){document.getElementById('eta').value=a[1];draw1()}});
+/* Demo 2 */
+var ids=['tp','fn','fp','tn'];
+function g(id){return +document.getElementById(id).value}
+function upd(){
+  var tp=g('tp'),fn=g('fn'),fp=g('fp'),tn=g('tn'),n=tp+fn+fp+tn;
+  ids.forEach(function(k){document.getElementById('v'+k).textContent=g(k)});
+  var acc=n?(tp+tn)/n:0,pre=tp+fp?tp/(tp+fp):0,rec=tp+fn?tp/(tp+fn):0,f1=pre+rec?2*pre*rec/(pre+rec):0;
+  document.getElementById('macc').textContent=f(acc,3);document.getElementById('mpre').textContent=f(pre,2);
+  document.getElementById('mrec').textContent=f(rec,2);document.getElementById('mf1').textContent=f(f1,2);
+  document.getElementById('info2').textContent='Tổng '+n+' mẫu. '+(acc>.9&&rec<.3?'Độ chính xác cao nhưng recall thấp: mô hình bỏ sót phần lớn ca cần phát hiện.':'Mặc định ví dụ bài giảng: độ chính xác 0,85; precision 0,80; recall ≈ 0,67; F1 ≈ 0,73.');
+}
+function set(a){ids.forEach(function(k,i){var e=document.getElementById(k);e.max=Math.max(e.max,a[i]);e.value=a[i]});upd()}
+ids.forEach(function(k){document.getElementById(k).oninput=upd});
+document.getElementById('reset').onclick=function(){set([40,20,10,130])};
+document.getElementById('fraud').onclick=function(){set([0,10,0,990])};
+
+/* Demo 3 */
+var c3=document.getElementById('cv3'),x3=c3.getContext('2d');
+function traj(t,N,e,b){var w=[-8,1.2],v=[0,0],m=[0,0],q=[0,0],P=[w.slice()];
+  for(var k=1;k<=N;k++){var g=[w[0],25*w[1]];
+    if(t==='gd'){w=[w[0]-e*g[0],w[1]-e*g[1]]}
+    else if(t==='mo'){v=[b*v[0]+g[0],b*v[1]+g[1]];w=[w[0]-e*v[0],w[1]-e*v[1]]}
+    else{for(var i=0;i<2;i++){m[i]=.9*m[i]+.1*g[i];q[i]=.999*q[i]+.001*g[i]*g[i];
+      w[i]-=.4*(m[i]/(1-Math.pow(.9,k)))/(Math.sqrt(q[i]/(1-Math.pow(.999,k)))+1e-8)}}
+    P.push(w.slice())}return P}
+function draw3(){
+  var N=+document.getElementById('n3').value,e=+document.getElementById('e3').value,em=+document.getElementById('mm3').value,b=+document.getElementById('b3').value;
+  document.getElementById('n3v').textContent=N;document.getElementById('e3v').textContent=f(e,3);document.getElementById('m3v').textContent=f(em,3);document.getElementById('b3v').textContent=f(b,2);
+  var W=c3.width,H=c3.height,X=function(a){return 30+(a+10)/20*(W-50)},Y=function(a){return H/2-a*80};
+  x3.clearRect(0,0,W,H);x3.lineWidth=1;x3.strokeStyle=css('--border');
+  [1,4,10,20,35,50].forEach(function(c){x3.beginPath();x3.ellipse(X(0),Y(0),Math.sqrt(2*c)*(W-50)/20,Math.sqrt(2*c/25)*80,0,0,7);x3.stroke()});
+  x3.beginPath();x3.moveTo(30,Y(0));x3.lineTo(W-20,Y(0));x3.moveTo(X(0),8);x3.lineTo(X(0),H-8);x3.stroke();
+  x3.fillStyle=css('--muted');x3.font='12px sans-serif';x3.fillText('w₁',W-22,Y(0)-6);x3.fillText('w₂',X(0)+6,16);
+  var S=[['gd','#e36209',e],['mo',css('--accent'),em],['ad','#8250df',0]],out=[];
+  S.forEach(function(a,j){var P=traj(a[0],N,a[2],b);x3.strokeStyle=a[1];x3.fillStyle=a[1];x3.lineWidth=1.6;x3.beginPath();
+    P.forEach(function(p,i){var px=X(Math.max(-10,Math.min(10,p[0]))),py=Y(Math.max(-1.8,Math.min(1.8,p[1])));i?x3.lineTo(px,py):x3.moveTo(px,py)});x3.stroke();
+    P.forEach(function(p){x3.beginPath();x3.arc(X(Math.max(-10,Math.min(10,p[0]))),Y(Math.max(-1.8,Math.min(1.8,p[1]))),2.6,0,7);x3.fill()});
+    var q=P[N];out.push('<span style="color:'+a[1]+'">'+['GD','Momentum','Adam'][j]+'</span>: L = <b>'+f(.5*(q[0]*q[0]+25*q[1]*q[1]),3)+'</b>')});
+  x3.fillStyle=css('--ok');x3.font='18px sans-serif';x3.fillText('★',X(0)-7,Y(0)+6);
+  document.getElementById('info3').innerHTML='Sau '+N+' lần lặp: '+out.join(' · ');}
+['n3','e3','mm3','b3'].forEach(function(id){document.getElementById(id).oninput=draw3});
+
+/* Demo 4 */
+var X4=[.45,.6,.8,1.2],Y4=[1.9,3.2,5.1,9],XV=[.7,1],YV=[4.6,6.5],c4=document.getElementById('cv4'),x4=c4.getContext('2d'),S4,T4=null;
+function rs4(){clearInterval(T4);T4=null;document.getElementById('au4').textContent='Tự chạy ⏵';S4={w:0,ep:0,s:0,yh:null,L:null,g:null,Lv:null,done:false,hist:[],msg:'Bước ①: khởi tạo tham số w = 0 (mô hình chưa biết gì, dự đoán ŷ = 0). Bấm “Bước tiếp” để bắt đầu epoch 1.'};rd4()}
+function mean(a){return a.reduce(function(u,v){return u+v},0)/a.length}
+function nx4(){if(S4.done)return;var eta=+document.getElementById('eta4').value,n=S4.s+1;if(n>6)n=1;S4.s=n;
+  if(n===1){S4.ep++;S4.yh=X4.map(function(x){return S4.w*x});S4.msg='Epoch '+S4.ep+', bước ②: mô hình dự đoán ŷᵢ = w·xᵢ với w = '+f(S4.w,3)+' cho cả 4 căn nhà.'}
+  if(n===2){S4.L=mean(S4.yh.map(function(h,i){return Math.pow(h-Y4[i],2)}));S4.msg='Bước ③: mất mát L = trung bình (ŷ − y)² = <b>'+f(S4.L,3)+'</b>.'}
+  if(n===3){S4.g=2*mean(X4.map(function(x,i){return x*(S4.yh[i]-Y4[i])}));S4.msg='Bước ④: gradient g = 2·TB[x·(ŷ − y)] = <b>'+f(S4.g,3)+'</b> '+(S4.g<0?'(âm: cần tăng w)':'(dương: cần giảm w)')+'.'}
+  if(n===4){var o=S4.w;S4.w=o-eta*S4.g;S4.msg='Bước ⑤: w ← '+f(o,3)+' − '+f(eta,2)+' × ('+f(S4.g,3)+') = <b>'+f(S4.w,3)+'</b>.'}
+  if(n===5){S4.Lv=mean(XV.map(function(x,i){return Math.pow(S4.w*x-YV[i],2)}));S4.hist.push('Epoch '+S4.ep+': L = '+f(S4.L,3)+' | g = '+f(S4.g,3)+' | w mới = '+f(S4.w,3)+' | L xác thực = '+f(S4.Lv,3));S4.msg='Bước ⑥: với w mới, mất mát trên 2 mẫu xác thực = <b>'+f(S4.Lv,3)+'</b> (không dùng để cập nhật w).'}
+  if(n===6){if(Math.abs(S4.g)<1e-3||S4.ep>=100){S4.done=true;clearInterval(T4);T4=null;S4.msg='Bước ⑦: |g| = '+f(Math.abs(S4.g),4)+' &lt; 0,001 nên <b>dừng</b> sau '+S4.ep+' epoch. w ≈ <b>'+f(S4.w,3)+'</b> (nghiệm lý thuyết 6,681).'}else if(Math.abs(S4.w)>1e6){S4.done=true;clearInterval(T4);T4=null;S4.msg='Phân kỳ: w quá lớn, η quá lớn. Hãy giảm η và đặt lại.'}else S4.msg='Bước ⑦: |g| = '+f(Math.abs(S4.g),3)+' chưa nhỏ hơn ngưỡng nên <b>chưa dừng</b>. Quay lại ② cho epoch '+(S4.ep+1)+' với w = '+f(S4.w,3)+'.'}
+  rd4()}
+function rd4(){var sp=document.querySelectorAll('#st4 span');sp.forEach(function(e,i){e.className=i===S4.s?'on':(i<S4.s?'pass':'')});
+  document.getElementById('info4').innerHTML=S4.msg;document.getElementById('eta4v').textContent=f(+document.getElementById('eta4').value,2);
+  var tb='';X4.forEach(function(x,i){var sh=S4.yh&&S4.s>=1;tb+='<tr><td>'+(i+1)+'</td><td>'+f(x,2)+'</td><td>'+f(Y4[i],1)+'</td><td>'+(sh?f(S4.yh[i],3):'–')+'</td><td>'+(sh?f(Math.pow(S4.yh[i]-Y4[i],2),3):'–')+'</td></tr>'});
+  document.getElementById('tb4').innerHTML=tb;var h=document.getElementById('hist4');h.innerHTML=S4.hist.length?S4.hist.join('<br>'):'Nhật ký các epoch sẽ hiện ở đây.';h.scrollTop=h.scrollHeight;
+  var W=c4.width,H=c4.height,X=function(a){return 40+a/1.4*(W-60)},Y=function(a){return H-28-a/10*(H-44)},cl=function(v){return Math.max(-0.5,Math.min(10.5,v))};
+  x4.clearRect(0,0,W,H);x4.strokeStyle=css('--border');x4.lineWidth=1;x4.beginPath();x4.moveTo(40,H-28);x4.lineTo(W-10,H-28);x4.moveTo(40,8);x4.lineTo(40,H-28);x4.stroke();
+  x4.fillStyle=css('--muted');x4.font='12px sans-serif';x4.fillText('x: diện tích (trăm m²)',W-150,H-10);x4.fillText('giá (tỷ)',46,16);
+  if(S4.yh&&S4.s>=1&&S4.s<=3){x4.strokeStyle='#cf222e';x4.lineWidth=2;X4.forEach(function(x,i){x4.beginPath();x4.moveTo(X(x),Y(Y4[i]));x4.lineTo(X(x),Y(cl(S4.yh[i])));x4.stroke()})}
+  var wd=Math.abs(S4.w)<1e6?S4.w:0;x4.strokeStyle='#e36209';x4.lineWidth=2.5;x4.beginPath();x4.moveTo(X(0),Y(0));x4.lineTo(X(1.4),Y(cl(wd*1.4)));x4.stroke();
+  x4.fillStyle=css('--accent');X4.forEach(function(x,i){x4.beginPath();x4.arc(X(x),Y(Y4[i]),5,0,7);x4.fill()});
+  x4.strokeStyle=css('--accent');x4.lineWidth=2;XV.forEach(function(x,i){x4.beginPath();x4.arc(X(x),Y(YV[i]),5,0,7);x4.stroke()});
+  x4.fillStyle='#e36209';x4.fillText('ŷ = '+f(S4.w,3)+'·x',X(1.4)-90,Y(cl(wd*1.4))-8>12?Y(cl(wd*1.4))-8:20)}
+document.getElementById('nx4').onclick=nx4;document.getElementById('rs4').onclick=rs4;document.getElementById('eta4').oninput=rd4;
+document.getElementById('ep4').onclick=function(){if(S4.done)return;do{nx4()}while(S4.s!==6&&!S4.done)};
+document.getElementById('au4').onclick=function(){if(T4){clearInterval(T4);T4=null;this.textContent='Tự chạy ⏵'}else if(!S4.done){T4=setInterval(nx4,650);this.textContent='Tạm dừng ⏸'}};
+rs4();draw1();draw3();upd();
+})();
+</script>
+</body>
+</html>
