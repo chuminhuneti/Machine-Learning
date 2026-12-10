@@ -44,7 +44,7 @@ Sau khi học xong bài này, người học có thể:
 |---|---|
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Cay_quyet_dinh_Colab.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/09_Decision_Trees/notebooks/Cay_quyet_dinh_Colab.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/09_Decision_Trees/notebooks/Cay_quyet_dinh_Colab.ipynb) |
 | `code/` | Mã nguồn Python: [Cây quyết định từ đầu](code/cay.py) · [ID3 và C4.5 từ đầu](code/id3_c45.py) · [Thí nghiệm phân tích cơ chế học](code/phan_tich_cay.py) · [Rừng ngẫu nhiên](code/rung_ngau_nhien.py) · [AdaBoost và gradient boosting](code/tang_cuong.py) · [So sánh với scikit-learn](code/so_sanh_sklearn.py) |
-| `documents/` | Tài liệu học tập: [Tài liệu bài giảng (Decision_tree.docx)](documents/Decision_tree.docx) · [Ngân hàng câu hỏi trắc nghiệm](documents/Cau_hoi_trac_nghiem_Decision_tree.docx) |
+| `documents/` | Tài liệu học tập: [Tài liệu bài giảng (Decision_tree.docx)](documents/Decision_tree.docx)|
 
 ## 5. Công cụ thực hành
 
@@ -59,7 +59,7 @@ Sinh viên có thể sử dụng các công cụ sau:
 ## 6. Hướng dẫn học tập
 
 1. Đọc tài liệu lý thuyết theo thứ tự các mục 1 đến 9 để nắm khái niệm, công thức và thuật toán.
-2. Đọc phần "Tóm tắt" và làm "Câu hỏi kiểm tra nhanh" ở cuối mỗi mục; dùng ngân hàng câu hỏi trắc nghiệm để tự kiểm tra.
+2. Đọc phần "Tóm tắt" và làm "Câu hỏi kiểm tra nhanh" ở cuối mỗi mục.
 3. Mở Notebook bằng Google Colab và chọn Runtime → Run all, hoặc chạy lần lượt từ trên xuống. Các ô dùng `%%writefile` (`cay.py`, `id3_c45.py`, `rung_ngau_nhien.py`, `tang_cuong.py`, ...) cần được chạy trước các ô gọi chúng.
 4. Thay đổi dữ liệu, độ sâu tối đa, số cây, tốc độ học và các siêu tham số khác để quan sát ảnh hưởng đến quá trình huấn luyện và độ chính xác.
 5. Đối chiếu cài đặt tự viết (`cay.py`, `id3_c45.py`, `rung_ngau_nhien.py`, `tang_cuong.py`) với scikit-learn trong `so_sanh_sklearn.py`.
