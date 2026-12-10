@@ -20,7 +20,7 @@ Giúp sinh viên nắm vững nguyên lý xây dựng và huấn luyện các m�
 | 07 | [SVM/SVR](07_SVM_SVR/) | Máy vector hỗ trợ cho bài toán phân loại và hồi quy |
 | 08 | [Nonparametric Models](08_Nonparametric_Models/) | Các mô hình phi tham số: KNN, Kernel Regression, KDE |
 | 09 | [Decision Tree Models](09_Decision_Tree_Models/) | Cây quyết định và các mô hình học tổ hợp |
-| 10 | [Clustering Models](110_Clustering/) | Các thuật toán gom cụm trong học máy không giám sát |
+| 10 | [Clustering Models](10_Clustering/) | Các thuật toán gom cụm trong học máy không giám sát |
 | 11 | [Dimensionality Reduction](11_Dimensionality_Reduction/) | Các phương pháp lựa chọn và trích xuất đặc trưng, rút gọn số chiều |
 
 
