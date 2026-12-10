@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCA – minh họa từng bước</title>
+<style>
+:root{--bg:#FFFCF5;--card:#fff;--ink:#17284B;--mut:#5B6784;--line:#C9D6EE;--blue:#1F6AC8;--green:#0E8660;--orange:#D9480F;--purple:#6B3FC9;--pb:#E3EEFC;--pg:#DDF5EA;--po:#FFE9DC;--py:#FFF1C2;--pp:#EDE7FB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito Sans","Segoe UI",Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#0E8660,#1F6AC8);color:#fff;padding:22px 28px}
+header h1{margin:0 0 4px;font-size:28px}header p{margin:0;opacity:.92;max-width:1100px}
+main{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-bottom:14px}
+.controls label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.controls input[type=range]{width:160px}.controls select{padding:4px 6px;border-radius:8px;border:2px solid var(--line);font-size:14px}
+.val{color:var(--blue);font-weight:800}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--blue);color:#fff}
+button.sec{background:var(--pb);color:var(--blue)}button.warn{background:var(--po);color:var(--orange)}button.ok{background:var(--green)}button:disabled{opacity:.4;cursor:default}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent;user-select:none}
+.chip.f{background:var(--pb);color:var(--blue)}.chip.b{background:var(--po);color:var(--orange)}.chip.u{background:var(--pg);color:var(--green)}
+.chip.cur{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}.chip.todo{opacity:.55}
+.grid{display:grid;grid-template-columns:minmax(500px,1.05fr) minmax(440px,1fr);gap:16px;align-items:start}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+svg text{font-family:"Nunito Sans","Segoe UI",Arial,sans-serif}
+.panel h2{margin:0 0 6px;font-size:22px}
+.tag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:8px;vertical-align:middle}
+.tag.f{background:var(--pb);color:var(--blue)}.tag.b{background:var(--po);color:var(--orange)}.tag.u{background:var(--pg);color:var(--green)}
+.why{background:var(--py);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+.eq{background:#17284B;color:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:18px;overflow-x:auto}.eq b{color:#FFE08A}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+.op{font-size:22px;font-weight:800;color:var(--mut)}
+table.m{border-collapse:separate;border-spacing:0;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:6px;margin:0 2px}
+table.m td{padding:2px 8px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+table.m td.hl{background:#FFE08A}table.m td.neg{color:var(--orange)}
+.sc{max-height:210px;overflow:auto}
+.cap{font-size:12px;color:var(--mut);text-align:center;margin-top:2px}.mw{display:flex;flex-direction:column;align-items:center}
+.detail{background:var(--pg);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}.detail b{color:var(--green)}
+.pitfall{background:var(--pp);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:900px){.tools{grid-template-columns:1fr}}
+.good{color:var(--green);font-weight:800}.bad{color:var(--orange);font-weight:800}
+details{margin-top:14px}details summary{cursor:pointer;font-weight:800;font-size:17px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}.sum div{border-radius:12px;padding:8px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>PCA (phân tích thành phần chính), từng bước một</h1>
+<p>Dữ liệu hai chiều để mọi con số đều nhìn thấy được. Bấm <b>Bước tiếp</b> (hoặc phím →) để đi từ dữ liệu đến hướng chính, điểm số và sai số tái tạo. <b>Bấm vào biểu đồ</b> để thêm điểm (thử một điểm ngoại lai!).</p>
+</header>
+<main>
+<div class="card controls">
+  <label>Bộ dữ liệu
+    <select id="pre"><option value="sv">9 sinh viên (giờ học, số buổi vắng)</option><option value="pos">Mây tương quan dương (30 điểm)</option><option value="neg">Mây tương quan âm (30 điểm)</option><option value="rnd">Mây tròn, không tương quan (30 điểm)</option></select></label>
+  <label><span><input type="checkbox" id="std"> Chuẩn hóa z-score</span><span style="font-weight:400;font-size:12px;color:var(--mut)">dùng ma trận tương quan</span></label>
+  <label>Hướng thử θ (bước 7) = <span class="val" id="vth"></span><input type="range" id="th" min="-90" max="90" step="1" value="0"></label>
+  <button class="warn" id="rand">Dữ liệu ngẫu nhiên mới</button>
+  <button class="sec" id="reset">Đặt lại</button>
+</div>
+<div class="card">
+  <div class="steps" id="steps"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="sec" id="prev">← Bước trước</button><button id="next">Bước tiếp →</button><button class="sec" id="play">▶ Tự chạy</button><button class="ok" id="undo">Xóa điểm vừa thêm</button>
+  </div>
+</div>
+<div class="grid" style="margin-top:14px">
+  <div class="card">
+    <svg id="plot" viewBox="0 0 640 500" width="100%" role="img" aria-label="Biểu đồ phân tán và các hướng chính" style="cursor:crosshair"></svg>
+    <div class="legend" id="leg"></div>
+  </div>
+  <div class="card panel" id="panel"></div>
+</div>
+<div class="tools">
+  <div class="card"><h2 style="margin:0 0 6px;font-size:20px">Phương sai theo thành phần</h2><svg id="bars" viewBox="0 0 560 170" width="100%"></svg><div class="cap" id="barcap"></div></div>
+  <div class="card"><h2 style="margin:0 0 6px;font-size:20px">Kiểm tra các định lý bằng số</h2>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--mut)">So công thức với phép tính trực tiếp trên dữ liệu hiện tại.</p>
+    <button class="sec" id="chk">Chạy kiểm tra</button><div id="chkout" style="margin-top:8px;font-size:14px"></div></div>
+</div>
+<details class="card"><summary>Tóm tắt: nhớ ba dòng này là đủ</summary>
+<div class="sum">
+ <div style="background:var(--pb)"><b>Chuẩn bị:</b> X<sub>c</sub> = X − 1x̄; Σ = X<sub>c</sub>ᵀX<sub>c</sub>/(n−1) (chuẩn hóa thì Σ thành ma trận tương quan).</div>
+ <div style="background:var(--po)"><b>Hướng chính:</b> max vᵀΣv với ‖v‖ = 1 cho Σv = λv; chọn trị riêng lớn nhất. T = X<sub>c</sub>V<sub>m</sub>, phương sai cột j là λ<sub>j</sub>.</div>
+ <div style="background:var(--pg)"><b>Tái tạo:</b> X̂ = TV<sub>m</sub>ᵀ + 1x̄; E = (n−1)·(tổng các λ bị bỏ); ρ<sub>m</sub> = Σ<sub>j≤m</sub>λ<sub>j</sub> / Σλ.</div>
+</div></details>
+</main>
+<script>
+"use strict";
+const f=(v,d=3)=>(Math.abs(v)<5e-4&&d===3?"0,000":v.toFixed(d)).replace(".",",").replace("-","−");
+const pc=v=>f(100*v,1)+"%";
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.28318*r())}
+const SV=[[2,4],[3,3],[4,5],[6,3],[7,2],[6,4],[9,1],[10,0],[8,0]];
+function gen(kind,seed){const r=rng(seed),rho=kind==="pos"?.85:kind==="neg"?-.7:0,o=[];
+  for(let i=0;i<30;i++){const a=gauss(r),b=gauss(r);o.push([5+2.2*a,4+1.6*(rho*a+Math.sqrt(1-rho*rho)*b)])}return o}
+let S={pre:"sv",pts:SV.map(p=>p.slice()),std:false,th:0,seed:1,added:0},step=0,timer=null;
+const STEPS=[{k:"f",t:"Dữ liệu X và x̄"},{k:"f",t:"Tâm hóa X_c"},{k:"f",t:"Hiệp phương sai Σ"},{k:"f",t:"Trị riêng, vector riêng"},{k:"b",t:"Điểm số T = X_c v₁"},{k:"b",t:"Tái tạo và sai số E"},{k:"u",t:"Thử hướng bất kỳ θ"}];
+const sub=i=>"₁₂"[i];
+function ctx(){
+  const X=S.pts,n=X.length,mean=[0,1].map(j=>X.reduce((s,p)=>s+p[j],0)/n);
+  const raw=[0,1].map(j=>Math.sqrt(X.reduce((s,p)=>s+(p[j]-mean[j])**2,0)/(n-1))||1),sd=S.std?raw:[1,1];
+  const Xc=X.map(p=>[(p[0]-mean[0])/sd[0],(p[1]-mean[1])/sd[1]]);
+  const s11=Xc.reduce((s,p)=>s+p[0]*p[0],0)/(n-1),s22=Xc.reduce((s,p)=>s+p[1]*p[1],0)/(n-1),s12=Xc.reduce((s,p)=>s+p[0]*p[1],0)/(n-1);
+  const tr=s11+s22,det=s11*s22-s12*s12,disc=Math.sqrt(Math.max(0,tr*tr/4-det)),l1=tr/2+disc,l2=Math.max(0,tr/2-disc);
+  const ang=.5*Math.atan2(2*s12,s11-s22);let v1=[Math.cos(ang),Math.sin(ang)];if(v1[0]<-1e-12||(Math.abs(v1[0])<1e-12&&v1[1]<0))v1=[-v1[0],-v1[1]];
+  const v2=[-v1[1],v1[0]],t1=Xc.map(p=>p[0]*v1[0]+p[1]*v1[1]),t2=Xc.map(p=>p[0]*v2[0]+p[1]*v2[1]);
+  const tot=Xc.reduce((s,p)=>s+p[0]*p[0]+p[1]*p[1],0);
+  return{X,n,mean,sd,Xc,s11,s22,s12,tr,det,disc,l1,l2,v1,v2,t1,t2,tot,E:t2.reduce((s,t)=>s+t*t,0),rho:l1/(l1+l2||1)};
+}
+function mat(rows,o={}){let h='<div class="mw"><table class="m">';rows.forEach(r=>{h+="<tr>"+r.map((v,j)=>`<td class="${j===o.hl?"hl":""} ${v<0?"neg":""}">${f(v)}</td>`).join("")+"</tr>"});return h+"</table>"+(o.cap?`<div class="cap">${o.cap}</div>`:"")+"</div>"}
+const sc=h=>`<div class="sc">${h}</div>`,op=s=>`<span class="op">${s}</span>`;
+const cen=()=>S.std?"(X − 1x̄)D⁻¹":"X − 1x̄";
+function angle(c){return Math.atan2(c.v1[1],c.v1[0])*180/Math.PI}
+function panelHTML(s,c){
+  const k=STEPS[s].k,tag=k==="f"?'<span class="tag f">CHUẨN BỊ</span>':k==="b"?'<span class="tag b">CHIẾU</span>':'<span class="tag u">KHÁM PHÁ</span>';
+  let h=`<h2>${tag}Bước ${s+1}/${STEPS.length}: ${STEPS[s].t}</h2>`;const nm=S.std?["x₁*","x₂*"]:["x₁","x₂"];
+  switch(s){
+  case 0:
+    h+=`<div class="why">Mỗi <b>hàng</b> của <b>X</b> là một mẫu (vector hàng), mỗi cột là một đặc trưng: n = ${c.n} mẫu, d = 2 đặc trưng. Bước đầu là tìm điểm "tâm" của đám mây, vector trung bình <b>x̄</b>.</div>`;
+    h+=`<div class="eq"><b>x̄</b> = (1/n) <b>1</b>ᵀ <b>X</b></div><div class="row">${sc(mat(c.X,{cap:"X ("+c.n+"×2)"}))}${op("→")}${mat([c.mean],{cap:"x̄ (1×2)"})}</div>`;
+    h+=`<div class="pitfall"><b>Thử ngay:</b> bấm vào biểu đồ để thêm một điểm rất xa đám mây và xem <b>x̄</b> bị kéo đi đâu. Vì trung bình dùng bình phương, một điểm lạ ảnh hưởng rất lớn đến PCA (mục 3.3).</div>`;break;
+  case 1:
+    h+=`<div class="why">Phương sai là độ trải rộng <i>quanh trung bình</i>, và không gian con tốt nhất đi qua <b>x̄</b>. Nên ta trừ <b>x̄</b> khỏi mọi hàng để đám mây có tâm ở gốc tọa độ.${S.std?" Vì bật z-score, ta còn chia mỗi cột cho độ lệch chuẩn của nó ("+f(c.sd[0])+" và "+f(c.sd[1])+") để hai đặc trưng có vai trò ngang nhau.":""}</div>`;
+    h+=`<div class="eq"><b>X</b><sub>c</sub> = ${cen()}</div><div class="row">${sc(mat(c.Xc,{cap:"X_c ("+c.n+"×2)"}))}</div>`;
+    h+=`<div class="detail">Tổng mỗi cột của <b>X</b><sub>c</sub>: ${f(c.Xc.reduce((s,p)=>s+p[0],0),6)} và ${f(c.Xc.reduce((s,p)=>s+p[1],0),6)}, đúng bằng 0 (làm tròn).</div>`;
+    h+=`<div class="pitfall"><b>Quên tâm hóa</b> thì hướng "phương sai lớn nhất" chỉ gần như hướng từ gốc đến <b>x̄</b>: nó nắm <i>vị trí</i> của đám mây chứ không nắm <i>hình dạng</i>.</div>`;break;
+  case 2:
+    h+=`<div class="why">Ma trận hiệp phương sai gom độ trải rộng của từng đặc trưng (đường chéo) và mức hai đặc trưng đi cùng nhau (ngoài đường chéo). Với vector hàng, nó là <b>X</b><sub>c</sub>ᵀ<b>X</b><sub>c</sub> chia cho n − 1.</div>`;
+    h+=`<div class="eq"><b>Σ</b> = <b>X</b><sub>c</sub>ᵀ <b>X</b><sub>c</sub> / (n−1)</div><div class="row">${mat([[c.s11,c.s12],[c.s12,c.s22]],{cap:"Σ (2×2)"})}</div>`;
+    h+=`<div class="detail">σ₁₁ = ${f(c.s11)} và σ₂₂ = ${f(c.s22)} là phương sai của hai đặc trưng; σ₁₂ = ${f(c.s12)} ${c.s12>0?"> 0: hai đặc trưng cùng tăng":c.s12<0?"< 0: một tăng, một giảm":"= 0: không tương quan"}. Hệ số tương quan r = σ₁₂/√(σ₁₁σ₂₂) = <b>${f(c.s12/Math.sqrt(c.s11*c.s22||1))}</b>. Tổng phương sai tr<b>Σ</b> = <b>${f(c.tr)}</b>.</div>`;
+    h+=`<div class="pitfall">Chia cho n hay n − 1 chỉ nhân <b>Σ</b> với một hằng số: các vector riêng không đổi. Bật <i>chuẩn hóa z-score</i> thì <b>Σ</b> trở thành ma trận tương quan (đường chéo bằng 1).</div>`;break;
+  case 3:{
+    h+=`<div class="why">Phương sai của dữ liệu khi chiếu lên hướng đơn vị <b>v</b> là <b>v</b>ᵀ<b>Σv</b>. Cực đại hóa nó với ‖<b>v</b>‖ = 1 (nhân tử Lagrange) cho <b>Σv</b> = λ<b>v</b>: hướng cần tìm là <b>vector riêng</b>, và phương sai đạt được chính là <b>trị riêng</b> λ. Chọn λ lớn nhất.</div>`;
+    h+=`<div class="eq">det(<b>Σ</b> − λ<b>I</b>) = 0 ⇔ λ² − tr(<b>Σ</b>)·λ + det(<b>Σ</b>) = 0</div>`;
+    h+=`<div class="detail">tr = ${f(c.tr)}, det = ${f(c.det)}; λ = (tr ± √(tr² − 4det)) / 2 = (${f(c.tr)} ± ${f(2*c.disc)}) / 2<br>⇒ <b>λ₁ = ${f(c.l1)}</b>, <b>λ₂ = ${f(c.l2)}</b> (tổng ${f(c.l1+c.l2)} = tr<b>Σ</b>)</div>`;
+    h+=`<div class="row">${mat([c.v1],{cap:"v₁ (góc "+f(angle(c),1)+"°)"})}${mat([c.v2],{cap:"v₂ ⟂ v₁"})}</div>`;
+    h+=`<div class="detail">Kiểm tra <b>Σv</b>₁ = (${f(c.s11*c.v1[0]+c.s12*c.v1[1])}; ${f(c.s12*c.v1[0]+c.s22*c.v1[1])}) và λ₁<b>v</b>₁ = (${f(c.l1*c.v1[0])}; ${f(c.l1*c.v1[1])}). Tỉ lệ phương sai giải thích ρ₁ = λ₁/(λ₁+λ₂) = <b>${pc(c.rho)}</b>.</div>`;
+    h+=`<div class="pitfall"><b>Dấu tùy ý:</b> nếu <b>v</b> là nghiệm thì −<b>v</b> cũng vậy. Nếu λ₁ ≈ λ₂ (thử bộ "mây tròn") thì không có hướng chính rõ ràng: mọi hướng gần như tương đương.</div>`;break;}
+  case 4:
+    h+=`<div class="why">Điểm số của mẫu i là <b>tọa độ</b> của nó dọc hướng chính: tích của vector hàng <b>x</b><sub>c,i</sub> với vector cột <b>v</b>₁. Mỗi mẫu được mô tả bằng <b>một</b> số thay vì hai.</div>`;
+    h+=`<div class="eq"><b>t</b> = <b>X</b><sub>c</sub> <b>v</b>₁</div><div class="row">${sc(mat(c.t1.map((t,i)=>[t,c.t2[i]]),{hl:0,cap:"điểm số t (cột 1) và t₂ (cột 2)"}))}</div>`;
+    const m1=c.t1.reduce((s,t)=>s+t,0)/c.n,v1=c.t1.reduce((s,t)=>s+(t-m1)**2,0)/(c.n-1);
+    h+=`<div class="detail">Phương sai của <b>t</b> = ${f(v1)} = λ₁ = ${f(c.l1)}. Trung bình của <b>t</b> = ${f(m1,6)}. Các điểm xanh lá trên biểu đồ là hình chiếu vuông góc; đoạn nối là phần dư.</div>`;
+    h+=`<div class="pitfall">PCA đo sai số theo khoảng cách <b>vuông góc</b> tới đường chính, khác bình phương tối thiểu (đo theo phương thẳng đứng).</div>`;break;
+  case 5:
+    h+=`<div class="why">Từ điểm số, dựng lại điểm trong không gian gốc. Sai số tái tạo là tổng bình phương độ dài các phần dư, và có công thức gọn: <b>bằng (n−1) lần tổng các trị riêng bị bỏ</b>.</div>`;
+    h+=`<div class="eq"><b>X̂</b> = <b>t</b> <b>v</b>₁ᵀ + <b>1</b><b>x̄</b>  ;  E = ‖<b>X</b> − <b>X̂</b>‖² = (n−1)·λ₂</div>`;
+    h+=`<div class="row">${sc(mat(c.t2.map((t,i)=>[t*t]),{cap:"‖x_i − x̂_i‖² (bằng t₂ bình phương)"}))}</div>`;
+    h+=`<div class="detail">Tổng các phần dư E = <b>${f(c.E)}</b>; (n−1)·λ₂ = ${c.n-1}·${f(c.l2)} = <b>${f((c.n-1)*c.l2)}</b>. Tỉ lệ sai số E/(tổng) = ${pc(c.E/c.tot)} = 1 − ρ₁.</div>`;
+    h+=`<div class="pitfall">Điểm tái tạo (dấu × cam) luôn nằm <i>trên</i> đường chính. Khi ρ₁ nhỏ (mây tròn), giữ một chiều làm mất gần nửa thông tin.</div>`;break;
+  case 6:{
+    const th=S.th*Math.PI/180,u=[Math.cos(th),Math.sin(th)],Sv=c.Xc.reduce((s,p)=>s+(p[0]*u[0]+p[1]*u[1])**2,0),Ev=c.tot-Sv;
+    h+=`<div class="why">Kéo thanh <b>θ</b> ở trên để chọn <i>bất kỳ</i> hướng chiếu. Với mỗi hướng, tổng bình phương hình chiếu (phương sai giữ lại) và sai số tái tạo <b>luôn cộng lại thành một hằng số</b> (định lý Pythagoras). Vì vậy <b>cực đại phương sai ⇔ cực tiểu sai số</b>.</div>`;
+    h+=`<div class="eq">Σ<sub>i</sub>‖<b>x</b><sub>c,i</sub>‖² = Σ<sub>i</sub> t<sub>i</sub>² + E(<b>v</b>)</div>`;
+    h+=`<div class="detail">θ = <b>${S.th}°</b>: phương sai giữ lại = <b>${f(Sv)}</b>, sai số E = <b>${f(Ev)}</b>, tổng = ${f(Sv+Ev)} = ${f(c.tot)} (không đổi). Hướng PCA: <b>${f(angle(c),1)}°</b> (phương sai giữ lại ${f(c.l1*(c.n-1))}).</div>`;
+    let p="",q="";for(let a=-90;a<=90;a+=3){const t=a*Math.PI/180,s=c.Xc.reduce((z,r)=>z+(r[0]*Math.cos(t)+r[1]*Math.sin(t))**2,0),x=20+(a+90)/180*520;p+=(a>-90?"L":"M")+x+" "+(130-s/c.tot*110)+" ";q+=(a>-90?"L":"M")+x+" "+(130-(c.tot-s)/c.tot*110)+" "}
+    const xa=20+(angle(c)+90)/180*520,xt=20+(S.th+90)/180*520;
+    h+=`<svg viewBox="0 0 560 150" width="100%"><line x1="20" y1="130" x2="540" y2="130" stroke="#C9D6EE"/><path d="${p}" fill="none" stroke="#1F6AC8" stroke-width="2.5"/><path d="${q}" fill="none" stroke="#C2185B" stroke-width="2.5"/><line x1="${xa}" y1="10" x2="${xa}" y2="130" stroke="#0E8660" stroke-dasharray="4"/><line x1="${xt}" y1="10" x2="${xt}" y2="130" stroke="#6B3FC9" stroke-width="2"/><text x="24" y="14" font-size="12" fill="#1F6AC8">phương sai giữ lại</text><text x="170" y="14" font-size="12" fill="#C2185B">sai số E</text><text x="${xa+4}" y="146" font-size="12" fill="#0E8660">PCA</text><text x="${xt+4}" y="26" font-size="12" fill="#6B3FC9">θ</text></svg>`;
+    h+=`<div class="pitfall">Điểm cao nhất của đường xanh (cũng là điểm thấp nhất của đường hồng) chính là hướng PCA. Đổi sang bộ <i>mây tròn</i> để thấy đường gần như phẳng: không có hướng nào đặc biệt.</div>`;break;}
+  }
+  return h;
+}
+/* ============ Biểu đồ phân tán ============ */
+const W=640,H=500,M=44;
+function drawPlot(c){
+  const raw=step===0,pts=raw?c.X:c.Xc,L=[[],[]];
+  pts.forEach(p=>{L[0].push(p[0]);L[1].push(p[1])});
+  let x0=Math.min(...L[0]),x1=Math.max(...L[0]),y0=Math.min(...L[1]),y1=Math.max(...L[1]);
+  if(!raw){const a=Math.max(Math.abs(x0),Math.abs(x1),Math.abs(y0),Math.abs(y1));[x0,x1,y0,y1]=[-a,a,-a,a]}
+  const pad=.12*Math.max(x1-x0,y1-y0,1);x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  const sc=Math.min((W-2*M)/(x1-x0),(H-2*M)/(y1-y0)),ox=(W-sc*(x1-x0))/2-sc*x0,oy=(H-sc*(y1-y0))/2+sc*y1;
+  const X=x=>ox+sc*x,Y=y=>oy-sc*y;let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#FBFDFF" rx="10"/>`;
+  const tick=(lo,hi,vert)=>{let o="";const st=Math.max(1,Math.round((hi-lo)/6));for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){o+=vert?`<line x1="${X(v)}" y1="${Y(y0)}" x2="${X(v)}" y2="${Y(y1)}" stroke="#E5ECF8"/><text x="${X(v)}" y="${H-8}" font-size="11" fill="#5B6784" text-anchor="middle">${v}</text>`:`<line x1="${X(x0)}" y1="${Y(v)}" x2="${X(x1)}" y2="${Y(v)}" stroke="#E5ECF8"/><text x="6" y="${Y(v)+4}" font-size="11" fill="#5B6784">${v}</text>`}return o};
+  s+=tick(x0,x1,true)+tick(y0,y1,false);
+  if(!raw)s+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="#17284B" stroke-width="1.5"/><line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="#17284B" stroke-width="1.5"/>`;
+  const line=(v,len,col,w,dash)=>`<line x1="${X(-len*v[0])}" y1="${Y(-len*v[1])}" x2="${X(len*v[0])}" y2="${Y(len*v[1])}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="6 4"':""}/>`;
+  const R=Math.max(x1-x0,y1-y0);
+  if(step>=2&&step<=3){const a=angle(c);for(const m of[1,2])s+=`<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${sc*m*Math.sqrt(c.l1)}" ry="${sc*m*Math.sqrt(c.l2)}" transform="rotate(${-a} ${X(0)} ${Y(0)})" fill="${m===1?"#1F6AC822":"none"}" stroke="#1F6AC8" stroke-dasharray="${m===1?"0":"5 4"}"/>`}
+  if(step===3)s+=line(c.v1,R,"#0E8660",3)+line(c.v2,R,"#D9480F",3);
+  if(step===4||step===5){s+=line(c.v1,R,"#0E8660",2.5,true)}
+  if(step===6){const th=S.th*Math.PI/180,u=[Math.cos(th),Math.sin(th)];s+=line(c.v1,R,"#0E8660",2,true)+line(u,R,"#6B3FC9",3);
+    pts.forEach(p=>{const t=p[0]*u[0]+p[1]*u[1];s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(t*u[0])}" y2="${Y(t*u[1])}" stroke="#6B3FC9" stroke-width="1" opacity=".55"/><circle cx="${X(t*u[0])}" cy="${Y(t*u[1])}" r="3" fill="#6B3FC9"/>`})}
+  if(step===4)c.Xc.forEach((p,i)=>{const t=c.t1[i];s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(t*c.v1[0])}" y2="${Y(t*c.v1[1])}" stroke="#C2185B" stroke-width="1.2"/><circle cx="${X(t*c.v1[0])}" cy="${Y(t*c.v1[1])}" r="4" fill="#0E8660"/>`});
+  if(step===5)c.Xc.forEach((p,i)=>{const t=c.t1[i],qx=t*c.v1[0],qy=t*c.v1[1];s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(qx)}" y2="${Y(qy)}" stroke="#C2185B" stroke-width="1.2"/><path d="M${X(qx)-4} ${Y(qy)-4}l8 8m0-8l-8 8" stroke="#D9480F" stroke-width="2.4"/>`});
+  const lab=pts.length<=12;pts.forEach((p,i)=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#1F6AC8" stroke="#fff" stroke-width="1.5"/>`+(lab?`<text x="${X(p[0])+7}" y="${Y(p[1])-6}" font-size="11" fill="#17284B">${i+1}</text>`:"")});
+  if(raw)s+=`<g stroke="#D9480F" stroke-width="3"><line x1="${X(c.mean[0])-8}" y1="${Y(c.mean[1])}" x2="${X(c.mean[0])+8}" y2="${Y(c.mean[1])}"/><line x1="${X(c.mean[0])}" y1="${Y(c.mean[1])-8}" x2="${X(c.mean[0])}" y2="${Y(c.mean[1])+8}"/></g><text x="${X(c.mean[0])+10}" y="${Y(c.mean[1])+18}" font-size="13" fill="#D9480F" font-weight="800">x̄</text>`;
+  s+=`<text x="${W-8}" y="${Y(0)-6}" font-size="12" fill="#5B6784" text-anchor="end">${raw?"x₁":"x₁c"}</text><text x="${X(0)+6}" y="14" font-size="12" fill="#5B6784">${raw?"x₂":"x₂c"}</text>`;
+  const pl=document.getElementById("plot");pl.innerHTML=s;pl._m={sc,ox,oy,raw};
+  const legs=[["#1F6AC8","mẫu"],["#D9480F","x̄ / thành phần 2 / điểm tái tạo"],["#0E8660","hướng chính v₁ / hình chiếu"],["#C2185B","phần dư"],["#6B3FC9","hướng thử θ"]];
+  document.getElementById("leg").innerHTML=legs.map(a=>`<span><span class="dot" style="background:${a[0]}"></span>${a[1]}</span>`).join("")+`<span>${raw?"Tọa độ gốc":"Tọa độ đã tâm hóa"}; hai trục cùng tỉ lệ</span>`;
+}
+function drawBars(c){
+  const m=Math.max(c.l1,1e-9),B=(v,y,col,t)=>`<rect x="150" y="${y}" width="${Math.max(2,330*v/m)}" height="34" rx="8" fill="${col}"/><text x="144" y="${y+22}" font-size="15" text-anchor="end" fill="#17284B" font-weight="800">${t}</text><text x="${158+330*v/m}" y="${y+22}" font-size="14" fill="#17284B">${f(v)} (${pc(v/(c.l1+c.l2||1))})</text>`;
+  document.getElementById("bars").innerHTML=B(c.l1,12,"#0E8660","λ₁")+B(c.l2,62,"#D9480F","λ₂")+`<text x="150" y="124" font-size="13" fill="#5B6784">giữ m = 1 thành phần: ρ₁ = ${pc(c.rho)}, sai số tương đối ${pc(1-c.rho)}</text>`;
+  document.getElementById("barcap").textContent="Trị riêng = phương sai của từng thành phần; tổng = tổng phương sai tr(Σ) = "+f(c.tr);
+}
+/* ============ Điều khiển ============ */
+function render(){
+  const c=ctx();document.getElementById("vth").textContent=S.th+"°";
+  document.getElementById("steps").innerHTML=STEPS.map((s,i)=>`<span class="chip ${s.k} ${i===step?"cur":""} ${i>step?"todo":""}" data-i="${i}">${i+1}. ${s.t}</span>`).join("");
+  document.getElementById("panel").innerHTML=panelHTML(step,c);drawPlot(c);drawBars(c);
+  document.getElementById("prev").disabled=step===0;document.getElementById("next").disabled=step===STEPS.length-1;
+  document.getElementById("undo").disabled=S.added===0;document.getElementById("chkout").innerHTML="";
+}
+function load(kind,seed){S.pre=kind;S.seed=seed;S.pts=kind==="sv"?SV.map(p=>p.slice()):gen(kind,seed);S.added=0;render()}
+document.getElementById("steps").onclick=e=>{const t=e.target.closest(".chip");if(t){step=+t.dataset.i;render()}};
+document.getElementById("next").onclick=()=>{if(step<STEPS.length-1){step++;render()}};
+document.getElementById("prev").onclick=()=>{if(step>0){step--;render()}};
+document.getElementById("play").onclick=()=>{const b=document.getElementById("play");if(timer){clearInterval(timer);timer=null;b.textContent="▶ Tự chạy";return}
+  b.textContent="❚❚ Dừng";timer=setInterval(()=>{if(step<STEPS.length-1){step++;render()}else{clearInterval(timer);timer=null;b.textContent="▶ Tự chạy"}},1800)};
+document.getElementById("pre").onchange=e=>{load(e.target.value,S.seed)};
+document.getElementById("std").onchange=e=>{S.std=e.target.checked;render()};
+document.getElementById("th").oninput=e=>{S.th=+e.target.value;if(step!==6)step=6;render()};
+document.getElementById("rand").onclick=()=>{load(S.pre==="sv"?"pos":S.pre,S.seed+1);document.getElementById("pre").value=S.pre};
+document.getElementById("reset").onclick=()=>{S.std=false;S.th=0;document.getElementById("std").checked=false;document.getElementById("th").value=0;document.getElementById("pre").value="sv";step=0;load("sv",1)};
+document.getElementById("undo").onclick=()=>{if(S.added>0){S.pts.pop();S.added--;render()}};
+document.getElementById("plot").onclick=e=>{const p=e.currentTarget,m=p._m,r=p.getBoundingClientRect(),k=640/r.width;
+  const px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,c=ctx();let x=(px-m.ox)/m.sc,y=(m.oy-py)/m.sc;
+  if(!m.raw){x=x*c.sd[0]+c.mean[0];y=y*c.sd[1]+c.mean[1]}S.pts.push([x,y]);S.added++;render()};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")document.getElementById("next").click();if(e.key==="ArrowLeft")document.getElementById("prev").click()});
+document.getElementById("chk").onclick=()=>{const c=ctx(),n=c.n,ok=(a,b)=>Math.abs(a-b)<1e-6*(1+Math.abs(b));
+  const m1=c.t1.reduce((s,t)=>s+t,0)/n,var1=c.t1.reduce((s,t)=>s+(t-m1)**2,0)/(n-1),cv=c.t1.reduce((s,t,i)=>s+t*c.t2[i],0)/(n-1);
+  const rows=[["tr Σ = λ₁ + λ₂",ok(c.tr,c.l1+c.l2),f(c.tr)+" và "+f(c.l1+c.l2)],["Σv₁ = λ₁v₁",ok(c.s11*c.v1[0]+c.s12*c.v1[1],c.l1*c.v1[0])&&ok(c.s12*c.v1[0]+c.s22*c.v1[1],c.l1*c.v1[1]),"cả hai thành phần"],
+   ["Phương sai của t = λ₁",ok(var1,c.l1),f(var1)+" và "+f(c.l1)],["Hai cột điểm số không tương quan",Math.abs(cv)<1e-9*(1+c.tr),"cov = "+f(cv,6)],["E = (n−1)·λ₂",ok(c.E,(n-1)*c.l2),f(c.E)+" và "+f((n-1)*c.l2)],["v₁ ⟂ v₂, độ dài 1",ok(c.v1[0]*c.v2[0]+c.v1[1]*c.v2[1]+1,1)&&ok(c.v1[0]**2+c.v1[1]**2,1),"tích vô hướng 0"]];
+  document.getElementById("chkout").innerHTML=rows.map(r=>`<div><span class="${r[1]?"good":"bad"}">${r[1]?"✓":"✗"}</span> ${r[0]}: <span style="color:var(--mut)">${r[2]}</span></div>`).join("")};
+render();
+</script>
+</body>
+</html>

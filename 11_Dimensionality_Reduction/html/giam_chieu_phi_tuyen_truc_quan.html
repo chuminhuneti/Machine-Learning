@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giảm chiều phi tuyến – minh họa trực quan</title>
+<style>
+:root{--bg:#FFFCF5;--card:#fff;--ink:#17284B;--mut:#5B6784;--line:#C9D6EE;--blue:#1F6AC8;--green:#0E8660;--orange:#D9480F;--pb:#E3EEFC;--pg:#DDF5EA;--po:#FFE9DC;--py:#FFF1C2;--pp:#EDE7FB;--plot:#FBFDFF;--grid:#E5ECF8;--eqbg:#17284B;--btn:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1626;--card:#18213A;--ink:#E8EEFB;--mut:#9AA7C7;--line:#2C3A5E;--blue:#6EA8FF;--green:#4FD1A1;--orange:#FF9A5C;--pb:#1B2C4F;--pg:#133A2E;--po:#4A2A1A;--py:#4A3F14;--pp:#2D2750;--plot:#121A30;--grid:#26335A;--eqbg:#0A1020;--btn:#0B1226}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito Sans","Segoe UI",Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#0E8660,#1F6AC8);color:#fff;padding:22px 28px}
+header h1{margin:0 0 4px;font-size:28px}header p{margin:0;opacity:.92;max-width:1100px}
+main{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:14px}
+.controls label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.controls input[type=range]{width:150px}.controls select{padding:4px 6px;border-radius:8px;border:2px solid var(--line);font-size:14px;background:var(--card);color:var(--ink)}
+.val{color:var(--blue);font-weight:800}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--blue);color:var(--btn)}
+button.sec{background:var(--pb);color:var(--blue)}button.warn{background:var(--po);color:var(--orange)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent;user-select:none}
+.chip.f{background:var(--pb);color:var(--blue)}.chip.b{background:var(--po);color:var(--orange)}.chip.u{background:var(--pg);color:var(--green)}
+.chip.cur{border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(520px,1.25fr) minmax(400px,1fr);gap:16px;align-items:start;margin-top:14px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+svg text{font-family:"Nunito Sans","Segoe UI",Arial,sans-serif}.pbg{fill:var(--plot)}.gr{stroke:var(--grid)}.tx{fill:var(--mut);font-size:12px}.c0{fill:var(--blue)}.c1{fill:var(--orange)}
+.panel h2{margin:0 0 6px;font-size:22px}
+.tag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:8px;vertical-align:middle}
+.tag.f{background:var(--pb);color:var(--blue)}.tag.b{background:var(--po);color:var(--orange)}.tag.u{background:var(--pg);color:var(--green)}
+.why{background:var(--py);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+.eq{background:var(--eqbg);color:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:17px;overflow-x:auto}.eq b{color:#FFE08A}
+.detail{background:var(--pg);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}.detail b{color:var(--green)}
+.pitfall{background:var(--pp);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}table.t td:first-child,table.t th:first-child{text-align:left}
+.good{color:var(--green);font-weight:800}.bad{color:var(--orange);font-weight:800}
+details{margin-top:14px}details summary{cursor:pointer;font-weight:800;font-size:17px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}.sum div{border-radius:12px;padding:8px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>Giảm chiều phi tuyến, từng phương pháp một</h1>
+<p>Dữ liệu hai chiều có cấu trúc cong (vòng tròn, trăng khuyết, đường xoắn) để thấy PCA thất bại ở đâu và Kernel PCA, Isomap, t-SNE khắc phục thế nào. Hình trái là dữ liệu gốc, hình phải là phép nhúng. Kéo các thanh trượt để thấy siêu tham số quyết định kết quả ra sao.</p>
+</header>
+<main>
+<div class="card controls">
+  <label>Bộ dữ liệu<select id="ds"><option value="circles">Hai vòng tròn đồng tâm</option><option value="moons">Hai nửa trăng khuyết</option><option value="spiral">Đường xoắn (nửa đầu / nửa sau)</option></select></label>
+  <label>Số điểm n = <span class="val" id="vn"></span><input type="range" id="n" min="60" max="140" step="10" value="100"></label>
+  <label>Nhiễu = <span class="val" id="vz"></span><input type="range" id="z" min="0" max="12" step="1" value="4"></label>
+  <label data-t="1">γ của Kernel PCA = <span class="val" id="vg"></span><input type="range" id="g" min="-13" max="20" step="1" value="6"></label>
+  <label data-t="2">Số láng giềng k = <span class="val" id="vk"></span><input type="range" id="k" min="2" max="40" step="1" value="7"></label>
+  <label data-t="2"><span><input type="checkbox" id="eu"> Dùng khoảng cách Euclid (MDS)</span></label>
+  <label data-t="3">Perplexity = <span class="val" id="vp"></span><input type="range" id="p" min="3" max="40" step="1" value="15"></label>
+  <label><span><input type="checkbox" id="col"> Tô màu hình trái theo tọa độ 1 của phép nhúng</span></label>
+  <button class="warn" id="rnd">Dữ liệu ngẫu nhiên mới</button>
+</div>
+<div class="card"><div class="steps" id="steps"></div></div>
+<div class="grid">
+  <div class="card"><svg id="plot" viewBox="0 0 920 430" width="100%" role="img" aria-label="Dữ liệu gốc (trái) và phép nhúng (phải)"></svg><div class="legend" id="leg"></div></div>
+  <div class="card panel" id="panel"></div>
+</div>
+<div class="card" style="margin-top:16px"><h2 style="margin:0 0 6px;font-size:20px">Kiểm tra các định lý bằng số</h2>
+  <p style="margin:0 0 8px;font-size:14px;color:var(--mut)">Nhân tuyến tính cho đúng PCA; MDS cổ điển với khoảng cách Euclid cho đúng PCA (mục 5.1, 5.2).</p>
+  <button class="sec" id="chk">Chạy kiểm tra</button><div id="chkout" style="margin-top:8px;font-size:14px"></div></div>
+<details class="card"><summary>Tóm tắt: PCA nâng cấp theo ba hướng</summary>
+<div class="sum">
+ <div style="background:var(--pb)"><b>Kernel PCA:</b> thay X<sub>c</sub>X<sub>c</sub>ᵀ bằng ma trận Gram đã tâm hóa K<sub>c</sub> = C<sub>n</sub>KC<sub>n</sub>; T = U<sub>m</sub>Λ<sub>m</sub><sup>1/2</sup>. Cần chọn γ.</div>
+ <div style="background:var(--po)"><b>MDS / Isomap:</b> B = −½ C<sub>n</sub>D²C<sub>n</sub>. Isomap dùng khoảng cách trắc địa trên đồ thị k láng giềng, nên trải phẳng đa tạp cong; k có một cửa sổ hợp lệ.</div>
+ <div style="background:var(--pg)"><b>t-SNE:</b> giữ láng giềng bằng cách cực tiểu KL(P‖Q) (Gauss ở không gian gốc, Student-t ở không gian nhúng). Kích thước và khoảng cách giữa cụm không có ý nghĩa.</div>
+</div></details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),f=(v,d=3)=>v.toFixed(d).replace(".",",").replace("-","−"),pc=v=>f(100*v,1)+"%";
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gs=r=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.28318*r());
+const S={ds:"circles",n:100,z:.04,seed:1,g:3,k:7,eu:false,p:15,col:false};let tab=0,TS=null,raf=0,memo={};
+const TABS=[["f","Vấn đề: PCA chỉ xoay"],["b","Kernel PCA"],["b","MDS và Isomap"],["u","t-SNE"],["u","So sánh"]];
+/* ---------- dữ liệu ---------- */
+function gen(){const r=rng(S.seed*977+S.n),n=S.n,P=[],y=[],t=[];
+  for(let i=0;i<n;i++){const u=i/n;let x,v,c,a;
+    if(S.ds==="circles"){c=i%2;a=r()*6.2832;const R=c?.35:1;x=R*Math.cos(a);v=R*Math.sin(a)}
+    else if(S.ds==="moons"){c=i%2;a=r()*3.1416;x=c?1-Math.cos(a):Math.cos(a);v=c?.5-Math.sin(a):Math.sin(a)}
+    else{a=.5+u*8.9;const R=a/9.4;x=R*Math.cos(a);v=R*Math.sin(a);c=u<.5?0:1}
+    P.push([x+S.z*gs(r),v+S.z*gs(r)]);y.push(c);t.push(a)}
+  const m=[0,1].map(j=>P.reduce((s,p)=>s+p[j],0)/n),q=Math.sqrt(P.reduce((s,p)=>s+(p[0]-m[0])**2+(p[1]-m[1])**2,0)/n);
+  return{P:P.map(p=>[(p[0]-m[0])/q,(p[1]-m[1])/q]),y,t}}
+let D=gen();
+const d2=P=>P.map(a=>P.map(b=>(a[0]-b[0])**2+(a[1]-b[1])**2));
+/* ---------- đại số ---------- */
+function eig(A0){const n=A0.length,A=A0.map(r=>r.slice()),V=A.map((_,i)=>A.map((_,j)=>+(i===j)));
+  for(let sw=0;sw<14;sw++){let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]**2;if(off<1e-16)break;
+    for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-13)continue;
+      const th=(A[q][q]-A[p][p])/(2*A[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const a=A[k][p],b=A[k][q];A[k][p]=c*a-s*b;A[k][q]=s*a+c*b}
+      for(let k=0;k<n;k++){const a=A[p][k],b=A[q][k];A[p][k]=c*a-s*b;A[q][k]=s*a+c*b}
+      for(let k=0;k<n;k++){const a=V[k][p],b=V[k][q];V[k][p]=c*a-s*b;V[k][q]=s*a+c*b}}}
+  const o=A.map((r,i)=>i).sort((a,b)=>A[b][b]-A[a][a]);return{val:o.map(i=>A[i][i]),vec:o.map(i=>V.map(r=>r[i]))}}
+function center(M){const n=M.length,rm=M.map(r=>r.reduce((s,v)=>s+v,0)/n),gm=rm.reduce((s,v)=>s+v,0)/n;return M.map((r,i)=>r.map((v,j)=>v-rm[i]-rm[j]+gm))}
+const emb=(E,m=2)=>E.vec[0].map((_,i)=>[0,1].map(j=>E.vec[j][i]*Math.sqrt(Math.max(E.val[j],0))));
+function pca(P){const n=P.length,s11=P.reduce((s,p)=>s+p[0]*p[0],0)/(n-1),s22=P.reduce((s,p)=>s+p[1]*p[1],0)/(n-1),s12=P.reduce((s,p)=>s+p[0]*p[1],0)/(n-1),
+  a=.5*Math.atan2(2*s12,s11-s22),tr=s11+s22,dc=Math.sqrt(Math.max(0,tr*tr/4-s11*s22+s12*s12));
+  return{T:P.map(p=>[p[0]*Math.cos(a)+p[1]*Math.sin(a),-p[0]*Math.sin(a)+p[1]*Math.cos(a)]),val:[tr/2+dc,tr/2-dc]}}
+function kpca(P,g){const E=eig(center(d2(P).map(r=>r.map(v=>Math.exp(-g*v)))));return{T:emb(E),val:E.val}}
+function isomap(P,k,eu){const n=P.length,E0=d2(P),G=E0.map((r,i)=>r.map((v,j)=>i===j?0:Infinity)),nx=G.map((r,i)=>r.map((v,j)=>j));
+  const edges=[];for(let i=0;i<n;i++){const idx=[...E0[i].keys()].filter(j=>j!==i).sort((a,b)=>E0[i][a]-E0[i][b]).slice(0,eu?n:k);
+    idx.forEach(j=>{const d=Math.sqrt(E0[i][j]);if(i<j||G[j][i]===Infinity)edges.push([i,j]);G[i][j]=G[j][i]=d})}
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(G[i][j]<Infinity)nx[i][j]=j;
+  for(let m=0;m<n;m++)for(let i=0;i<n;i++){const a=G[i][m];if(a===Infinity)continue;for(let j=0;j<n;j++){const b=a+G[m][j];if(b<G[i][j]){G[i][j]=b;nx[i][j]=nx[i][m]}}}
+  let mx=0,pi=0,pj=0,bad=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(G[i][j]===Infinity)bad++;else if(G[i][j]>mx){mx=G[i][j];pi=i;pj=j}}
+  const comp=(()=>{const seen=Array(n).fill(0);let c=0;for(let i=0;i<n;i++)if(!seen[i]){c++;for(let j=0;j<n;j++)if(G[i][j]<Infinity)seen[j]=1}return c})();
+  const Gf=G.map(r=>r.map(v=>v===Infinity?mx*1.3:v)),E=eig(center(Gf.map(r=>r.map(v=>-.5*v*v))).map(r=>r.map(v=>v))),path=[pi];
+  for(let s=0;s<n&&path[path.length-1]!==pj;s++)path.push(nx[path[path.length-1]][pj]);
+  return{T:emb(E),val:E.val,edges,comp,path,geo:mx,eucl:Math.sqrt(E0[pi][pj]),ends:[pi,pj],n}}
+/* ---------- t-SNE ---------- */
+function tinit(P,perp){const n=P.length,Dm=d2(P),Pm=new Float64Array(n*n),lg=Math.log(perp),r=rng(5),row=new Float64Array(n);
+  for(let i=0;i<n;i++){let lo=0,hi=Infinity,b=1,mn=Infinity;for(let j=0;j<n;j++)if(j!==i&&Dm[i][j]<mn)mn=Dm[i][j];
+    for(let it=0;it<60;it++){let s=0;for(let j=0;j<n;j++){row[j]=j===i?0:Math.exp(-(Dm[i][j]-mn)*b);s+=row[j]}
+      let H=Math.log(s);for(let j=0;j<n;j++)if(j!==i)H+=b*(Dm[i][j]-mn)*row[j]/s;
+      if(Math.abs(H-lg)<1e-5)break;if(H>lg){lo=b;b=hi===Infinity?b*2:(b+hi)/2}else{hi=b;b=(b+lo)/2}}
+    let s=0;for(let j=0;j<n;j++)s+=row[j];for(let j=0;j<n;j++)Pm[i*n+j]=row[j]/s}
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const v=Math.max((Pm[i*n+j]+Pm[j*n+i])/(2*n),1e-12);Pm[i*n+j]=Pm[j*n+i]=v}
+  return{n,P:Pm,Y:P.map(()=>[.01*gs(r),.01*gs(r)]),dY:P.map(()=>[0,0]),g:P.map(()=>[1,1]),it:0,kl:NaN,perp}}
+function tstep(T,cnt){const n=T.n,Y=T.Y;for(let c=0;c<cnt;c++){const ex=T.it<100?12:1,mo=T.it<100?.5:.8,W=new Float64Array(n*n);let Z=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const w=1/(1+(Y[i][0]-Y[j][0])**2+(Y[i][1]-Y[j][1])**2);W[i*n+j]=W[j*n+i]=w;Z+=2*w}
+    for(let i=0;i<n;i++){let gx=0,gy=0;for(let j=0;j<n;j++){if(i===j)continue;const m=(ex*T.P[i*n+j]-W[i*n+j]/Z)*W[i*n+j];gx+=m*(Y[i][0]-Y[j][0]);gy+=m*(Y[i][1]-Y[j][1])}
+      const G=[4*gx,4*gy];for(let d=0;d<2;d++){T.g[i][d]=Math.max(.01,Math.sign(G[d])!==Math.sign(T.dY[i][d])?T.g[i][d]+.2:T.g[i][d]*.8);T.dY[i][d]=mo*T.dY[i][d]-100*T.g[i][d]*G[d]}}
+    for(let i=0;i<n;i++){Y[i][0]+=T.dY[i][0];Y[i][1]+=T.dY[i][1]}
+    const mx=Y.reduce((s,p)=>s+p[0],0)/n,my=Y.reduce((s,p)=>s+p[1],0)/n;Y.forEach(p=>{p[0]-=mx;p[1]-=my});T.it++;
+    if(c===cnt-1){let kl=0;Z=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const w=1/(1+(Y[i][0]-Y[j][0])**2+(Y[i][1]-Y[j][1])**2);W[i*n+j]=W[j*n+i]=w;Z+=2*w}
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)kl+=T.P[i*n+j]*Math.log(T.P[i*n+j]/Math.max(W[i*n+j]/Z,1e-12));T.kl=kl}}}
+/* ---------- thước đo ---------- */
+function thr(c,y){const o=c.map((v,i)=>i).sort((a,b)=>c[a]-c[b]),n=c.length,t1=y.reduce((s,v)=>s+v,0);let l1=0,b=0;
+  for(let q=0;q<=n;q++){const a=(q-l1+t1-l1)/n;b=Math.max(b,a,1-a);if(q<n)l1+=y[o[q]]}return b}
+const sep=(T,y)=>Math.max(thr(T.map(p=>p[0]),y),thr(T.map(p=>p[1]),y));
+function trust(P,T,k){const n=P.length,rk=M=>M.map((row,i)=>{const r=Array(n).fill(0);[...row.keys()].filter(j=>j!==i).sort((a,b)=>row[a]-row[b]).forEach((j,q)=>r[j]=q+1);return r}),a=rk(d2(P)),b=rk(d2(T));let s=0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j&&b[i][j]<=k&&a[i][j]>k)s+=a[i][j]-k;return 1-2/(n*k*(2*n-3*k-1))*s}
+/* ---------- vẽ ---------- */
+function panel(x0,w,h,P,fill,title,extra){const a=P.map(p=>p[0]),b=P.map(p=>p[1]);let lx=Math.min(...a),hx=Math.max(...a),ly=Math.min(...b),hy=Math.max(...b);
+  const pad=.1*Math.max(hx-lx,hy-ly,1e-9),sc=Math.min((w-30)/(hx-lx+2*pad),(h-44)/(hy-ly+2*pad)),X=v=>x0+15+(w-30-sc*(hx-lx+2*pad))/2+sc*(v-lx+pad),Y=v=>h-12-(h-44-sc*(hy-ly+2*pad))/2-sc*(v-ly+pad);
+  let s=`<rect class="pbg" x="${x0}" y="0" width="${w}" height="${h}" rx="10"/><text class="tx" x="${x0+10}" y="18" style="font-weight:800">${title}</text>`;
+  if(extra)s+=extra(X,Y);P.forEach((p,i)=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.6" ${fill(i)} stroke="#fff" stroke-width="1"/>`});return s}
+const hue=(u)=>`style="fill:hsl(${250-230*u},75%,52%)"`;
+const cls=i=>`class="c${D.y[i]}"`;
+function embed(){const key=[tab,S.ds,S.n,S.z,S.seed,S.g,S.k,S.eu,tab>=4?S.p:0].join();if(memo[key])return memo[key];let r;
+  if(tab===0)r=pca(D.P);else if(tab===1)r=kpca(D.P,Math.pow(10,S.g/10-.3)/1);else if(tab===2)r=isomap(D.P,S.k,S.eu);else if(tab===3)r={T:TS.Y,val:[]};else r=null;
+  if(tab!==3&&r)memo[key]=r;return r}
+const gam=()=>Math.pow(10,S.g/10-.3);
+function render(){
+  cancelAnimationFrame(raf);$("vn").textContent=S.n;$("vz").textContent=f(S.z,2);$("vg").textContent=f(gam(),2);$("vk").textContent=S.k;$("vp").textContent=S.p;
+  document.querySelectorAll("[data-t]").forEach(e=>e.style.display=(+e.dataset.t===tab||(tab===4&&true))?"":"none");
+  $("steps").innerHTML=TABS.map((t,i)=>`<span class="chip ${t[0]} ${i===tab?"cur":""}" data-i="${i}">${i+1}. ${t[1]}</span>`).join("");
+  if(tab===3){if(!TS||TS.perp!==S.p||TS.key!==D){TS=tinit(D.P,S.p);TS.key=D}}
+  let R=null,cmp=null;
+  if(tab===4){const t=tinit(D.P,S.p);tstep(t,300);cmp=[["PCA",pca(D.P).T],["Kernel PCA (γ = "+f(gam(),2)+")",kpca(D.P,gam()).T],["Isomap (k = "+S.k+")",isomap(D.P,S.k,false).T],["t-SNE (perplexity "+S.p+")",t.Y]];R={T:cmp[3][1]}}
+  else R=embed();
+  const T=R.T,mid=(tab===0?"PCA (hai thành phần = phép xoay)":["","Kernel PCA (hai thành phần đầu)","Isomap (hai tọa độ đầu)","t-SNE (vòng lặp "+(TS?TS.it:0)+")","t-SNE (so sánh)"][tab]);
+  let ex=null;
+  if(tab===2){const g=R;ex=(X,Y)=>{let e="";g.edges.forEach(([i,j])=>{e+=`<line x1="${X(D.P[i][0])}" y1="${Y(D.P[i][1])}" x2="${X(D.P[j][0])}" y2="${Y(D.P[j][1])}" stroke="#9AA7C7" stroke-opacity=".5"/>`});
+    let pth="M"+g.path.map(i=>X(D.P[i][0])+" "+Y(D.P[i][1])).join("L");e+=`<path d="${pth}" fill="none" stroke="#C2185B" stroke-width="3"/><line x1="${X(D.P[g.ends[0]][0])}" y1="${Y(D.P[g.ends[0]][1])}" x2="${X(D.P[g.ends[1]][0])}" y2="${Y(D.P[g.ends[1]][1])}" stroke="#6B3FC9" stroke-width="2.5" stroke-dasharray="6 4"/>`;return e}}
+  const c1=T.map(p=>p[0]),mn=Math.min(...c1),mxx=Math.max(...c1),fill1=S.col&&tab>0&&tab<5?i=>hue((c1[i]-mn)/(mxx-mn||1)):cls;
+  $("plot").innerHTML=panel(0,450,430,D.P,fill1,"Dữ liệu gốc"+(tab===2?" (đồ thị k láng giềng)":""),ex)+panel(470,450,430,T,cls,mid);
+  $("leg").innerHTML=`<span><span class="dot" style="background:var(--blue)"></span>lớp 1</span><span><span class="dot" style="background:var(--orange)"></span>lớp 2</span>`+(tab===2?`<span><span class="dot" style="background:#C2185B"></span>đường ngắn nhất (trắc địa)</span><span><span class="dot" style="background:#6B3FC9"></span>đoạn thẳng (Euclid)</span>`:"");
+  $("panel").innerHTML=panelHTML(R,cmp);
+  if(tab===3){const run=()=>{if(TS.it<400){tstep(TS,8);$("plot").innerHTML=panel(0,450,430,D.P,fill1,"Dữ liệu gốc",null)+panel(470,450,430,TS.Y,cls,"t-SNE (vòng lặp "+TS.it+")");const e=$("klv");if(e)e.textContent=f(TS.kl,3)+" ở vòng "+TS.it+"/400";raf=requestAnimationFrame(run)}};raf=requestAnimationFrame(run)}
+}
+function panelHTML(R,cmp){const k=TABS[tab][0],tag=`<span class="tag ${k}">${k==="f"?"VẤN ĐỀ":k==="b"?"PHỔ":"XÁC SUẤT"}</span>`;let h=`<h2>${tag}${tab+1}. ${TABS[tab][1]}</h2>`;
+  const T=R.T,sp=sep(T,D.y);
+  if(tab===0)h+=`<div class="why">PCA là phép chiếu <b>tuyến tính</b> lên không gian con phẳng. Với dữ liệu hai chiều, hai thành phần chỉ là một phép <b>xoay</b>: hình dạng không đổi. Nếu giữ một tọa độ (m = 1), các lớp vẫn chồng lên nhau vì cấu trúc ở đây là cong.</div><div class="eq"><b>T</b> = <b>X</b><sub>c</sub> <b>V</b><sub>m</sub></div><div class="detail">Trị riêng λ₁ = ${f(R.val[0])}, λ₂ = ${f(R.val[1])} (ρ₁ = ${pc(R.val[0]/(R.val[0]+R.val[1]))}). Độ chính xác của <b>một ngưỡng duy nhất</b> trên một thành phần: <b>${pc(sp)}</b> (50% là đoán mò).</div><div class="pitfall">Thử bộ <i>hai vòng tròn</i>: hai trị riêng gần bằng nhau, PCA không có hướng nào tốt hơn, vì phương sai không nói gì về cấu trúc cong.</div>`;
+  if(tab===1){const g=gam();h+=`<div class="why">Nâng dữ liệu lên không gian đặc trưng rồi làm PCA ở đó, nhưng chỉ cần <b>tích vô hướng</b> (mẹo hạch nhân). Ta phân rã ma trận Gram <b>n × n</b> đã tâm hóa, thay cho <b>X</b><sub>c</sub><b>X</b><sub>c</sub>ᵀ ở dạng đối ngẫu của PCA.</div><div class="eq">K<sub>ij</sub> = exp(−γ‖<b>x</b><sub>i</sub> − <b>x</b><sub>j</sub>‖²) ; <b>K</b><sub>c</sub> = <b>C</b><sub>n</sub> <b>K</b> <b>C</b><sub>n</sub> ; <b>T</b> = <b>U</b><sub>m</sub> <b>Λ</b><sub>m</sub><sup>1/2</sup></div>`;
+    h+=`<div class="detail">γ = <b>${f(g,2)}</b>; bốn trị riêng đầu của K<sub>c</sub>: ${R.val.slice(0,4).map(v=>f(v,2)).join(", ")}. Độ chính xác của <b>một ngưỡng</b> trên một tọa độ: <b>${pc(sp)}</b>. ${g<.4?"γ nhỏ: nhân gần như <b>tuyến tính</b>, kết quả giống PCA.":g>25?"γ lớn: K ≈ I, mọi điểm bị cô lập, các trị riêng gần bằng nhau, không còn cấu trúc.":"γ vừa phải: nhân nối các điểm cùng nhóm."}</div><div class="pitfall">Kernel PCA không giám sát nhưng <b>phải chọn γ</b>; kéo thanh γ trên bộ hai vòng tròn để thấy chỉ một khoảng hẹp hoạt động. Chi phí O(n²) bộ nhớ, O(n³) thời gian.</div>`}
+  if(tab===2)h+=`<div class="why">MDS cổ điển tìm tọa độ tái hiện ma trận khoảng cách; với khoảng cách Euclid nó trùng PCA. <b>Isomap</b> thay Euclid bằng khoảng cách <b>trắc địa</b>: đường ngắn nhất trên đồ thị k láng giềng (đường hồng), đi dọc đa tạp thay vì cắt ngang.</div><div class="eq"><b>B</b> = −½ <b>C</b><sub>n</sub> <b>D</b><sub>G</sub><sup>(2)</sup> <b>C</b><sub>n</sub> ; <b>T</b> = <b>U</b><sub>m</sub> <b>Λ</b><sub>m</sub><sup>1/2</sup></div><div class="detail">Cặp xa nhất: khoảng cách Euclid <b>${f(R.eucl)}</b> so với trắc địa <b>${f(R.geo)}</b> (gấp ${f(R.geo/R.eucl,2)} lần). Số thành phần liên thông của đồ thị: <b>${R.comp}</b>${R.comp>1?" (rời rạc: khoảng cách giữa các thành phần được thay bằng một hằng số lớn)":""}. Độ chính xác của một ngưỡng: <b>${pc(sp)}</b>.</div><div class="pitfall"><b>k quá nhỏ</b> làm đồ thị rời rạc; <b>k quá lớn</b> tạo "đường tắt" xuyên qua đa tạp, khoảng cách trắc địa tiến về Euclid và kết quả tiến về PCA. Thử k = 2, 7 và 40 trên đường xoắn; bật "Euclid" để thấy MDS = PCA.</div>`;
+  if(tab===3)h+=`<div class="why">t-SNE giữ <b>ai là láng giềng của ai</b>: đổi khoảng cách thành xác suất (Gauss, perplexity chọn độ rộng) rồi đặt các điểm sao cho phân phối tương ứng trong không gian nhúng (Student-<i>t</i>, đuôi nặng) khớp, bằng Gradient Descent trên KL. Hình phải đang chạy trực tiếp.</div><div class="eq">p<sub>j|i</sub> ∝ exp(−‖x<sub>i</sub>−x<sub>j</sub>‖²/2σ<sub>i</sub>²) ; q<sub>ij</sub> ∝ (1+‖t<sub>i</sub>−t<sub>j</sub>‖²)⁻¹<br>KL(P‖Q) = Σ p<sub>ij</sub> log(p<sub>ij</sub>/q<sub>ij</sub>) ; ∂/∂t<sub>i</sub> = 4Σ<sub>j</sub>(p<sub>ij</sub>−q<sub>ij</sub>)(t<sub>i</sub>−t<sub>j</sub>)(1+‖t<sub>i</sub>−t<sub>j</sub>‖²)⁻¹</div><div class="detail">Perplexity = <b>${S.p}</b> (số láng giềng hiệu dụng). KL: <b id="klv">…</b></div><div class="pitfall"><b>Đừng diễn giải</b> kích thước cụm hay khoảng cách giữa cụm; hình có thể khác ở mỗi hạt giống; t-SNE không chiếu được điểm mới. Perplexity quá nhỏ làm cụm vỡ mảnh.</div>`;
+  if(tab===4){h+=`<div class="why">Bốn phương pháp trên cùng bộ dữ liệu và siêu tham số hiện tại. <b>T(10)</b> là độ tin cậy lân cận (giữ láng giềng); <b>Tách lớp</b> là độ chính xác của một ngưỡng trên một tọa độ.</div><table class="t"><tr><th>Phương pháp</th><th>T(10)</th><th>Tách lớp</th></tr>`;
+    cmp.forEach(([n,Tm])=>{h+=`<tr><td>${n}</td><td>${f(trust(D.P,Tm,10))}</td><td>${pc(sep(Tm,D.y))}</td></tr>`});
+    h+=`</table><div class="detail">T(10) cao cho biết láng giềng được giữ; "Tách lớp" cao cho biết một tọa độ đủ để phân biệt hai lớp. Hai thước đo trả lời hai câu hỏi khác nhau: PCA có T = 1 trên dữ liệu 2 chiều (chỉ xoay) nhưng không tách được lớp.</div><div class="pitfall">Không phương pháp nào thắng ở mọi dữ liệu: đổi bộ dữ liệu, γ, k, perplexity và so lại.</div>`}
+  return h}
+/* ---------- điều khiển ---------- */
+function regen(){D=gen();TS=null;memo={};render()}
+$("steps").onclick=e=>{const t=e.target.closest(".chip");if(t){tab=+t.dataset.i;render()}};
+$("ds").onchange=e=>{S.ds=e.target.value;regen()};
+$("n").oninput=e=>{S.n=+e.target.value;regen()};$("z").oninput=e=>{S.z=+e.target.value/100;regen()};
+$("g").oninput=e=>{S.g=+e.target.value;if(tab!==1)tab=1;render()};$("k").oninput=e=>{S.k=+e.target.value;if(tab!==2)tab=2;render()};
+$("eu").onchange=e=>{S.eu=e.target.checked;if(tab!==2)tab=2;render()};$("p").oninput=e=>{S.p=+e.target.value;if(tab<3)tab=3;render()};
+$("col").onchange=e=>{S.col=e.target.checked;render()};$("rnd").onclick=()=>{S.seed++;regen()};
+$("chk").onclick=()=>{const P=D.P,n=P.length,Xc=P,Gram=Xc.map(a=>Xc.map(b=>a[0]*b[0]+a[1]*b[1])),B=center(d2(P).map(r=>r.map(v=>-.5*v))),pc2=pca(P),
+  mdiff=Math.max(...B.map((r,i)=>Math.max(...r.map((v,j)=>Math.abs(v-Gram[i][j]))))),E=eig(Gram),Em=eig(B),ok=(a,b)=>Math.abs(a-b)<1e-7*(1+Math.abs(b));
+  const rows=[["Nhân tuyến tính: trị riêng của Gram X_cX_cᵀ = (n−1)·λ của PCA",ok(E.val[0],(n-1)*pc2.val[0])&&ok(E.val[1],(n-1)*pc2.val[1]),f(E.val[0],4)+" và "+f((n-1)*pc2.val[0],4)],
+   ["MDS: B = −½ C D² C bằng X_cXc_ᵀ",mdiff<1e-9,"sai lệch lớn nhất "+mdiff.toExponential(1)],["Trị riêng của B = trị riêng của Gram",ok(Em.val[0],E.val[0]),f(Em.val[0],4)]];
+  $("chkout").innerHTML=rows.map(r=>`<div><span class="${r[1]?"good":"bad"}">${r[1]?"✓":"✗"}</span> ${r[0]}: <span style="color:var(--mut)">${r[2]}</span></div>`).join("")};
+render();
+</script>
+</body>
+</html>
