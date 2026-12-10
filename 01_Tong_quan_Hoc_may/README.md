@@ -33,7 +33,7 @@ Thực hiện một quy trình học máy hoàn chỉnh bằng Python và scikit
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/bai1_gioi_thieu_hoc_may.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Bai1_Gioi_thieu_ve_Hoc_may.pdf) |
 | `html/` | Bài giảng trực tuyến: [Xem minh họa Linear Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/01_Tong_quan_Hoc_may/html/bai1_hoc_may_minh_hoa.html) |
-| `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Linear_Regressiom_Slides.pdf) |
+| `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Bài 1. Giới thiệu về Học máy.pdf) |
 
 
 ## 5. Công cụ thực hành
