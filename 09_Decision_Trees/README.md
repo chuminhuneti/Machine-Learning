@@ -44,7 +44,7 @@ Sau khi học xong bài này, người học có thể:
 |---|---|
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Cay_quyet_dinh_Colab.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/09_Decision_Trees/notebooks/Cay_quyet_dinh_Colab.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/09_Decision_Trees/notebooks/Cay_quyet_dinh_Colab.ipynb) |
 | `code/` | Mã nguồn Python: [Cây quyết định từ đầu](code/cay.py) · [ID3 và C4.5 từ đầu](code/id3_c45.py) · [Thí nghiệm phân tích cơ chế học](code/phan_tich_cay.py) · [Rừng ngẫu nhiên](code/rung_ngau_nhien.py) · [AdaBoost và gradient boosting](code/tang_cuong.py) · [So sánh với scikit-learn](code/so_sanh_sklearn.py) |
-| `documents/` | Tài liệu học tập: [Tài liệu bài giảng (Decision_tree.docx)](documents/Decision_tree.docx)|
+| `documents/` | Tài liệu học tập: [Tài liệu bài giảng (Decision_tree.docx)](documents/Decision_Tree.pdf)|
 
 ## 5. Công cụ thực hành
 
