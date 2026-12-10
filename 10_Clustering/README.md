@@ -33,7 +33,7 @@ Sau khi học xong bài này, người học có thể:
 | Thư mục | Nội dung |
 |---|---|
 | `notebooks/`| Notebook thực hành: [Xem trên GitHub](notebooks/Linear_Regression.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/10_Clustering/notebooks/gom_cum_minh_hoa.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/10_Clustering/notebooks/gom_cum_minh_hoa.ipynb) |
-| `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/gom_cum_du_lieu.py) |
+| `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/gom_cum_minh_hoa.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Gom_cum_du_lieu.pdf) |
 | `html/` | Bài giảng trực tuyến: [Xem minh họa K-means, DBSCAN & GMM – Từng bước](https://chuminhuneti.github.io/Machine-Learning/10_Clustering/html/gom_cum_minh_hoa.html) |
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Gom_cum_du_lieu_Slides.pdf) |
