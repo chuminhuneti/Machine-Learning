@@ -36,7 +36,9 @@ Sau khi học xong bài này, người học có thể:
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Linear_Regression.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/11_Dimensionality_Reduction/notebooks/dimred_demo_nhe_khong_ket_qua.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/11_Dimensionality_Reduction/notebooks/dimred_demo_nhe_khong_ket_qua.ipynb) |
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/giam_chieu_chon_dac_trung.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Reduction.pdf) |
-| `html/` | Bài giảng trực tuyến: [Xem minh họa PCA](https://chuminhuneti.github.io/Machine-Learning/11_Dimensionality_Reduction/html/pca_truc_quan.html) |
+| `html/` | Bài giảng trực tuyến: [Xem minh họa PCA](https://chuminhuneti.github.io/Machine-Learning/11_Dimensionality_Reduction/html/pca_truc_quan.html) . [Xem minh họa giảm chiều phi tuyến](https://chuminhuneti.github.io/Machine-Learning/11_Dimensionality_Reduction/html/giam_chieu_phi_tuyen_tung_buoc.html)
+
+|
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Giam_chieu_du_lieu_Slides.pdf) |
 
 ## 5. Công cụ thực hành
