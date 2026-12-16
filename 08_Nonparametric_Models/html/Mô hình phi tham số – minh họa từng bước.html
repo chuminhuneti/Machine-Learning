@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô hình phi tham số – minh họa từng bước</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#1d2433;--mut:#667085;--line:#d9dde7;--ac:#2a7de1;--hl:#fff4d6}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b1f2a;--fg:#e8ebf2;--mut:#9aa3b5;--line:#343a4a;--ac:#5aa0ff;--hl:#3a3220}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding:8px;gap:8px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.nb{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:0;overflow:auto}
+#viz{display:flex;align-items:center;justify-content:center}svg{width:100%;height:100%;max-height:100%}
+svg text{fill:var(--fg);font-size:10px}svg .pt{fill:#fff;font-size:9px;text-anchor:middle;font-weight:600}svg .m{fill:var(--mut)}
+h2{margin:0 0 4px;font-size:16px}.sub{color:var(--mut);font-size:12px;margin-bottom:6px}
+.fm{background:var(--hl);border-radius:8px;padding:6px 8px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:6px 0;white-space:pre-wrap}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;cursor:pointer}
+.dots i.on{background:var(--ac);color:#fff;border-color:var(--ac)}.dots i.done{background:var(--line)}
+table{border-collapse:collapse;font-size:12px;margin:4px 0}td,th{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.bar{height:12px;border-radius:3px;display:inline-block;vertical-align:middle}
+math{font-size:1.1em}.fm math[display=block]{margin:.3em 0}.hit{background:var(--hl);font-weight:600}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script></head><body>
+<nav id="nav"></nav>
+<main><div class="card" id="viz"></div>
+<div class="card" id="side"></div></main>
+<div class="ctl card" style="padding:6px 10px"><button class="nb" id="pv">◀ Trước</button><div class="dots" id="dots"></div><button class="nb" id="nx">Tiếp ▶</button>
+<span id="pl" style="margin-left:12px"></span><input type="range" id="pr" style="width:160px"><b id="pv2"></b><span style="margin-left:auto;color:var(--mut);font-size:12px">Phím ← → để chuyển bước</span></div>
+<script>
+const f=(n,d=3)=>(+n).toFixed(d).replace('.',',');
+const COL=['#e24b4a','#2a7de1','#1d9e75'],NM=['rớt','đạt','giỏi'];
+const S=[[2,4,0],[3,3,0],[4,5,0],[6,3,1],[7,2,1],[6,4,1],[9,1,2],[10,0,2],[8,0,2]];
+const X=v=>30+v*32,Y=v=>270-v*38;
+const svg=c=>`<svg viewBox="0 0 400 300">${c}</svg>`;
+const axes=(lx='x',ly='y')=>`<path d="M30 270H385M30 270V20" stroke="var(--mut)" fill="none"/>`+[0,2,4,6,8,10].map(v=>`<text class="m" x="${X(v)}" y="283" text-anchor="middle">${v}</text>`).join('')+`<text class="m" x="385" y="296" text-anchor="end">${lx}</text>`;
+const ln=(a,b,c,d,s='var(--mut)',o=.6,w=1,da='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" opacity="${o}" stroke-width="${w}" stroke-dasharray="${da}"/>`;
+const star=(x,y)=>`<text x="${x}" y="${y+7}" font-size="22" text-anchor="middle" style="fill:#f5a623;stroke:#333;stroke-width:.6">★</text>`;
+const tab=(h,rows,hit=-1)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${[].concat(hit).includes(i)?'hit':''}">${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const sm=a=>{const m=Math.max(...a),e=a.map(v=>Math.exp(v-m)),s=e.reduce((x,y)=>x+y);return e.map(v=>v/s)};
+const pdf=(x,m,v)=>Math.exp(-((x-m)**2)/(2*v))/Math.sqrt(2*Math.PI*v);
+
+/* ---------- 1. k-NN phân loại ---------- */
+const fixM0=s=>s.replace(/<mi mathvariant="double-struck">([A-Z])<\/mi>/g,(_,c)=>'<mi mathvariant="normal">'+({I:'𝕀',R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}[c]||c)+'</mi>');
+const mb=(c,it)=>{const x=c.codePointAt(0);const F=String.fromCodePoint;if(x>=65&&x<=90)return F((it?0x1D468:0x1D400)+x-65);if(x>=97&&x<=122)return F((it?0x1D482:0x1D41A)+x-97);if(x>=48&&x<=57)return F(0x1D7CE+x-48);if(x>=0x3B1&&x<=0x3C9)return F(0x1D736+x-0x3B1);if(x>=0x391&&x<=0x3A9)return F(0x1D71C+x-0x391);return c};
+const fixM=s=>fixM0(s).replace(/<(mi|mn) mathvariant="(bold|bold-italic)">([^<]+)<\/\1>/g,(_,t,v,c)=>'<'+t+' mathvariant="normal">'+[...c].map(ch=>mb(ch,v=='bold-italic')).join('')+'</'+t+'>');
+const tex=s=>{try{return fixM(katex.renderToString(s,{output:'mathml',displayMode:true,throwOnError:false,macros:{'\\doubleR':'\\mathbb{R}'}}))}catch(e){return '<code>'+s+'</code>'}};
+const ti=s=>{try{return fixM(katex.renderToString(s,{output:'mathml',displayMode:false,throwOnError:false,macros:{'\\doubleR':'\\mathbb{R}'}}))}catch(e){return s}};
+const md=s=>String(s).replace(/\$([^$]+)\$/g,(_,m)=>ti(m));
+const num=v=>typeof v=='string'?v:!isFinite(v)?'\\text{n/a}':Number.isInteger(v)?''+v:f(v,3).replace(',','{,}');
+const pm=r=>String.raw`\begin{pmatrix}`+r.map(x=>x.map(num).join('&')).join(String.raw`\\`)+String.raw`\end{pmatrix}`;
+const QS=[[5,3],[8,2],[3,2]],QC=['#f5a623','#8e44ad','#00a8a8'];let VM=0,MQ=3;
+function knn(k){
+ const Q=QS.slice(0,MQ),m=Q.length;
+ const D2=Q.map(q=>S.map(s=>(q[0]-s[0])**2+(q[1]-s[1])**2)),a=Q.map(q=>q[0]**2+q[1]**2),b=S.map(s=>s[0]**2+s[1]**2);
+ const NB=D2.map(r=>r.map((d,i)=>({i,d})).sort((x,y)=>x.d-y.d||x.i-y.i).slice(0,k).map(e=>e.i));
+ const N=NB.map(ids=>S.map((_,i)=>+ids.includes(i)));
+ const Nw=NB.map((ids,j)=>{const w=S.map((_,i)=>ids.includes(i)?(VM?1/(D2[j][i]+1e-9):1):0),sw=w.reduce((x,y)=>x+y);return w.map(v=>v/sw)});
+ const Yh=S.map(s=>[0,1,2].map(c=>+(s[2]==c))),NY=N.map(r=>[0,1,2].map(c=>r.reduce((s,v,i)=>s+v*Yh[i][c],0)));
+ const P=Nw.map(r=>[0,1,2].map(c=>r.reduce((s,v,i)=>s+v*Yh[i][c],0))),pred=P.map(r=>r.indexOf(Math.max(...r)));
+ const un=new Set(NB.flat());
+ const A=axes('x₁: giờ học','x₂: vắng');
+ const pts=g=>S.map((s,i)=>`<g opacity="${g(i)}"><circle cx="${X(s[0])}" cy="${Y(s[1])}" r="7.5" fill="${COL[s[2]]}"/><text class="pt" x="${X(s[0])}" y="${Y(s[1])+3}">${i+1}</text></g>`).join('');
+ const stars=Q.map((q,j)=>`<text x="${X(q[0])}" y="${Y(q[1])+7}" font-size="22" text-anchor="middle" style="fill:${QC[j]};stroke:#333;stroke-width:.6">★</text><text x="${X(q[0])+12}" y="${Y(q[1])-8}" style="font-weight:700;fill:${QC[j]}">q${j+1}</text>`).join('');
+ const lines=(sel,lab)=>Q.map((q,j)=>S.map((s,i)=>sel(j,i)?ln(X(q[0]),Y(q[1]),X(s[0]),Y(s[1]),QC[j],.6,1.2)+(lab?`<text class="m" x="${(X(q[0])+X(s[0]))/2}" y="${(Y(q[1])+Y(s[1]))/2-2}" text-anchor="middle">${f(Math.sqrt(D2[j][i]),2)}</text>`:''):'').join('')).join('');
+ const circ=Q.map((q,j)=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${Math.sqrt(Math.max(...NB[j].map(i=>D2[j][i])))*34+4}" fill="none" stroke="${QC[j]}" stroke-dasharray="4"/>`).join('');
+ const qc=`<div class="ctl" style="margin:2px 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MQ==i?'background:var(--ac);color:#fff':''}" onclick="MQ=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">q₁=[5,3], q₂=[8,2], q₃=[3,2]</span></div>`;
+ const tg=`<div class="ctl" style="margin:4px 0">Cách bỏ phiếu: `+['Đa số','Theo trọng số khoảng cách'].map((s,i)=>`<button class="nb" style="${VM==i?'background:var(--ac);color:#fff':''}" onclick="VM=${i};render()">${s}</button>`).join('')+'</div>';
+ const res=Q.map((q,j)=>`<div style="color:${QC[j]}">q${j+1} → <b>${NM[pred[j]]}</b> <span class="m" style="color:var(--mut)">(p̂ = ${P[j].map(v=>f(v,3)).join('; ')})</span></div>`).join('');
+ return{ctl:['k',1,9,k],steps:[
+ {t:'1. Dữ liệu và các điểm truy vấn',d:`Chọn số điểm truy vấn $m$ (nút bên dưới); dữ liệu huấn luyện gồm 9 sinh viên (ma trận $\\mathbf{X}$, nhãn one-hot $\\mathbf{Y}$). Mỗi điểm truy vấn là một hàng của $\\mathbf{X}_0$. Huấn luyện chỉ là lưu ($\\mathbf{X}$, $\\mathbf{Y}$).`,fm:tex(String.raw`\mathbf{X}_0\in\doubleR^{m\times d},\;\mathbf{X}\in\doubleR^{n\times d},\;\mathbf{Y}\in\doubleR^{n\times K}`),
+  v:svg(A+pts(()=>1)+stars),x:qc+tex(String.raw`\mathbf{X}_0=${pm(Q)},\quad\mathbf{X}^{\top}=${pm([S.map(s=>s[0]),S.map(s=>s[1])])}`)+tex(String.raw`\mathbf{Y}^{\top}=${pm([0,1,2].map(c=>Yh.map(r=>r[c])))}`)},
+ {t:'2. Ma trận khoảng cách $\\mathbf{D}^{(2)}$',d:'Tính bình phương khoảng cách giữa mọi điểm truy vấn (hàng) và mọi sinh viên (cột) cùng lúc bằng một phép nhân ma trận. Căn bậc hai cho $d$.',fm:tex(String.raw`\mathbf{D}^{(2)}=\mathbf{a}\mathbf{1}^{\top}-2\mathbf{X}_0\mathbf{X}^{\top}+\mathbf{1}\mathbf{b}^{\top},\;\; a_j=\lVert\mathbf{x}_{0,j}\rVert^2,\;\; b_i=\lVert\mathbf{x}_i\rVert^2`),
+  v:svg(A+lines(()=>true,m==1)+pts(()=>1)+stars),x:qc+tex(String.raw`\mathbf{a}=${pm(a.map(v=>[v]))},\quad\mathbf{b}^{\top}=${pm([b])}`)+tex(String.raw`\mathbf{D}^{(2)}=${pm(D2)}`)},
+ {t:'3. Chọn $k$ láng giềng → ma trận $\\mathbf{N}$',d:`Với mỗi hàng của $\\mathbf{D}^{(2)}$ lấy $k = ${k}$ giá trị nhỏ nhất (hòa thì chọn sinh viên có chỉ số nhỏ hơn). Láng giềng: ${NB.map((ids,j)=>`<span style="color:${QC[j]}">q${j+1}: SV ${ids.map(i=>i+1).join(', ')}</span>`).join(' · ')}.`,fm:tex(String.raw`N_{ji}=\begin{cases}1,& i\in\mathcal{N}_k(\mathbf{x}_{0,j})\\0,& i\notin\mathcal{N}_k(\mathbf{x}_{0,j})\end{cases}`),
+  v:svg(A+circ+lines((j,i)=>NB[j].includes(i),false)+pts(i=>un.has(i)?1:.25)+stars),x:qc+tex(String.raw`\mathbf{N}=${pm(N)}`)},
+ {t:'4. Bỏ phiếu → ma trận xác suất $\\hat{\\mathbf{P}}$',d:`Nhân ma trận trọng số với ma trận one-hot $\\mathbf{Y}$, mỗi hàng của $\\hat{\\mathbf{P}}$ là một phân phối trên 3 lớp; lấy argmax theo hàng.`,fm:tex(VM?String.raw`\hat{\mathbf{P}}=\mathbf{N}_w\mathbf{Y},\;\;(\mathbf{N}_w)_{ji}=\frac{w_{i}}{\sum_{l\in\mathcal{N}_k}w_{l}},\;\; w_i=\frac{1}{d_i^{2}+\varepsilon}`:String.raw`\hat{\mathbf{P}}=\frac{1}{k}\,\mathbf{N}\mathbf{Y},\;\;\hat y_{0}=\arg\max_{c}\hat p_{c}(\mathbf{x}_0)`),
+  v:svg(A+circ+lines((j,i)=>NB[j].includes(i),false)+pts(i=>un.has(i)?1:.25)+stars),
+  x:tg+qc+(VM?tex(String.raw`\mathbf{N}_w=${pm(Nw)}`)+tex(String.raw`\hat{\mathbf{P}}=\mathbf{N}_w\mathbf{Y}=${pm(P)}`):tex(String.raw`\mathbf{N}\mathbf{Y}=${pm(NY)},\;\;\hat{\mathbf{P}}=\frac{1}{${k}}\mathbf{N}\mathbf{Y}=${pm(P)}`))+res+'<div class="sub">Thử k=1, 3, 5: trọng số khoảng cách làm kết quả bớt nhạy với k.</div>'}]}}
+
+/* ---------- 2-4. Hồi quy ---------- */
+const R=[[1,3.9],[2,4.6],[3,5.8],[4,7.1],[5,8.0],[6,8.8]],x0=3.7,YY=v=>275-(v-3)*36;
+const raxes=()=>axes('x (giờ học)','y')+[4,6,8].map(v=>`<text class="m" x="22" y="${YY(v)+3}" text-anchor="end">${v}</text>`).join('');
+const rp=g=>R.map((p,i)=>`<circle cx="${X(p[0])}" cy="${YY(p[1])}" r="${g?g(i):5}" fill="var(--ac)" opacity=".85"/>`).join('');
+const qline=ln(X(x0),20,X(x0),270,'#f5a623',1,1.2,'4');
+const QR=[3.7,6,2];let MR=3;
+function kreg(k){
+ const Q=QR.slice(0,MR),m=Q.length,xs=R.map(p=>p[0]),ys=R.map(p=>p[1]);
+ const Dm=Q.map(q=>xs.map(x=>Math.abs(x-q)));
+ const NB=Dm.map(r=>r.map((d,i)=>({i,d})).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k).map(e=>e.i));
+ const N=NB.map(ids=>xs.map((_,i)=>+ids.includes(i))),Ny=N.map(r=>r.reduce((s,v,i)=>s+v*ys[i],0)),yh=Ny.map(v=>v/k);
+ const fn=t=>xs.map((x,i)=>({i,d:Math.abs(x-t)})).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k).reduce((s,o)=>s+ys[o.i],0)/k;
+ let cv='';for(let t=0;t<=11;t+=.05)cv+=(t?'L':'M')+X(t).toFixed(1)+' '+YY(fn(t)).toFixed(1);
+ const un=new Set(NB.flat()),ql=Q.map((q,j)=>ln(X(q),20,X(q),270,QC[j],1,1.2,'4')+`<text x="${X(q)}" y="16" text-anchor="middle" style="fill:${QC[j]};font-weight:700">q${j+1}</text>`).join('');
+ const dots=g=>R.map((p,i)=>`<circle cx="${X(p[0])}" cy="${YY(p[1])}" r="${g(i)}" fill="var(--ac)" opacity=".9"/>`).join('');
+ const qc=`<div class="ctl" style="margin:2px 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MR==i?'background:var(--ac);color:#fff':''}" onclick="MR=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">x₀: 3,7 · 6 · 2</span></div>`;
+ const lk=NB.map((ids,j)=>ids.map(i=>ln(X(Q[j]),YY(ys[i]),X(xs[i]),YY(ys[i]),QC[j],.8,1.3)).join('')).join('');
+ const res=Q.map((q,j)=>`<div style="color:${QC[j]}">q${j+1}: x₀=${f(q,1)} → ŷ₀ = <b>${f(yh[j])}</b></div>`).join('');
+ return{ctl:['k',1,6,k],steps:[
+ {t:'1. Dữ liệu và các điểm truy vấn',d:'6 sinh viên: giờ học ($x$) → điểm ($y$); dữ liệu minh họa. Chọn số điểm truy vấn $m$; mỗi điểm cần dự đoán $y$. Không giả định dạng hàm.',fm:tex(String.raw`\mathbf{x}\in\doubleR^{n},\;\mathbf{y}\in\doubleR^{n},\;\mathbf{x}_0\in\doubleR^{m}`),v:svg(raxes()+ql+dots(()=>5)),
+  x:qc+tex(String.raw`\mathbf{x}^{\top}=${pm([xs])},\;\;\mathbf{y}^{\top}=${pm([ys])}`)+tex(String.raw`\mathbf{x}_0^{\top}=${pm([Q])}`)},
+ {t:'2. Ma trận khoảng cách $\\mathbf{D}$',d:'Khoảng cách giữa mỗi điểm truy vấn (hàng) và mỗi sinh viên (cột).',fm:tex(String.raw`D_{ji}=\lvert x_{0,j}-x_i\rvert`),
+  v:svg(raxes()+ql+Q.map((q,j)=>xs.map((x,i)=>ln(X(q),YY(ys[i]),X(x),YY(ys[i]),QC[j],.35,1)).join('')).join('')+dots(()=>5)),x:qc+tex(String.raw`\mathbf{D}=${pm(Dm.map(r=>r.map(v=>Math.round(v*10)/10)))}`)},
+ {t:'3. Chọn $k$ láng giềng → ma trận $\\mathbf{N}$',d:`Mỗi hàng lấy $k = ${k}$ khoảng cách nhỏ nhất. ${NB.map((ids,j)=>`<span style="color:${QC[j]}">q${j+1}: SV ${ids.map(i=>i+1).join(', ')}</span>`).join(' · ')}.`,fm:tex(String.raw`N_{ji}=\begin{cases}1,& i\in\mathcal{N}_k(x_{0,j})\\0,& i\notin\mathcal{N}_k(x_{0,j})\end{cases}`),
+  v:svg(raxes()+ql+lk+dots(i=>un.has(i)?8:4)),x:qc+tex(String.raw`\mathbf{N}=${pm(N)}`)},
+ {t:'4. Trung bình: $\\hat{\\mathbf{y}}_0=\\frac{1}{k}\\mathbf{N}\\mathbf{y}$',d:'Nhân ma trận láng giềng $\\mathbf{N}$ với vector $\\mathbf{y}$ rồi chia $k$: mỗi láng giềng có trọng số bằng nhau $1/k$, nên đường dự đoán (xám) có dạng <b>bậc thang</b>.',fm:tex(String.raw`\hat{\mathbf{y}}_0=\frac{1}{k}\,\mathbf{N}\mathbf{y}`),
+  v:svg(raxes()+`<path d="${cv}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/>`+ql+lk+dots(i=>un.has(i)?8:4)+Q.map((q,j)=>`<circle cx="${X(q)}" cy="${YY(yh[j])}" r="6" fill="${QC[j]}" stroke="#333"/>`).join('')),
+  x:qc+tex(String.raw`\mathbf{N}\mathbf{y}=${pm(Ny.map(v=>[v]))},\;\;\hat{\mathbf{y}}_0=\frac{1}{${k}}\mathbf{N}\mathbf{y}=${pm(yh.map(v=>[v]))}`)+res}]}}
+let KN=0;
+function nw(h,loess){
+ const Q=QR.slice(0,MR),m=Q.length,xs=R.map(p=>p[0]),ys=R.map(p=>p[1]);
+ const kf=u=>KN==0?Math.exp(-u*u/2):KN==1?Math.max(1-u*u,0):(Math.abs(u)<=1?1:0),KT=[String.raw`\kappa(u)=e^{-u^2/2}`,String.raw`\kappa(u)=(1-u^2)_{+}`,String.raw`\kappa(u)=\mathbb{I}\!\left[\,\lvert u\rvert\le 1\,\right]`][KN],KNm=['Gauss','Epanechnikov','đều'][KN],V=Q.map(q=>xs.map(x=>kf((x-q)/h))),Sv=V.map(r=>r.reduce((a,b)=>a+b));
+ const W=V.map((r,j)=>r.map(v=>v/Sv[j])),yn=W.map(r=>r.reduce((s,w,i)=>s+w*ys[i],0));
+ const L=V.map(r=>{const s=g=>r.reduce((t,v,i)=>t+v*g(i),0),S0=s(()=>1),Sx=s(i=>xs[i]),Sxx=s(i=>xs[i]**2),Sy=s(i=>ys[i]),Sxy=s(i=>xs[i]*ys[i]),det=S0*Sxx-Sx*Sx,b=(S0*Sxy-Sx*Sy)/det,a=(Sy-b*Sx)/S0;return{A:[[S0,Sx],[Sx,Sxx]],r:[[Sy],[Sxy]],a,b}});
+ const yl=L.map((l,j)=>l.a+l.b*Q[j]);
+ let cv='',okc=0;for(let t=0;t<=11;t+=.05){const v=xs.map(x=>kf((x-t)/h)),y=v.reduce((s,a,i)=>s+a*ys[i],0)/v.reduce((a,b)=>a+b);if(isFinite(y)){cv+=(okc?'L':'M')+X(t).toFixed(1)+' '+YY(y).toFixed(1);okc=1}else okc=0}
+ let lc='',okl=0;if(loess)for(let t=0;t<=11;t+=.05){const v=xs.map(x=>kf((x-t)/h)),S0=v.reduce((a,b)=>a+b),Sx=v.reduce((s,a,i)=>s+a*xs[i],0),Sxx=v.reduce((s,a,i)=>s+a*xs[i]**2,0),Sy=v.reduce((s,a,i)=>s+a*ys[i],0),Sxy=v.reduce((s,a,i)=>s+a*xs[i]*ys[i],0),det=S0*Sxx-Sx*Sx,b=(S0*Sxy-Sx*Sy)/det,a=(Sy-b*Sx)/S0,y=a+b*t;if(isFinite(y)&&det>1e-9&&y>1&&y<12){lc+=(okl?'L':'M')+X(t).toFixed(1)+' '+YY(y).toFixed(1);okl=1}else okl=0}
+ const lcp=lc?`<path d="${lc}" fill="none" stroke="#e24b4a" stroke-width="2"/>`:'';
+ const ql=Q.map((q,j)=>ln(X(q),20,X(q),270,QC[j],1,1.2,'4')+`<text x="${X(q)}" y="16" text-anchor="middle" style="fill:${QC[j]};font-weight:700">q${j+1}</text>`).join('');
+ const dots=R.map(p=>`<circle cx="${X(p[0])}" cy="${YY(p[1])}" r="4" fill="var(--ac)" opacity=".9"/>`).join('');
+ const bumps=Q.map((q,j)=>{let d='';for(let t=0;t<=11;t+=.1)d+=(t?'L':'M')+X(t).toFixed(1)+' '+(270-kf((t-q)/h)*70).toFixed(1);return `<path d="${d}" fill="none" stroke="${QC[j]}" stroke-width="1.5"/>`}).join('');
+ const rings=Q.map((q,j)=>R.map((p,i)=>`<circle cx="${X(p[0])}" cy="${YY(p[1])}" r="${4+V[j][i]*9}" fill="none" stroke="${QC[j]}" stroke-width="1.6"/>`).join('')).join('');
+ const mk=(ys2)=>Q.map((q,j)=>!isFinite(ys2[j])?'':`<circle cx="${X(q)}" cy="${YY(ys2[j])}" r="6" fill="${QC[j]}" stroke="#333"/>`).join('');
+ const loc=L.map((l,j)=>!isFinite(l.a+l.b)?'':ln(X(Q[j]-2),YY(l.a+l.b*(Q[j]-2)),X(Q[j]+2),YY(l.a+l.b*(Q[j]+2)),QC[j],1,2)).join('');
+ const qc=`<div class="ctl" style="margin:2px 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MR==i?'background:var(--ac);color:#fff':''}" onclick="MR=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">x₀: 3,7 · 6 · 2. Kéo $h$ để đổi độ rộng</span></div><div class="ctl" style="margin:0 0 6px">Hàm nhân $\\kappa$: ${['Gauss','Epanechnikov','Đều'].map((s,i)=>`<button class="nb" style="${KN==i?'background:var(--ac);color:#fff':''}" onclick="KN=${i};render()">${s}</button>`).join('')}</div>`;
+ const res=(arr,nm)=>Q.map((q,j)=>`<div style="color:${QC[j]}">q${j+1}: x₀=${f(q,1)} → ${nm} = <b>${isFinite(arr[j])?f(arr[j]):'không xác định (không có mẫu trong bán kính h)'}</b></div>`).join('');
+ const S1={t:'1. Dữ liệu và các điểm truy vấn',d:'6 sinh viên (dữ liệu minh họa). Chọn số điểm truy vấn $m$. Mỗi điểm sẽ nhận trọng số <b>liên tục</b> thay vì "có hoặc không" như k-NN.',fm:tex(String.raw`\hat{y}_0=\sum_{i=1}^{n}w_i(x_0)\,y_i,\quad w_i\ge0,\;\sum_i w_i=1`),v:svg(raxes()+ql+dots),x:qc+tex(String.raw`\mathbf{x}^{\top}=${pm([xs])},\;\;\mathbf{y}^{\top}=${pm([ys])},\;\;\mathbf{x}_0^{\top}=${pm([Q])}`)};
+ const S2={t:'2. Ma trận nhân $\\mathbf{V}$: càng gần càng nặng',d:`Đặt hàm nhân ${KNm} băng thông $h = ${f(h,1)}$ tại mỗi điểm truy vấn (đường cong màu); vòng tròn quanh mỗi chấm to hơn khi trọng số lớn. ${KN==0?'Điểm càng xa $x_0$ thì giá trị càng gần 0 (nhưng không bao giờ bằng 0).':'Hàm nhân có giá đỡ compact: mẫu cách $x_0$ hơn $h$ có V = 0, chỉ các mẫu trong bán kính $h$ mới tham gia. Nếu không có mẫu nào thì mẫu số bằng 0 và dự đoán không xác định: hãy tăng $h$.'}`,fm:tex(String.raw`V_{ji}=\kappa\!\Big(\frac{x_{0,j}-x_i}{h}\Big),\;\;${KT}`),v:svg(raxes()+ql+bumps+rings+dots),x:qc+tex(String.raw`\mathbf{V}=${pm(V)}`)};
+ const st=[S1,S2];
+ if(!loess)st.push({t:'3. Chuẩn hóa → ma trận trọng số $\\mathbf{G}$',d:'Chia mỗi hàng của $\\mathbf{V}$ cho tổng hàng để các trọng số cộng lại bằng 1 (mỗi hàng của $\\mathbf{G}$ là một bộ trọng số).',fm:tex(String.raw`g_{ji}=\frac{V_{ji}}{\sum_{l=1}^{n}V_{jl}},\quad\mathbf{G}=\mathrm{diag}(\mathbf{V}\mathbf{1})^{-1}\mathbf{V}`),v:svg(raxes()+ql+bumps+rings+dots),x:qc+tex(String.raw`\mathbf{V}\mathbf{1}=${pm(Sv.map(v=>[v]))},\;\;\mathbf{G}=${pm(W)}`)},
+  {t:'4. Trung bình có trọng số: $\\hat{\\mathbf{y}}_0=\\mathbf{G}\\mathbf{y}$',d:'Nhân ma trận trọng số $\\mathbf{G}$ với $\\mathbf{y}$. Đây là khớp một <b>hằng số</b> cục bộ; đường dự đoán (xám) mượt, không bậc thang.',fm:tex(String.raw`\hat{\mathbf{y}}_0=\mathbf{G}\mathbf{y}=\frac{\sum_i V_{ji}\,y_i}{\sum_i V_{ji}}`),v:svg(raxes()+`<path d="${cv}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".7"/>`+ql+rings+dots+mk(yn)),x:qc+tex(String.raw`\hat{\mathbf{y}}_0=\mathbf{G}\mathbf{y}=${pm(yn.map(v=>[v]))}`)+res(yn,'ŷ₀')});
+ else st.push({t:'3. Khớp đường thẳng có trọng số tại mỗi $x_0$',d:'Với mỗi điểm truy vấn $j$, dựng $\\mathbf{V}_j$ (ma trận đường chéo từ hàng $j$ của $\\mathbf{V}$) và $\\tilde{\\mathbf{X}}=[\\,\\mathbf{1}\\;\\;\\mathbf{x}\\,]$, giải phương trình chuẩn có trọng số. Mỗi điểm có một đường thẳng cục bộ riêng (đường màu trên hình); đường đỏ là $\\hat{y}(x)$ tổng thể, ghép từ các đường thẳng cục bộ ở mọi vị trí $x$.',fm:tex(String.raw`\boldsymbol{\theta}_j=(\tilde{\mathbf{X}}^{\top}\mathbf{V}_j\tilde{\mathbf{X}})^{-1}\tilde{\mathbf{X}}^{\top}\mathbf{V}_j\mathbf{y},\quad\tilde{\mathbf{X}}=[\,\mathbf{1}\;\;\mathbf{x}\,]`),v:svg(raxes()+lcp+ql+rings+dots+loc),
+   x:qc+L.map((l,j)=>`<div style="color:${QC[j]}">q${j+1}</div>`+tex(String.raw`\mathbf{A}_{${j+1}}=${pm(l.A)},\;\mathbf{r}_{${j+1}}=${pm(l.r)},\;\boldsymbol{\theta}_{${j+1}}=${pm([[l.a],[l.b]])}`)).join('')},
+  {t:'4. Dự đoán và so với Nadaraya–Watson',d:'Dự đoán là giá trị đường thẳng cục bộ tại $x_0$. LOESS đỡ thiên lệch hơn ở <b>biên</b> (ví dụ q₂ = 6) nhờ tận dụng độ dốc. Đường đỏ là đường dự đoán tổng thể $\\hat{y}(x)$: lặp lại phép khớp cục bộ tại mọi vị trí $x$.',fm:tex(String.raw`\hat{y}_{0,j}=\tilde{\mathbf{x}}_{0,j}\boldsymbol{\theta}_j=a_j+b_jx_{0,j}`),v:svg(raxes()+`<path d="${cv}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".6" stroke-dasharray="4"/>`+lcp+ql+dots+loc+mk(yl)),
+   x:qc+tex(String.raw`\hat{\mathbf{y}}_0^{\text{LOESS}}=${pm(yl.map(v=>[v]))},\;\;\hat{\mathbf{y}}_0^{\text{NW}}=${pm(yn.map(v=>[v]))}`)+res(yl,'ŷ₀')+'<div class="sub"><span style="color:#e24b4a">━</span> LOESS $\\hat{y}(x)$ · xám nét đứt: Nadaraya–Watson.</div>'});
+ return{ctl:['h',.3,3,h,.1],steps:st}}
+
+/* ---------- 5. Mật độ ---------- */
+const DD=[1,2,2.5,3,7,8,8.5,9],YD=v=>Math.max(8,270-v*540),curve=(g,s='#e24b4a')=>{let d='';for(let t=0;t<=11;t+=.05)d+=(t?'L':'M')+X(t).toFixed(1)+' '+YD(g(t)).toFixed(1);return `<path d="${d}" fill="none" stroke="${s}" stroke-width="1.8"/>`};
+const rug=DD.map(x=>`<circle cx="${X(x)}" cy="266" r="4" fill="var(--ac)"/>`).join(''),qs=[2.5,5].map(q=>ln(X(q),20,X(q),270,'#f5a623',1,1.2,'4')+`<text x="${X(q)}" y="16" text-anchor="middle" style="fill:#f5a623">x₀=${q}</text>`).join('');
+const dax=()=>axes('giờ tự học')+[0,.1,.2,.3,.4].map(v=>`<text class="m" x="22" y="${YD(v)+3}" text-anchor="end">${f(v,1)}</text>`).join('');
+let DM=0,MD=3;const QD=[2.5,5,8],DDEF=[2,1,3];
+function dens(par){
+ const Q=QD.slice(0,MD),m=Q.length,n=8,xs=DD;
+ const ql=Q.map((q,j)=>ln(X(q),20,X(q),270,QC[j],1,1.2,'4')+`<text x="${X(q)}" y="16" text-anchor="middle" style="fill:${QC[j]};font-weight:700">q${j+1}</text>`).join('');
+ const top=`<div class="ctl" style="margin:2px 0 6px">Phương pháp: `+['Histogram','KDE','k-NN'].map((s,i)=>`<button class="nb" style="${DM==i?'background:var(--ac);color:#fff':''}" onclick="DM=${i};P[4]=DDEF[${i}];render()">${s}</button>`).join('')+`</div><div class="ctl" style="margin:0 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MD==i?'background:var(--ac);color:#fff':''}" onclick="MD=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">x₀: 2,5 · 5 · 8</span></div>`;
+ const dots=fv=>Q.map((q,j)=>isFinite(fv[j])?`<circle cx="${X(q)}" cy="${YD(fv[j])}" r="5.5" fill="${QC[j]}" stroke="#333"/>`:'').join('');
+ const res=fv=>Q.map((q,j)=>`<div style="color:${QC[j]}">q${j+1}: $x_0=${f(q,1)}$ → $\\hat{p}=$ <b>${isFinite(fv[j])?f(fv[j]):'không xác định (r = 0)'}</b></div>`).join('');
+ const col=a=>pm(a.map(v=>[v])),base=dax()+rug;
+ const S1={t:'1. Dữ liệu và các điểm truy vấn',d:'8 sinh viên với số giờ tự học 1; 2; 2,5; 3; 7; 8; 8,5; 9 (hai cụm; khoảng 4–6 giờ gần như trống). Chọn phương pháp và số điểm truy vấn $m$; cần ước lượng mật độ $p(x)$ tại các điểm đó mà <b>không giả định</b> dạng phân phối.',fm:tex(String.raw`p(x)\approx\frac{k}{n\,V}`),v:svg(base+ql),x:top+tex(String.raw`\mathbf{x}^{\top}=${pm([xs])},\;\;\mathbf{x}_0^{\top}=${pm([Q])}`)};
+ let st;
+ if(DM==0){
+  const D=par,nb=Math.ceil(11/D),c=Array.from({length:nb},(_,b)=>xs.filter(x=>Math.floor(x/D)==b).length),bi=Q.map(q=>Math.floor(q/D)),B=bi.map(b=>c.map((_,k)=>+(k==b))),fv=bi.map(b=>c[b]/(n*D));
+  const bars=c.map((v,b)=>`<rect x="${X(b*D)}" y="${YD(v/(n*D))}" width="${D*32}" height="${270-YD(v/(n*D))}" fill="var(--ac)" opacity=".3" stroke="var(--ac)"/>`).join('');
+  st=[S1,
+  {t:'2. Chia ô và đếm mẫu: vector $\\mathbf{c}$',d:`Chia trục thành các ô rộng $\\Delta = ${f(D,1)}$ (kéo thanh trượt để đổi) và đếm số mẫu trong mỗi ô: vector <b>đếm</b> $\\mathbf{c}$ có ${nb} phần tử.`,fm:tex(String.raw`c_b=\#\{\,i:\;x_i\in[\,b\Delta,(b+1)\Delta)\,\}`),v:svg(dax()+bars+rug+ql),x:top+tex(String.raw`\mathbf{c}^{\top}=${pm([c])}`)},
+  {t:'3. Ô chứa mỗi điểm truy vấn: ma trận $\\mathbf{B}$',d:'Mỗi hàng của $\\mathbf{B}$ có đúng một số 1, tại ô chứa điểm truy vấn đó.',fm:tex(String.raw`B_{jb}=\mathbb{I}\!\left[\,x_{0,j}\in[\,b\Delta,(b+1)\Delta)\,\right]`),v:svg(dax()+bars+rug+ql),x:top+tex(String.raw`\mathbf{B}=${pm(B)}`)},
+  {t:'4. $\\hat{\\mathbf{p}}_0=\\frac{1}{n\\Delta}\\mathbf{B}\\mathbf{c}$',d:'Nhân ma trận chỉ báo với vector đếm rồi chia $n\\Delta$. Đường dự đoán dạng <b>bậc thang</b>, phụ thuộc điểm bắt đầu và bằng 0 ở ô trống (ví dụ $x_0=5$ khi $\\Delta=2$).',fm:tex(String.raw`\hat{\mathbf{p}}_0=\frac{1}{n\Delta}\,\mathbf{B}\mathbf{c}`),v:svg(dax()+bars+rug+ql+dots(fv)),x:top+tex(String.raw`\mathbf{B}\mathbf{c}=${col(B.map(r=>r.reduce((s,v,k)=>s+v*c[k],0)))},\;\;\hat{\mathbf{p}}_0=\frac{1}{${n}\cdot${num(D)}}\mathbf{B}\mathbf{c}=${col(fv)}`)+res(fv)}];
+  return{ctl:['Δ',1,4,D,.5],steps:st}}
+ if(DM==1){
+  const h=par,U=Q.map(q=>xs.map(x=>(q-x)/h)),K=U.map(r=>r.map(u=>Math.exp(-u*u/2)/Math.sqrt(2*Math.PI))),fv=K.map(r=>r.reduce((a,b)=>a+b)/(n*h)),g=(t,xi)=>Math.exp(-(((t-xi)/h)**2)/2)/(n*h*Math.sqrt(2*Math.PI)),F=t=>xs.reduce((s,xi)=>s+g(t,xi),0);
+  const bumps=xs.map(xi=>curve(t=>g(t,xi),'#9aa3b5')).join('');
+  st=[S1,
+  {t:'2. Ma trận khoảng cách chuẩn hóa $\\mathbf{U}$',d:`Với băng thông $h = ${f(h,1)}$ (kéo thanh trượt để đổi), tính khoảng cách có dấu từ mỗi điểm truy vấn đến từng mẫu, chia cho $h$.`,fm:tex(String.raw`U_{ji}=\frac{x_{0,j}-x_i}{h}`),v:svg(base+ql),x:top+tex(String.raw`\mathbf{U}=${pm(U)}`)},
+  {t:'3. Ma trận nhân $\\mathbf{K}$: một "gò" trên mỗi mẫu',d:'Áp hàm nhân Gauss vào từng phần tử của $\\mathbf{U}$. Hình vẽ các gò (xám) đặt trên từng mẫu, mỗi gò nặng $1/n$.',fm:tex(String.raw`K_{ji}=\kappa(U_{ji})=\frac{1}{\sqrt{2\pi}}\,e^{-U_{ji}^2/2}`),v:svg(dax()+bumps+rug+ql),x:top+tex(String.raw`\mathbf{K}=${pm(K)}`)},
+  {t:'4. $\\hat{\\mathbf{p}}_0=\\frac{1}{nh}\\mathbf{K}\\mathbf{1}$',d:'Cộng các hàng của $\\mathbf{K}$ rồi chia $nh$; đường đỏ là $\\hat{p}(x)$ tổng thể (cộng các gò). Mượt, không phụ thuộc điểm bắt đầu. Kéo $h$: nhỏ thì bám nhiễu, lớn thì quá mượt.',fm:tex(String.raw`\hat{\mathbf{p}}_0=\frac{1}{nh}\,\mathbf{K}\mathbf{1}`),v:svg(dax()+bumps+curve(F)+rug+ql+dots(fv)),x:top+tex(String.raw`\mathbf{K}\mathbf{1}=${col(K.map(r=>r.reduce((a,b)=>a+b)))},\;\;\hat{\mathbf{p}}_0=\frac{1}{${n}\cdot${num(h)}}\mathbf{K}\mathbf{1}=${col(fv)}`)+res(fv)}];
+  return{ctl:['h',.3,2.5,h,.1],steps:st}}
+ const k=par,Dm=Q.map(q=>xs.map(x=>Math.abs(x-q))),r=Dm.map(row=>[...row].sort((a,b)=>a-b)[k-1]),fv=r.map(v=>k/(n*2*v)),F=t=>k/(n*2*Math.max(xs.map(a=>Math.abs(a-t)).sort((a,b)=>a-b)[k-1],.05));
+ const iv=Q.map((q,j)=>ln(X(q-r[j]),258-5*j,X(q+r[j]),258-5*j,QC[j],1,3)).join('');
+ st=[S1,
+ {t:'2. Ma trận khoảng cách $\\mathbf{D}$',d:'Khoảng cách tuyệt đối từ mỗi điểm truy vấn (hàng) đến từng mẫu (cột).',fm:tex(String.raw`D_{ji}=\lvert x_{0,j}-x_i\rvert`),v:svg(base+ql),x:top+tex(String.raw`\mathbf{D}=${pm(Dm)}`)},
+ {t:'3. Bán kính chứa $k$ mẫu: vector $\\mathbf{r}$',d:`Với mỗi hàng của $\\mathbf{D}$ lấy giá trị nhỏ thứ <b>$k = ${k}$</b> (kéo thanh trượt để đổi): đó là bán kính $r_j$ của khoảng $[x_{0,j}-r_j,\\,x_{0,j}+r_j]$ chứa đúng $k$ mẫu (đoạn màu trên hình).`,fm:tex(String.raw`r_j=D_{j,(k)},\;\;V_j=2\,r_j`),v:svg(base+ql+iv),x:top+tex(String.raw`\mathbf{r}=${col(r)},\;\;\mathbf{V}=2\mathbf{r}=${col(r.map(v=>2*v))}`)},
+ {t:'4. $\\hat{p}_{0,j}=\\dfrac{k}{n\\,V_j}$',d:'Vùng đông mẫu thì $r$ nhỏ và mật độ cao. Đường xanh là $\\hat{p}(x)$ tổng thể: nhiều đỉnh nhọn tại các mẫu, đuôi nặng, và không tích phân bằng 1. Nếu $x_0$ trùng một mẫu và $k=1$ thì $r=0$ và mật độ không xác định.',fm:tex(String.raw`\hat{p}(x_0)=\frac{k}{n\,V},\;\;V=2\,r_k(x_0)`),v:svg(dax()+curve(F,'#1d9e75')+rug+ql+iv+dots(fv)),x:top+tex(String.raw`\hat{\mathbf{p}}_0=\frac{k}{n}\,\mathrm{diag}(\mathbf{V})^{-1}\mathbf{1}=${col(fv)}`)+res(fv)}];
+ return{ctl:['k',1,7,k],steps:st}}
+
+let GM=0,MG=3;const GDEF=[0,1,3],GN=['Gauss','KDE','Histogram'];
+function nbg(par){
+ const Q=QS.slice(0,MG),m=Q.length,G=[0,1,2].map(c=>S.filter(s=>s[2]==c));
+ const mu=G.map(g=>[0,1].map(l=>g.reduce((a,s)=>a+s[l],0)/g.length)),va=G.map((g,c)=>[0,1].map(l=>g.reduce((a,s)=>a+(s[l]-mu[c][l])**2,0)/g.length));
+ const d1=(c,l,t)=>{const v=G[c].map(s=>s[l]),n=v.length;if(GM==0)return pdf(t,mu[c][l],va[c][l]);if(GM==1)return v.reduce((s,xi)=>s+Math.exp(-(((t-xi)/par)**2)/2),0)/(n*par*Math.sqrt(2*Math.PI));return v.filter(x=>Math.floor(x/par)==Math.floor(t/par)).length/(n*par)};
+ const lg=v=>v>0?Math.log(v):-Infinity,nf=v=>v===-Infinity?'-\\infty':(typeof v=='number'&&v!=0&&isFinite(v)&&Math.abs(v)<1e-3)?v.toExponential(1).replace('e','\\times10^{').replace('.','{,}')+'}':v,mm=a=>pm(a.map(r=>r.map(nf)));
+ const P1=Q.map(q=>[0,1,2].map(c=>d1(c,0,q[0]))),P2=Q.map(q=>[0,1,2].map(c=>d1(c,1,q[1])));
+ const L1=P1.map(r=>r.map(lg)),L2=P2.map(r=>r.map(lg)),Sc=Q.map((q,j)=>[0,1,2].map(c=>Math.log(1/3)+L1[j][c]+L2[j][c]));
+ const Pr=Sc.map(r=>r.every(v=>v===-Infinity)?[NaN,NaN,NaN]:sm(r)),pred=Pr.map(r=>isNaN(r[0])?-1:r.indexOf(Math.max(...r)));
+ const A=axes('x₁','x₂'),pts=S.map(s=>`<circle cx="${X(s[0])}" cy="${Y(s[1])}" r="5" fill="${COL[s[2]]}" opacity=".8"/>`).join('');
+ const stars=Q.map((q,j)=>`<text x="${X(q[0])}" y="${Y(q[1])+7}" font-size="22" text-anchor="middle" style="fill:${QC[j]};stroke:#333;stroke-width:.6">★</text><text x="${X(q[0])+12}" y="${Y(q[1])-8}" style="font-weight:700;fill:${QC[j]}">q${j+1}</text>`).join('');
+ const panel=(l,y0,H)=>{const R=l?6:11,xp=t=>30+t/R*350,V=[0,1,2].map(c=>{const a=[];for(let i=0;i<=220;i++)a.push(d1(c,l,i/220*R));return a}),mx=Math.max(...V.flat(),1e-9);
+  const ax=`<path d="M30 ${y0}H385" stroke="var(--mut)"/>`+Array.from({length:Math.floor(R/(l?1:2))+1},(_,i)=>i*(l?1:2)).map(v=>`<text class="m" x="${xp(v)}" y="${y0+11}" text-anchor="middle">${v}</text>`).join('')+`<text x="32" y="${y0-H-2}">p̂(x${l?'₂':'₁'} | c)</text>`;
+  const cv=V.map((a,c)=>`<path d="${a.map((v,i)=>(i?'L':'M')+xp(i/220*R).toFixed(1)+' '+(y0-v/mx*H).toFixed(1)).join('')}" fill="none" stroke="${COL[c]}" stroke-width="1.8"/>`).join('');
+  const qm=Q.map((q,j)=>ln(xp(q[l]),y0-H,xp(q[l]),y0,QC[j],1,1.2,'4')+[0,1,2].map(c=>`<circle cx="${xp(q[l])}" cy="${y0-d1(c,l,q[l])/mx*H}" r="3" fill="${COL[c]}"/>`).join('')).join('');
+  return ax+cv+qm};
+ const pan=svg(panel(0,128,95)+panel(1,262,95));
+ const qc=`<div class="ctl" style="margin:2px 0 6px">Ước lượng $p(x_j\\mid c)$ bằng: `+GN.map((s,i)=>`<button class="nb" style="${GM==i?'background:var(--ac);color:#fff':''}" onclick="GM=${i};P[5]=GDEF[${i}];render()">${s}</button>`).join('')+`</div><div class="ctl" style="margin:0 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MG==i?'background:var(--ac);color:#fff':''}" onclick="MG=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">q₁=[5,3], q₂=[8,2], q₃=[3,2] · cột: rớt, đạt, giỏi</span></div>`;
+ const res=Q.map((q,j)=>`<div style="color:${QC[j]}">q${j+1} → <b>${pred[j]<0?'không xác định (mọi lớp có mật độ 0)':NM[pred[j]]}</b></div>`).join('');
+ const mth=[String.raw`p(x_j\mid c)=\mathcal{N}(x_j;\mu_{cj},\sigma_{cj}^2)`,String.raw`\hat{p}(x_j\mid c)=\frac{1}{n_ch}\sum_{i:\,y_i=c}\kappa\!\Big(\frac{x_j-x_{ij}}{h}\Big),\;\;\kappa(u)=\frac{e^{-u^2/2}}{\sqrt{2\pi}}`,String.raw`\hat{p}(x_j\mid c)=\frac{n_{c,b(x_j)}}{n_c\,\Delta},\;\;b(x)=\lfloor x/\Delta\rfloor`][GM];
+ const dsc=[`Giả định mỗi đặc trưng trong mỗi lớp có phân phối Gauss: chỉ cần trung bình $\\mu$ và phương sai $\\sigma^2$ (mô hình <b>tham số</b>). Hình: đường cong $\\hat{p}(x_j\\mid c)$ của 3 lớp cho từng đặc trưng; đường đứt là các điểm truy vấn.`,`Không giả định dạng: đặt một gò Gauss băng thông $h = ${f(par,1)}$ lên từng mẫu của lớp rồi lấy trung bình, riêng cho mỗi (lớp, đặc trưng). Kéo $h$ để đổi. Đây là Bayes ngây thơ <b>phi tham số</b>.`,`Chia trục mỗi đặc trưng thành các ô rộng $\\Delta = ${f(par,1)}$ và đếm mẫu của lớp trong mỗi ô (kéo thanh trượt để đổi). Ô trống cho mật độ 0, dẫn tới $\\ln 0=-\\infty$.`][GM];
+ const steps=[
+ {t:'1. Dữ liệu, tiên nghiệm và điểm truy vấn',d:'9 sinh viên, mỗi lớp 3 người nên $\\hat{\\pi}_c=3/9=1/3$. Chọn cách ước lượng mật độ và số điểm truy vấn $m$. Mục tiêu: $p(c\\mid\\mathbf{x}_0)\\propto\\pi_c\\prod_j p(x_{0j}\\mid c)$.',fm:tex(String.raw`p(c\mid\mathbf{x})\propto\pi_c\prod_{j=1}^{d}p(x_j\mid c)`),v:svg(A+pts+stars),x:qc+tex(String.raw`\mathbf{X}_0=${pm(Q)},\;\;\boldsymbol{\pi}^{\top}=${pm([[1/3,1/3,1/3]])}`)},
+ {t:'2. Ước lượng $p(x_j\\mid c)$ bằng '+GN[GM],d:dsc,fm:tex(mth),v:pan,x:qc+(GM==0?tex(String.raw`\boldsymbol{\mu}=${pm(mu)},\;\;\boldsymbol{\sigma}^2=${pm(va)}`)+'<div class="sub">Hàng: rớt, đạt, giỏi · cột: $x_1$, $x_2$</div>':'')},
+ {t:'3. Mật độ tại điểm truy vấn: $\\mathbf{P}^{(1)},\\mathbf{P}^{(2)}$',d:'Với mỗi đặc trưng $l$, đọc mật độ của từng lớp tại $x_{0,jl}$ (chấm màu trên hình ở bước trước) thành một ma trận $m\\times 3$.',fm:tex(String.raw`P^{(l)}_{jc}=\hat{p}(x_{0,jl}\mid c)`),v:pan,x:qc+tex(String.raw`\mathbf{P}^{(1)}=${mm(P1)},\;\;\mathbf{P}^{(2)}=${mm(P2)}`)},
+ {t:'4. Điểm số (log): ma trận $\\mathbf{S}$',d:'Làm việc trong log để cộng thay vì nhân. Phần tử $-\\infty$ xuất hiện khi một mật độ bằng 0: cả lớp bị loại.',fm:tex(String.raw`\mathbf{S}=\mathbf{1}\ln\boldsymbol{\pi}^{\top}+\ln\mathbf{P}^{(1)}+\ln\mathbf{P}^{(2)}`),v:pan,x:qc+tex(String.raw`\ln\mathbf{P}^{(1)}=${mm(L1)},\;\;\ln\mathbf{P}^{(2)}=${mm(L2)}`)+tex(String.raw`\mathbf{S}=${mm(Sc)}`)},
+ {t:'5. Softmax → $\\hat{\\mathbf{P}}$ và dự đoán',d:'Áp softmax theo từng hàng của $\\mathbf{S}$ rồi lấy argmax. Nếu mọi lớp đều bị loại thì không dự đoán được; hãy tăng $\\Delta$ hoặc $h$.',fm:tex(String.raw`\hat{\mathbf{P}}=\mathrm{softmax}(\mathbf{S}),\;\;\hat{y}_{0,j}=\arg\max_c\hat{P}_{jc}`),v:svg(A+pts+stars),x:qc+tex(String.raw`\hat{\mathbf{P}}=${mm(Pr)}`)+res}];
+ return{ctl:GM==0?null:[GM==1?'h':'Δ',GM==1?.3:1,GM==1?3:5,par,GM==1?.1:.5],steps}}
+
+let GM2=0,MM=3;const XD=[[2,1,0,0],[1,2,0,1],[0,0,1,2],[1,0,1,1],[0,0,2,1]],YD2=[1,1,0,0,0],QM=[[1,1,1,0],[3,2,0,0],[0,0,3,1]],WN=['thưởng','miễn_phí','họp','bài'],CN=['bình thường','rác'];
+function nbm(al){
+ const Q=QM.slice(0,MM),m=Q.length,pi=[.6,.4],nc=[3,2],d=4,V=3,bn=x=>Math.min(x,2);
+ const lg=v=>v>0?Math.log(v):-Infinity,nf=v=>v===-Infinity?'-\\infty':(typeof v=='number'&&v!=0&&isFinite(v)&&Math.abs(v)<1e-3)?v.toExponential(1).replace('e','\\times10^{').replace('.','{,}')+'}':v,mm=a=>pm(a.map(r=>r.map(nf)));
+ const Yh=YD2.map(y=>[+(y==0),+(y==1)]);
+ const C=[0,1].map(c=>WN.map((_,l)=>XD.reduce((s,r,i)=>s+(YD2[i]==c?r[l]:0),0))),T=C.map(r=>r.reduce((a,b)=>a+b));
+ const Th=C.map((r,c)=>r.map(v=>(v+al)/(T[c]+d*al)));
+ const H=[0,1].map(c=>WN.map((_,l)=>[0,1,2].map(v=>XD.filter((r,i)=>YD2[i]==c&&bn(r[l])==v).length))),Ph=H.map((M,c)=>M.map(r=>r.map(v=>(v+al)/(nc[c]+V*al))));
+ const Sc=Q.map(q=>[0,1].map(c=>Math.log(pi[c])+(GM2==0?q.reduce((s,x,l)=>s+(x==0?0:x*lg(Th[c][l])),0):q.reduce((s,x,l)=>s+lg(Ph[c][l][bn(x)]),0))));
+ const Pr=Sc.map(r=>r.every(v=>v===-Infinity)?[NaN,NaN]:sm(r)),pred=Pr.map(r=>isNaN(r[0])?-1:r.indexOf(Math.max(...r)));
+ const lab=s=>`<div class="sub">${s}</div>`,pg=h=>`<div style="padding:6px 10px;width:100%;overflow:auto">${h}</div>`;
+ const top=`<div class="ctl" style="margin:2px 0 6px">Mô hình: `+['Multinomial','Histogram'].map((s,i)=>`<button class="nb" style="${GM2==i?'background:var(--ac);color:#fff':''}" onclick="GM2=${i};render()">${s}</button>`).join('')+`</div><div class="ctl" style="margin:0 0 6px">Số điểm truy vấn $m$: `+[1,2,3].map(i=>`<button class="nb" style="${MM==i?'background:var(--ac);color:#fff':''}" onclick="MM=${i};render()">${i}</button>`).join('')+`<span class="sub" style="margin:0">Kéo $\\alpha$ để đổi làm trơn Laplace</span></div>`;
+ const res=Q.map((q,j)=>`<div>$\\mathbf{x}_{0,${j+1}}=[${q.join(',')}]$ → <b>${pred[j]<0?'không xác định (mọi lớp có xác suất 0)':CN[pred[j]]}</b></div>`).join('');
+ const hd=lab('Hàng: '+CN.join(', ')+' · cột: '+WN.join(', '));
+ const Xm=tex(String.raw`\mathbf{X}=${pm(XD)},\;\;\mathbf{Y}=${pm(Yh)}`),X0=tex(String.raw`\mathbf{X}_0=${pm(Q)},\;\;\boldsymbol{\pi}^{\top}=${pm([pi])}`);
+ const S1={t:'1. Dữ liệu: ma trận đếm từ $\\mathbf{X}$',d:'5 bình luận, từ vựng 4 từ; $\\mathbf{X}$ là số lần xuất hiện từ, $\\mathbf{Y}$ là nhãn one-hot (cột: bình thường, rác). Tiên nghiệm $\\pi_{\\mathrm{bt}}=3/5$, $\\pi_{\\mathrm{spam}}=2/5$. Chọn mô hình và số bình luận truy vấn $m$ ($\\mathbf{x}_{0,1}=[1,1,1,0]$ là bình luận ở tài liệu).',fm:tex(GM2==0?String.raw`p(\mathbf{x}\mid c)\propto\prod_{j}\theta_{cj}^{x_j}`:String.raw`p(\mathbf{x}\mid c)=\prod_{j}\hat{p}(x_j\mid c)`),v:pg(Xm),x:top+X0};
+ let st;
+ if(GM2==0)st=[S1,
+ {t:'2. Huấn luyện: $\\mathbf{C}=\\mathbf{Y}^{\\top}\\mathbf{X}$',d:'Cộng vector đếm theo lớp; tổng số từ mỗi lớp: 9 (bình thường), 7 (rác).',fm:tex(String.raw`\mathbf{C}=\mathbf{Y}^{\top}\mathbf{X},\;\;C_{cj}=\sum_iY_{ic}X_{ij}`),v:pg(hd+tex(String.raw`\mathbf{C}=${pm(C)},\;\;\mathbf{C}\mathbf{1}=${pm(T.map(v=>[v]))}`)),x:top},
+ {t:'3. Xác suất từ $\\boldsymbol{\\Theta}$ với làm trơn $\\alpha = '+f(al,1)+'$',d:'Chia mỗi hàng cho tổng. Với $\\alpha=0$ xuất hiện số <b>0</b> (bình thường: miễn_phí; rác: họp); $\\alpha>0$ (làm trơn Laplace) loại bỏ số 0.',fm:tex(String.raw`\theta_{cj}=\frac{C_{cj}+\alpha}{\sum_{l}C_{cl}+\alpha d}`),v:pg(hd+tex(String.raw`\boldsymbol{\Theta}=${mm(Th)}`)),x:top},
+ {t:'4. Điểm số $\\mathbf{S}$ (log)',d:'Mỗi hàng $j$ của $\\mathbf{S}$ cộng $\\ln\\pi_c$ với $\\sum_l x_{0,jl}\\ln\\theta_{cl}$. Nếu $\\theta=0$ mà từ có mặt thì $-\\infty$: lớp bị loại.',fm:tex(String.raw`\mathbf{S}=\mathbf{1}\ln\boldsymbol{\pi}^{\top}+\mathbf{X}_0\ln\boldsymbol{\Theta}^{\top}`),v:pg(lab('Cột: '+CN.join(', '))+tex(String.raw`\ln\boldsymbol{\Theta}=${mm(Th.map(r=>r.map(lg)))}`)+tex(String.raw`\mathbf{S}=${mm(Sc)}`)),x:top+X0},
+ {t:'5. Softmax → $\\hat{\\mathbf{P}}$ và dự đoán',d:'Softmax theo từng hàng của $\\mathbf{S}$ rồi lấy argmax. Mô hình sinh: học mỗi lớp tạo dữ liệu thế nào rồi đảo bằng Bayes.',fm:tex(String.raw`\hat{\mathbf{P}}=\mathrm{softmax}(\mathbf{S})`),v:pg(lab('Cột: '+CN.join(', '))+tex(String.raw`\hat{\mathbf{P}}=${mm(Pr)}`)),x:top+res}];
+ else st=[S1,
+ {t:'2. Histogram số lần xuất hiện từng từ theo lớp',d:'Coi số lần xuất hiện của mỗi từ là biến rời rạc với 3 giá trị: 0, 1, $\\ge 2$ (số $\\ge 2$ gộp chung). Với mỗi lớp, mỗi hàng của $\\mathbf{H}_c$ là histogram đếm của một từ.',fm:tex(String.raw`H_{c,jv}=\#\{\,i:\;y_i=c,\;b(X_{ij})=v\,\},\;\;b(x)=\min(x,2)`),v:pg(lab('Hàng: '+WN.join(', ')+' · cột: 0, 1, ≥2')+tex(String.raw`\mathbf{H}_{\mathrm{bt}}=${pm(H[0])},\;\;\mathbf{H}_{\mathrm{spam}}=${pm(H[1])}`)),x:top},
+ {t:'3. Chuẩn hóa histogram với $\\alpha = '+f(al,1)+'$',d:'Cộng $\\alpha$ vào mỗi ô rồi chia cho $n_c+3\\alpha$ (mỗi hàng cộng lại bằng 1). Với $\\alpha=0$ ô đếm 0 cho xác suất 0.',fm:tex(String.raw`\hat{p}(x_j=v\mid c)=\frac{H_{c,jv}+\alpha}{n_c+V\alpha},\;\;V=3`),v:pg(lab('Hàng: '+WN.join(', ')+' · cột: 0, 1, ≥2')+tex(String.raw`\hat{\mathbf{P}}_{\mathrm{bt}}=${mm(Ph[0])}`)+tex(String.raw`\hat{\mathbf{P}}_{\mathrm{spam}}=${mm(Ph[1])}`)),x:top},
+ {t:'4. Điểm số $\\mathbf{S}$ (log) từ ô chứa $x_{0,jl}$',d:'Với mỗi từ $l$, tra xác suất ở ô $b(x_{0,jl})$ của lớp $c$ rồi cộng log; ma trận $\\mathbf{B}$ cho biết ô được chọn.',fm:tex(String.raw`S_{jc}=\ln\pi_c+\sum_{l=1}^{d}\ln\hat{p}\big(b(x_{0,jl})\mid c\big)`),v:pg(lab('Cột: '+CN.join(', '))+tex(String.raw`\mathbf{B}=${pm(Q.map(q=>q.map(bn)))}`)+tex(String.raw`\mathbf{S}=${mm(Sc)}`)),x:top+X0},
+ {t:'5. Softmax → $\\hat{\\mathbf{P}}$ và dự đoán',d:'Softmax theo hàng của $\\mathbf{S}$ rồi lấy argmax. Histogram không giả định mỗi từ theo Poisson hay Multinomial, nhưng tốn nhiều tham số hơn, nên dễ gặp ô bằng 0 khi ít dữ liệu: cần làm trơn.',fm:tex(String.raw`\hat{\mathbf{P}}=\mathrm{softmax}(\mathbf{S})`),v:pg(lab('Cột: '+CN.join(', '))+tex(String.raw`\hat{\mathbf{P}}=${mm(Pr)}`)),x:top+res}];
+ return{ctl:['α',0,2,al,.5],steps:st}}
+
+/* ---------- 8. k-NN: vùng quyết định & chọn k ---------- */
+const BD=S.map(s=>[s[0],s[1],s[2]]),RG=R,NK=BD.length-1,KR=RG.length-1;
+let QK=[5,3],VK=0,CVM=null,CVR=null;
+const kp=(qx,qy,k,mode,ex)=>{const L=BD.map((s,i)=>({i,c:s[2],d:Math.hypot(s[0]-qx,s[1]-qy)})).filter(o=>o.i!==ex).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k),w=[0,0,0];L.forEach(o=>w[o.c]+=mode?1/(o.d*o.d+1e-9):1);const mx=Math.max(...w);let c=w.indexOf(mx);if(w.filter(v=>v==mx).length>1)c=L.find(o=>w[o.c]==mx).c;return{c,w,L,s:w.reduce((a,b)=>a+b)}};
+const cvAll=()=>{if(CVM)return CVM;const E=[0,1].map(()=>Array(26).fill(0));BD.forEach((s,i)=>{const L=BD.map((t,j)=>({j,c:t[2],d:Math.hypot(t[0]-s[0],t[1]-s[1])})).filter(o=>o.j!==i).sort((a,b)=>a.d-b.d||a.j-b.j);for(let k=1;k<=NK;k++)for(const mode of[0,1]){const w=[0,0,0];L.slice(0,k).forEach(o=>w[o.c]+=mode?1/(o.d*o.d+1e-9):1);const mx=Math.max(...w);let c=w.indexOf(mx);if(w.filter(v=>v==mx).length>1)c=L.slice(0,k).find(o=>w[o.c]==mx).c;if(c!=s[2])E[mode][k]++}});return CVM=E.map(r=>r.map(v=>v/BD.length))};
+const rp2=(x,k,ex)=>RG.map((p,i)=>({i,y:p[1],d:Math.abs(p[0]-x)})).filter(o=>o.i!==ex).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k).reduce((s,o)=>s+o.y,0)/k;
+const cvReg=()=>CVR||(CVR=Array.from({length:KR+1},(_,k)=>k?RG.reduce((s,p,i)=>s+(rp2(p[0],k,i)-p[1])**2,0)/RG.length:0));
+function vzClick(e){const s=e.currentTarget.getBoundingClientRect(),sc=Math.min(s.width/400,s.height/300),px=(e.clientX-s.left-(s.width-400*sc)/2)/sc,py=(e.clientY-s.top-(s.height-300*sc)/2)/sc,x=(px-30)/32,y=(270-py)/38;if(x>=0&&x<=11&&y>=0&&y<=6){QK=[+x.toFixed(2),+y.toFixed(2)];render()}}
+const clipP=(poly,a,b,c,lab)=>{const out=[],n=poly.length;for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],fp=a*p.x+b*p.y-c,fq=a*q.x+b*q.y-c;if(fp<=0){out.push({x:p.x,y:p.y,nb:p.nb});if(fq>0){const t=fp/(fp-fq);out.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y),nb:lab})}}else if(fq<=0){const t=fp/(fp-fq);out.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y),nb:p.nb})}}return out};
+const voro=()=>BD.map((s,i)=>{let P=[{x:0,y:0,nb:-1},{x:11,y:0,nb:-1},{x:11,y:6,nb:-1},{x:0,y:6,nb:-1}];BD.forEach((t,j)=>{if(j!=i)P=clipP(P,2*(t[0]-s[0]),2*(t[1]-s[1]),t[0]**2+t[1]**2-s[0]**2-s[1]**2,j)});const d=P.map((p,k)=>(k?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('')+'Z',e=P.map((p,k)=>{const q=P[(k+1)%P.length];if(p.nb<0)return '';const diff=BD[p.nb][2]!=s[2];return `<line x1="${X(p.x).toFixed(1)}" y1="${Y(p.y).toFixed(1)}" x2="${X(q.x).toFixed(1)}" y2="${Y(q.y).toFixed(1)}" stroke="${diff?'var(--fg)':'var(--mut)'}" stroke-width="${diff?2.2:.8}" ${diff?'':'stroke-dasharray="3 3"'} opacity="${diff?.9:.6}"/>`}).join('');return `<path d="${d}" fill="${COL[s[2]]}" opacity=".26"/>`+e}).join('');
+function kcv(k){
+ const E=cvAll(),R2=cvReg(),best=m=>{let b=1;for(let i=1;i<=NK;i++)if(E[m][i]<=E[m][b])b=i;return b},bk=best(VK),bR=(()=>{let b=1;for(let i=1;i<=KR;i++)if(R2[i]<R2[b])b=i;return b})(),kr=Math.min(k,KR);
+ const nx=176,ny=96,cw=2,ch=38/16;let reg='';
+ if(k==1)reg=voro();else for(let j=0;j<ny;j++){let run=0,rc=-1;for(let i=0;i<=nx;i++){const c=i<nx?kp((i+.5)/16,(j+.5)/16,k,VK,-1).c:-2;if(c!=rc){if(rc>=0)reg+=`<rect x="${30+(i-run)*cw}" y="${270-(j+1)*ch}" width="${run*cw+.4}" height="${ch+.4}" fill="${COL[rc]}" opacity=".26"/>`;rc=c;run=0}run++}}
+ const pts=BD.map((s,i)=>`<circle cx="${X(s[0])}" cy="${Y(s[1])}" r="7.5" fill="${COL[s[2]]}" stroke="#fff" stroke-width=".7"/><text class="pt" x="${X(s[0])}" y="${Y(s[1])+3}">${i+1}</text>`).join('');
+ const lg=[0,1,2].map(c=>`<circle cx="${200+c*62}" cy="12" r="4" fill="${COL[c]}"/><text x="${207+c*62}" y="15">${NM[c]}</text>`).join('');
+ const A=axes('x₁: giờ học','x₂: vắng'),vt=`<div class="ctl" style="margin:2px 0 6px">Cách bỏ phiếu: `+['Đa số','Theo trọng số khoảng cách'].map((s,i)=>`<button class="nb" style="${VK==i?'background:var(--ac);color:#fff':''}" onclick="VK=${i};render()">${s}</button>`).join('')+`</div>`;
+ const q=kp(QK[0],QK[1],k,VK,-1),ids=q.L.map(o=>o.i),rr=q.L[q.L.length-1].d;
+ const ck=x=>40+(x-1)*340/(NK-1),ce=e=>270-e*220;
+ const ax2=`<path d="M40 270H385M40 270V40" stroke="var(--mut)" fill="none"/>`+Array.from({length:NK},(_,i)=>i+1).map(v=>`<text class="m" x="${ck(v)}" y="283" text-anchor="middle">${v}</text>`).join('')+[0,.2,.4,.6,.8,1].map(v=>`<text class="m" x="35" y="${ce(v)+3}" text-anchor="end">${f(v,1)}</text>`).join('')+`<text class="m" x="385" y="296" text-anchor="end">k</text><text class="m" x="42" y="36">sai số LOO</text>`;
+ const crv=(m,col,da)=>`<path d="${Array.from({length:NK},(_,i)=>(i?'L':'M')+ck(i+1).toFixed(1)+' '+ce(E[m][i+1]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${da}"/>`;
+ const gX=x=>30+x*50,gY=v=>YY(v),rl=(kk,col,w,da)=>{let d='';for(let i=0;i<=140;i++){const x=i/20;d+=(i?'L':'M')+gX(x).toFixed(1)+' '+gY(rp2(x,kk,-1)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${da}"/>`};
+ const rax=`<path d="M30 270H385M30 270V40" stroke="var(--mut)" fill="none"/>`+[0,1,2,3,4,5,6,7].map(v=>`<text class="m" x="${gX(v)}" y="283" text-anchor="middle">${v}</text>`).join('')+[4,6,8].map(v=>`<text class="m" x="25" y="${gY(v)+3}" text-anchor="end">${v}</text>`).join('')+`<text class="m" x="385" y="296" text-anchor="end">x (giờ học)</text>`;
+ const rows=Array.from({length:NK},(_,i)=>i+1).map(i=>[i,f(E[0][i],3),f(E[1][i],3)]);
+ const steps=[
+ {t:'1. Vùng quyết định của k-NN',d:`Dữ liệu là 9 sinh viên trong tài liệu (3 người mỗi lớp, đánh số 1–9). Mỗi ô nền được tô theo lớp mà k-NN dự đoán nếu đặt điểm mới tại đó. Kéo $k$ (hiện $k=${k}$): $k=1$ cho biên lởm chởm, ôm cả nhiễu (<b>phương sai cao</b>); $k$ lớn cho biên mượt nhưng dần bỏ sót cấu trúc cục bộ (<b>thiên lệch cao</b>). ${k==1?'Với $k=1$ đây chính là <b>sơ đồ Voronoi</b>: mỗi ô gồm các điểm gần một mẫu nhất, và biên giữa hai mẫu khác lớp (nét đậm) là một đoạn của <b>đường trung trực</b> của chúng. ':'Với $k>1$ biên là các đoạn thẳng gấp khúc ghép từ nhiều đường trung trực (vẽ xấp xỉ bằng lưới mịn). '}Vì chỉ có 9 điểm nên biên khá thô và $k$ tối đa là 8 (số điểm còn lại sau khi bỏ một điểm).`,fm:tex(String.raw`\hat{y}(\mathbf{x})=\arg\max_{c}\hat{p}_c(\mathbf{x}),\;\;\hat{\mathbf{p}}(\mathbf{x})=\mathbf{n}_{w}(\mathbf{x})\mathbf{Y}`),v:svg(reg+A+pts+lg),x:vt},
+ {t:'2. Bấm vào mặt phẳng để đặt điểm truy vấn',d:`Bấm vào hình để đặt $\\mathbf{x}_0=[${f(QK[0],2)},\\,${f(QK[1],2)}]$ (ngôi sao). Các đường nối là $k=${k}$ láng giềng gần nhất, vòng tròn là bán kính $r_k=${f(rr,2)}$. Dự đoán: <b style="color:${COL[q.c]}">${NM[q.c]}</b>.`,fm:tex(String.raw`\hat{p}_c(\mathbf{x}_0)=\frac{\sum_{i\in\mathcal{N}_k}w_i\,Y_{ic}}{\sum_{i\in\mathcal{N}_k}w_i}`),v:svg(reg+A+`<circle cx="${X(QK[0])}" cy="${Y(QK[1])}" r="${rr*34}" fill="none" stroke="#f5a623" stroke-dasharray="4"/>`+q.L.map(o=>ln(X(QK[0]),Y(QK[1]),X(BD[o.i][0]),Y(BD[o.i][1]),'#f5a623',.8,1.2)).join('')+pts+`<text x="${X(QK[0])}" y="${Y(QK[1])+7}" font-size="22" text-anchor="middle" style="fill:#f5a623;stroke:#333;stroke-width:.6">★</text>`).replace('<svg ','<svg onclick="vzClick(event)" style="cursor:crosshair" '),
+  x:vt+[0,1,2].map(c=>`<div>${NM[c]} <span class="bar" style="width:${q.w[c]/q.s*150}px;background:${COL[c]}"></span> ${f(q.w[c]/q.s,3)}</div>`).join('')},
+ {t:'3. Chọn $k$ bằng kiểm định chéo bỏ-một (LOO)',d:`Với mỗi $k$, lần lượt bỏ từng sinh viên, dự đoán lại bằng 8 người còn lại và đếm tỉ lệ sai. $k$ nhỏ thì sai số cao (quá khớp), $k$ quá lớn cũng tăng (quá mượt). Chọn $k^{*}$ có sai số nhỏ nhất (nếu hòa, chọn $k$ lớn hơn cho ổn định): đa số $k^{*}=${best(0)}$, trọng số khoảng cách $k^{*}=${best(1)}$. Đường dọc là $k$ hiện tại. Chỉ có 9 điểm nên sai số chỉ nhận giá trị là bội của $1/9$.`,fm:tex(String.raw`\mathrm{CV}(k)=\frac{1}{n}\sum_{i=1}^{n}\mathbb{I}\!\left[\hat{y}^{(-i)}_{k}(\mathbf{x}_i)\ne y_i\right],\;\;k^{*}=\arg\min_{k}\mathrm{CV}(k)`),
+  v:svg(ax2+ln(ck(k),40,ck(k),270,'#f5a623',1,1.4,'4')+crv(0,'var(--ac)','')+crv(1,'#8e44ad','5 3')+`<circle cx="${ck(best(VK))}" cy="${ce(E[VK][best(VK)])}" r="6" fill="none" stroke="#e24b4a" stroke-width="2"/><text x="250" y="52" style="fill:var(--ac)">━ đa số</text><text x="310" y="52" style="fill:#8e44ad">╌ trọng số</text>`),
+  x:vt+tab(['k','Đa số','Trọng số'],rows)},
+ {t:'4. k-NN hồi quy: ảnh hưởng của $k$',d:`Dữ liệu 6 sinh viên (giờ học → điểm, dữ liệu minh họa như tab k-NN hồi quy); $k$ tối đa là 5. Đường đỏ là dự đoán với $k=${kr}$; đường xám nét đứt là $k=1$ (bám từng điểm nhiễu). $k$ lớn thì đường dẹt dần. Sai số LOO của $k=${kr}$ là ${f(R2[kr],3)}, tốt nhất tại $k^{*}=${bR}$ (sai số ${f(R2[bR],3)}).`,fm:tex(String.raw`\hat{y}(x)=\frac{1}{k}\sum_{i\in\mathcal{N}_k(x)}y_i,\;\;\mathrm{MSE}_{\mathrm{LOO}}(k)=\frac{1}{n}\sum_{i}\big(y_i-\hat{y}^{(-i)}_k(x_i)\big)^2`),
+  v:svg(rax+rl(1,'var(--mut)',1.2,'4 3')+rl(bR,'#1d9e75',1.6,'')+rl(kr,'#e24b4a',2.2,'')+RG.map(p=>`<circle cx="${gX(p[0])}" cy="${gY(p[1])}" r="5" fill="var(--ac)" opacity=".9"/>`).join('')),x:'<div class="sub"><span style="color:#e24b4a">━</span> $k$ hiện tại · <span style="color:#1d9e75">━</span> $k^{*}$ tốt nhất · xám nét đứt: $k=1$</div>'}];
+ return{ctl:['k',1,NK,k],steps}}
+
+/* ---------- Khung điều khiển ---------- */
+const MODELS=[['k-NN phân loại',knn,'k',3],['k-NN hồi quy',kreg,'k',3],['Nadaraya–Watson',h=>nw(h,0),'h',1],['LOESS',h=>nw(h,1),'h',1],['Mật độ: Hist–KDE–kNN',dens,'h',2],['Bayes ngây thơ (Gauss/KDE/Hist)',nbg,'h',3],['Bayes ngây thơ (Multinomial/Hist)',nbm,'h',1],['k-NN: vùng quyết định & chọn k',kcv,'k',3]];
+let T=0,st=0,P=MODELS.map(m=>m[3]);
+function render(){
+ const m=MODELS[T],M=m[1](P[T]),s=M.steps[Math.min(st,M.steps.length-1)];
+ document.getElementById('nav').innerHTML=MODELS.map((x,i)=>`<button class="${i==T?'on':''}" onclick="T=${i};st=0;render()">${x[0]}</button>`).join('');
+ document.getElementById('viz').innerHTML=s.v;
+ document.getElementById('side').innerHTML=`<div class="sub">${m[0]} · bước ${st+1}/${M.steps.length}</div><h2>${md(s.t)}</h2><div>${md(s.d)}</div><div class="fm">${s.fm}</div>${md(s.x||'')}`;
+ document.getElementById('dots').innerHTML=M.steps.map((_,i)=>`<i class="${i==st?'on':i<st?'done':''}" onclick="st=${i};render()">${i+1}</i>`).join('');
+ const pr=document.getElementById('pr'),c=M.ctl;
+ pr.style.display=document.getElementById('pl').style.display=document.getElementById('pv2').style.display=c?'':'none';
+ if(c){document.getElementById('pl').textContent=c[0]+':';pr.min=c[1];pr.max=c[2];pr.step=c[4]||1;pr.value=c[3];document.getElementById('pv2').textContent=f(c[3],c[4]?1:0).replace(',0','')}
+ document.getElementById('pv').disabled=st==0;document.getElementById('nx').disabled=st>=M.steps.length-1;
+}
+const nsteps=()=>MODELS[T][1](P[T]).steps.length;
+document.getElementById('pv').onclick=()=>{st=Math.max(0,st-1);render()};
+document.getElementById('nx').onclick=()=>{st=Math.min(nsteps()-1,st+1);render()};
+document.getElementById('pr').oninput=e=>{P[T]=+e.target.value;render()};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')document.getElementById('nx').click();if(e.key=='ArrowLeft')document.getElementById('pv').click()});
+render();
+</script></body></html>
