@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mạng nơ-ron: minh họa trực quan</title>
+<style>
+:root{--bg:#FFFCF5;--card:#FFFFFF;--ink:#17284B;--mut:#5B6784;--line:#C9D6EE;--blue:#1F6AC8;--green:#0E8660;--orange:#D9480F;--purple:#6B3FC9;--gold:#8A5A00;
+ --pb:#E3EEFC;--pg:#DDF5EA;--po:#FFE9DC;--py:#FFF1C2;--pp:#EDE7FB;--c0:#1F6AC8;--c1:#F0702A;--c2:#0E8660;--accent:#6B3FC9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito Sans","Segoe UI",Arial,sans-serif;line-height:1.45}
+.top{background:linear-gradient(135deg,#0E8660,#1F6AC8);color:#fff;padding:8px 18px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.top h1{margin:0;font-size:21px;white-space:nowrap}
+.tabs{display:flex;gap:8px}
+.tabs button{background:rgba(255,255,255,.18);color:#fff;border-radius:12px 12px 0 0;padding:8px 16px;font-size:15px}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+.tab{padding:8px 12px 14px;display:flex;flex-direction:column;gap:8px;max-width:1700px;margin:0 auto}
+.tab[hidden]{display:none}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:7px 13px;cursor:pointer;background:var(--blue);color:#fff}
+button.sec{background:var(--pb);color:var(--blue)} button.warn{background:var(--po);color:var(--orange)}
+button.ok,button.go{background:var(--green)} button.stop{background:var(--orange)} button.alt{background:var(--purple)}
+button:disabled{opacity:.4;cursor:default} button:hover:not(:disabled){filter:brightness(1.07)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:0}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sub button{background:var(--pb);color:var(--blue);font-size:13px;padding:5px 11px}
+.sub button.on{background:var(--blue);color:#fff}
+.vw[hidden]{display:none}
+/* ---------- Tab A ---------- */
+#tabA .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+#tabA .controls{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-bottom:14px}
+#tabA .controls label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px}
+#tabA .controls input[type=range]{width:150px}
+#tabA .controls select{padding:4px 6px;border-radius:8px;border:2px solid var(--line);font-size:14px}
+#tabA .val{color:var(--blue);font-weight:800}
+#tabA button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--blue);color:#fff}
+#tabA button.sec{background:var(--pb);color:var(--blue)}
+#tabA button.warn{background:var(--po);color:var(--orange)}
+#tabA button.ok{background:var(--green)}
+#tabA button:disabled{opacity:.4;cursor:default}
+#tabA .steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#tabA .chip{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent;user-select:none}
+#tabA .chip.f{background:var(--pb);color:var(--blue)}
+#tabA .chip.b{background:var(--po);color:var(--orange)}
+#tabA .chip.u{background:var(--pg);color:var(--green)}
+#tabA .chip.cur{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+#tabA .chip.done{opacity:1}
+#tabA .chip.todo{opacity:.55}
+#tabA .grid{display:grid;grid-template-columns:minmax(520px,1.05fr) minmax(460px,1fr);gap:16px;align-items:start}
+@media(max-width:1050px){#tabA .grid{grid-template-columns:1fr}}
+#tabA svg text{font-family:"Nunito Sans","Segoe UI",Arial,sans-serif}
+#tabA .panel h2{margin:0 0 6px;font-size:22px}
+#tabA .tag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;margin-right:8px;vertical-align:middle}
+#tabA .tag.f{background:var(--pb);color:var(--blue)}
+#tabA .tag.b{background:var(--po);color:var(--orange)}
+#tabA .tag.u{background:var(--pg);color:var(--green)}
+#tabA .why{background:var(--py);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+#tabA .eq{background:#17284B;color:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:18px;overflow-x:auto}
+#tabA .eq b{color:#FFE08A}
+#tabA .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+#tabA .op{font-size:22px;font-weight:800;color:var(--mut)}
+#tabA table.m{border-collapse:separate;border-spacing:0;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:6px;margin:0 2px}
+#tabA table.m td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px;border-radius:4px}
+#tabA table.m td.hl{background:#FFE08A}
+#tabA table.m td.neg{color:var(--orange)}
+#tabA table.m td.bias{background:#FFF1C2;box-shadow:inset 0 0 0 1px #E6C463}
+#tabA table.m td.bias.neg{color:var(--orange)}
+#tabA .cap{font-size:12px;color:var(--mut);text-align:center;margin-top:2px}
+#tabA .mw{display:flex;flex-direction:column;align-items:center}
+#tabA .detail{background:var(--pg);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+#tabA .detail b{color:var(--green)}
+#tabA .pitfall{background:var(--pp);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+#tabA .sel button{padding:3px 12px;margin-right:6px;font-size:13px;background:var(--pb);color:var(--blue)}
+#tabA .sel button.on{background:var(--blue);color:#fff}
+#tabA .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+#tabA .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#tabA .tools{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){#tabA .tools{grid-template-columns:1fr}}
+#tabA table.g{border-collapse:collapse;width:100%;font-size:14px}
+#tabA table.g th{background:#C9D9F5;padding:4px 8px;text-align:right}
+#tabA table.g td{padding:3px 8px;text-align:right;border-bottom:1px solid #E5ECF8;font-variant-numeric:tabular-nums}
+#tabA table.g th:first-child,#tabA table.g td:first-child{text-align:left}
+#tabA .good{color:var(--green);font-weight:800}
+#tabA details{margin-top:14px}
+#tabA details summary{cursor:pointer;font-weight:800;font-size:17px}
+#tabA .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}
+#tabA .sum div{border-radius:12px;padding:8px 12px;font-size:15px}
+#tabA .controls{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:0}
+#tabA .controls label{font-size:13px;flex-direction:row;align-items:center;gap:8px}
+#tabA .controls input[type=range]{width:120px}
+#tabA .navrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#tabA .steps{margin:6px 0 0;gap:5px}
+#tabA .chip{font-size:12px;padding:3px 10px}
+#tabA .gA{display:grid;grid-template-columns:minmax(380px,.92fr) minmax(420px,1.08fr);gap:10px;align-items:start}
+@media(max-width:1000px){#tabA .gA{grid-template-columns:1fr}}
+#tabA svg#net{width:100%;height:auto;max-height:calc(100vh - 300px);min-height:330px;display:block}
+#tabA .legend{font-size:12px;margin-top:2px;gap:2px 12px}
+#tabA .rc{height:calc(100vh - 268px);min-height:440px;overflow:auto}
+#tabA .panel h2{font-size:19px}
+#tabA .why,#tabA .detail,#tabA .pitfall{margin:6px 0}
+#tabA .eq{font-size:17px;margin:6px 0;padding:8px 12px}
+#tabA .row{margin:6px 0}
+/* ---------- Tab B ---------- */
+#tabB .lay{display:grid;grid-template-columns:318px minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:950px){#tabB .lay{grid-template-columns:1fr}}
+#tabB .side{display:flex;flex-direction:column;gap:8px}
+#tabB .ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+#tabB .ctl label{font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;gap:1px}
+#tabB .ctl select,#tabB .ctl input[type=range]{width:100%;font-size:13px}
+#tabB .ctl select{padding:3px;border-radius:8px;border:2px solid var(--line);background:#fff}
+#tabB .val{color:var(--ink);font-weight:800}
+#tabB .bt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabB .bt button{padding:7px 6px;font-size:13px}
+#tabB .stages{display:flex;flex-direction:column;gap:3px;margin:4px 0}
+#tabB .stg{border-radius:8px;padding:2px 9px;font-size:13px;background:#F2F5FB;color:var(--mut)}
+#tabB .stg b{display:inline-block;width:18px;color:var(--blue)}
+#tabB .stg.done{background:var(--pg);color:var(--green)}
+#tabB .stg.on{background:var(--py);color:var(--ink);font-weight:800;box-shadow:0 0 0 2px #FFB800 inset}
+#tabB #h-stagetxt{font-size:13px;background:#F8FAFF;border-radius:10px;padding:6px 9px;min-height:62px}
+#tabB .ex{color:var(--blue);font-weight:700}
+#tabB .stat{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#tabB .pill{background:#EEF4FF;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px}
+#tabB .diag{background:#FFF1C2;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px}
+#tabB .vz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:1050px){#tabB .vz{grid-template-columns:1fr}}
+#tabB canvas{display:block;background:#fff;border-radius:10px}
+#tabB #h-cv{height:min(calc(100vh - 150px),600px,42vw);min-height:300px;aspect-ratio:1;width:auto;max-width:100%}
+#tabB #h-cc,#tabB #h-cn{width:100%;height:auto}
+#tabB .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+#tabB h2{margin:0 0 4px;font-size:16px;color:var(--accent)}
+#tabB .cap{font-size:12px;color:var(--mut);margin:3px 0 0;line-height:1.35}
+#tabB .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:10px}
+#tabB .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+#tabB .bars div span{white-space:nowrap}
+#tabB .bars div{display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0}
+#tabB .bars i{display:block;height:11px;border-radius:6px;background:var(--c2)}
+#tabB .hb{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:center}
+#h-modal{position:fixed;inset:0;background:rgba(23,40,75,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#h-modal[hidden]{display:none}
+#h-modal .box{background:#fff;border-radius:18px;max-width:900px;width:100%;max-height:88vh;overflow:auto;padding:16px 22px;position:relative}
+#h-modal pre{background:#17284B;color:#EAF1FF;border-radius:12px;padding:10px 14px;overflow:auto;font-size:13px;line-height:1.45}
+#h-modal details{background:#F5F8FF;border-radius:12px;padding:8px 12px;margin:8px 0}
+#h-modal summary{cursor:pointer;font-weight:800}
+#h-modal ul li{margin:5px 0}
+#h-modal .x{position:absolute;right:12px;top:10px}
+
+/* ---------- Tab C ---------- */
+#tabC .lay{display:grid;grid-template-columns:318px minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:1150px){#tabC .lay{grid-template-columns:318px minmax(0,1fr)}}
+@media(max-width:850px){#tabC .lay{grid-template-columns:1fr}}
+#tabC .side{display:flex;flex-direction:column;gap:7px}
+#tabC h2{margin:0 0 4px;font-size:16px;color:var(--accent)}
+#tabC .thm{background:var(--py);border-radius:10px;padding:7px 10px;font-size:13px}
+#tabC .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabC .row2 button,#tabC .stg4 button{font-size:13px;padding:6px 6px}
+#tabC button.on{background:var(--blue);color:#fff} #tabC button.sec2{background:var(--pb);color:var(--blue)}
+#tabC .stg4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabC label{font-size:12px;font-weight:700;color:var(--mut);display:block}
+#tabC label input[type=range]{display:block;margin:2px 0 0}
+#tabC label[hidden],#tabC [hidden]{display:none}
+#tabC select,#tabC input[type=range]{width:100%;font-size:13px}
+#tabC select{padding:4px;border-radius:8px;border:2px solid var(--line);background:#fff}
+#tabC .val{color:var(--ink);font-weight:800}
+#tabC canvas{display:block;width:100%;height:auto;background:#fff;border-radius:10px}
+#tabC .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+#tabC .pill{background:#EEF4FF;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;display:inline-block;margin:0 4px 4px 0}
+#tabC #u-txt{font-size:14px;line-height:1.5}
+#tabC .cap{font-size:12px;color:var(--mut);margin:3px 0 0}
+/* ---------- Tab D ---------- */
+#tabD .lay{display:grid;grid-template-columns:318px minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:1150px){#tabD .lay{grid-template-columns:318px minmax(0,1fr)}}
+@media(max-width:850px){#tabD .lay{grid-template-columns:1fr}}
+#tabD .side{display:flex;flex-direction:column;gap:7px}
+#tabD h2{margin:0 0 4px;font-size:16px;color:var(--accent)}
+#tabD .thm{background:var(--py);border-radius:10px;padding:7px 10px;font-size:13px}
+#tabD .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabD .row2 button,#tabD .stg4 button{font-size:13px;padding:6px 6px}
+#tabD button.on{background:var(--blue);color:#fff} #tabD button.sec2{background:var(--pb);color:var(--blue)}
+#tabD .stg4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabD label{font-size:12px;font-weight:700;color:var(--mut);display:block}
+#tabD label input[type=range]{display:block;margin:2px 0 0}
+#tabD label[hidden],#tabD [hidden]{display:none}
+#tabD select,#tabD input[type=range]{width:100%;font-size:13px}
+#tabD select{padding:4px;border-radius:8px;border:2px solid var(--line);background:#fff}
+#tabD .val{color:var(--ink);font-weight:800}
+#tabD canvas{display:block;width:100%;height:auto;background:#fff;border-radius:10px}
+#tabD .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+#tabD .pill{background:#EEF4FF;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;display:inline-block;margin:0 4px 4px 0}
+#tabD #u-txt{font-size:14px;line-height:1.5}
+#tabD .cap{font-size:12px;color:var(--mut);margin:3px 0 0}
+
+#tabD .row3{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabD .ph4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabD .ph4 button{font-size:13px;padding:6px}
+#tabD canvas{cursor:default}
+#tabD #d-cvwrap[data-p="2"] canvas{cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1>Mạng nơ-ron: minh họa trực quan</h1>
+ <div class="tabs">
+  <button id="tbA" class="on">① Lan truyền thuận và ngược (một mẫu)</button>
+  <button id="tbB">② Xem mạng học (cả tập dữ liệu)</button>
+  <button id="tbC">③ Định lý xấp xỉ phổ quát</button>
+  <button id="tbD">④ Hàm kích hoạt</button>
+ </div>
+</div>
+
+<!-- ================= TAB A ================= -->
+<section id="tabA" class="tab">
+ <div class="card controls">
+  <label>x₁ = <span class="val" id="vx1"></span><input type="range" id="x1" min="-2" max="2" step="0.1" value="1"></label>
+  <label>x₂ = <span class="val" id="vx2"></span><input type="range" id="x2" min="-2" max="2" step="0.1" value="0.5"></label>
+  <label>Nhãn thật
+   <select id="tgt"><option value="0">lớp 1</option><option value="1" selected>lớp 2</option><option value="2">lớp 3</option></select></label>
+  <label>Hàm kích hoạt φ
+   <select id="act"><option value="tanh">tanh</option><option value="sigmoid">sigmoid</option><option value="relu">ReLU</option></select></label>
+  <label>η = <span class="val" id="veta"></span><input type="range" id="eta" min="0.05" max="2" step="0.05" value="0.5"></label>
+  <button class="warn" id="rand">Trọng số ngẫu nhiên</button>
+  <button class="sec" id="reset">Đặt lại</button>
+ </div>
+ <div class="card">
+  <div class="navrow">
+   <button class="sec" id="prev">← Bước trước</button>
+   <button id="next">Bước tiếp →</button>
+   <button class="sec" id="play">▶ Tự chạy</button>
+   <button class="ok" id="commit">Áp dụng cập nhật và lặp lại ↻</button>
+   <button class="sec" id="train10">Lặp 10 lần</button>
+   <span style="font-size:12px;color:var(--mut);margin-left:6px">Mạng 2–3–3, softmax + cross-entropy, một mẫu · phím ← → đổi bước</span>
+  </div>
+  <div class="steps" id="steps"></div>
+ </div>
+ <div class="gA">
+  <div class="card">
+   <svg id="net" viewBox="0 0 780 665" role="img" aria-label="Sơ đồ mạng nơ-ron 2-3-3"></svg>
+   <div class="legend">
+    <span><span class="dot" style="background:#1F6AC8"></span>trọng số dương</span>
+    <span><span class="dot" style="background:#D9480F"></span>âm</span>
+    <span><span class="dot" style="background:#0E8660"></span>giá trị thuận</span>
+    <span><span class="dot" style="background:#C2185B"></span>δ và gradient (ngược)</span>
+    <span><span class="dot" style="background:#FFF1C2;border:2px solid #8A5A00;width:14px;height:14px"></span>nút bias (=1) nối tới mọi nơ-ron lớp sau</span>
+    <span>Độ dày cạnh ∝ |w|</span>
+   </div>
+  </div>
+  <div class="card rc">
+   <div class="sub" id="subA">
+    <button class="on" data-v="vwStep">Giải thích từng bước</button>
+    <button data-v="vwLoss">Mất mát qua các lần lặp</button>
+    <button data-v="vwGC">Kiểm tra gradient</button>
+    <button data-v="vwSum">Tóm tắt</button>
+   </div>
+   <div class="vw" id="vwStep"><div class="panel" id="panel"></div></div>
+   <div class="vw" id="vwLoss" hidden>
+    <svg id="hist" viewBox="0 0 560 220" width="100%"></svg>
+    <div class="cap" id="histcap"></div>
+    <p style="font-size:14px;color:var(--mut)">Bấm <b>Áp dụng cập nhật và lặp lại</b> (hoặc <b>Lặp 10 lần</b>) ở trên để thêm điểm vào đường cong. Điểm xanh lá là mất mát hiện tại.</p>
+   </div>
+   <div class="vw" id="vwGC" hidden>
+    <p style="margin:0 0 8px;font-size:14px;color:var(--mut)">So gradient của lan truyền ngược với (J(w+ε) − J(w−ε)) / 2ε, ε = 10⁻⁵.</p>
+    <button class="sec" id="gc">Chạy kiểm tra</button>
+    <div id="gcout" style="margin-top:8px"></div>
+   </div>
+   <div class="vw" id="vwSum" hidden>
+    <div class="sum">
+     <div style="background:var(--pb)"><b>Thuận:</b> z⁽ˡ⁾ = ã⁽ˡ⁻¹⁾W⁽ˡ⁾ với ã = [1, a] (hàng đầu của W là b); a⁽ˡ⁾ = φ(z⁽ˡ⁾); lớp ra dùng softmax rồi tính J.</div>
+     <div style="background:var(--po)"><b>Ngược:</b> δ⁽ᴸ⁾ = p − y; δ⁽ˡ⁾ = (δ⁽ˡ⁺¹⁾V⁽ˡ⁺¹⁾ᵀ) ⊙ φ′(z⁽ˡ⁾), với V là W bỏ hàng b. Gradient: ∇W⁽ˡ⁾ = ã⁽ˡ⁻¹⁾ᵀδ⁽ˡ⁾.</div>
+     <div style="background:var(--pg)"><b>Cập nhật:</b> W ← W − η∇W (cả hàng b). Lặp lại cho đến khi J đủ nhỏ.</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= TAB B ================= -->
+<section id="tabB" class="tab" hidden>
+ <div class="lay">
+  <div class="card side">
+   <h2>Chọn bài toán và mạng</h2>
+   <div class="ctl">
+    <label style="grid-column:1/3">Dữ liệu
+     <select id="h-data"><option value="xor">XOR có nhiễu (2 lớp)</option><option value="clusters">Ba cụm tách được</option><option value="circles">Ba vòng tròn nhòe</option><option value="spiral" selected>Ba nhánh xoắn ốc</option></select></label>
+    <label>Số lớp ẩn: <span class="val" id="h-vL">1</span><input type="range" id="h-L" min="0" max="3" step="1" value="1"></label>
+    <label>Nơ-ron/lớp: <span class="val" id="h-vH">8</span><input type="range" id="h-H" min="2" max="16" step="1" value="8"></label>
+    <label>Hàm kích hoạt<select id="h-act"><option value="tanh">tanh</option><option value="relu">ReLU</option><option value="sigmoid">sigmoid</option></select></label>
+    <label>Thuật toán<select id="h-opt"><option value="adam">Adam</option><option value="sgd">SGD (mini-batch)</option></select></label>
+    <label>η: <span class="val" id="h-vE">0,01</span><input type="range" id="h-eta" min="-4" max="0" step="0.25" value="-2"></label>
+    <label>Điều chuẩn hóa L2 (λ)<select id="h-lam"><option value="0">0 (không)</option><option value="0.001">0,001</option><option value="0.01">0,01</option><option value="0.05">0,05</option></select></label>
+    <label style="grid-column:1/3">Tốc độ chạy: <span class="val" id="h-vS">2</span> epoch/khung<input type="range" id="h-spd" min="1" max="10" step="1" value="2"></label>
+   </div>
+   <div class="bt">
+    <button class="go" id="h-run">Huấn luyện</button>
+    <button id="h-step">1 epoch</button>
+    <button class="alt" id="h-reset">Khởi tạo lại mạng</button>
+    <button class="alt" id="h-newdata">Sinh dữ liệu mới</button>
+    <button class="ok" id="h-stepst" style="grid-column:1/3">Từng bước (1 mini-batch) ▸</button>
+   </div>
+   <div class="stages" id="h-stages"></div>
+   <div id="h-stagetxt"></div>
+   <div class="bt"><button class="sec" id="h-tipsbtn">Đọc kết quả thế nào?</button><button class="sec" id="h-codebtn">Giải thích mã khó</button></div>
+  </div>
+  <div class="vz">
+   <div class="card">
+    <h2>Vùng quyết định</h2>
+    <canvas id="h-cv" width="520" height="520"></canvas>
+    <p class="cap legend"><span><i class="dot" style="background:#1F6AC8"></i>lớp 0</span><span><i class="dot" style="background:#F0702A"></i>lớp 1</span><span><i class="dot" style="background:#0E8660"></i>lớp 2</span><br>Chấm đặc: huấn luyện. Vòng rỗng: kiểm định. Viền vàng: mini-batch đang xét. Nền đậm = mạng tự tin.</p>
+   </div>
+   <div class="col">
+    <div class="card">
+     <h2>Đường cong học</h2>
+     <canvas id="h-cc" width="640" height="300"></canvas>
+     <p class="cap">Nét liền: huấn luyện. Nét đứt: kiểm định.</p>
+    </div>
+    <div class="card">
+     <h2>Mạng đang nghĩ gì</h2>
+     <div class="stat"><span class="pill" id="h-sEp">epoch 0</span><span class="pill" id="h-sP">tham số: –</span><span class="pill" id="h-sJt">J huấn luyện: –</span><span class="pill" id="h-sJv">J kiểm định: –</span><span class="pill" id="h-sAt">đúng (huấn luyện): –</span><span class="pill" id="h-sAv">đúng (kiểm định): –</span></div>
+     <div class="diag" id="h-diag" style="margin:6px 0">Bấm “Huấn luyện” để bắt đầu.</div>
+     <div class="hb">
+      <div><canvas id="h-cn" width="420" height="290"></canvas><p class="cap"><b style="color:#1F6AC8">Xanh</b>: trọng số dương; <b style="color:#F0702A">cam</b>: âm; dày = lớn.</p></div>
+      <div><div style="font-weight:800;font-size:13px">Chuẩn gradient theo lớp</div><div class="bars" id="h-gbars"></div><p class="cap">Lớp đầu ngắn hơn lớp cuối nhiều lần: <b>gradient biến mất</b>. Thử sigmoid + 3 lớp ẩn, rồi đổi sang ReLU.</p></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div id="h-modal" hidden>
+  <div class="box"><button class="x" id="h-mclose">Đóng ✕</button>
+   <div id="h-mtips"><h2 style="font-size:20px;color:var(--accent);margin-top:0">Đọc những gì bạn thấy</h2>
+   <p style="font-size:14px;color:var(--mut)">Gợi ý: đặt <b>số lớp ẩn = 0</b> trên XOR hoặc xoắn ốc để thấy Softmax Regression thất bại; rồi tăng lên 1 và 2 lớp ẩn.</p><ul class="tips">
+<li><b>Vùng quyết định thẳng, J đứng yên cao</b> (ví dụ 0 lớp ẩn trên XOR): mô hình quá đơn giản, thiên lệch cao. Thêm lớp ẩn.</li>
+<li><b>Giai đoạn phẳng rồi đột ngột giảm:</b> mạng đang rời cao nguyên (điểm yên ngựa) gần khởi tạo, như Hình 14 của giáo trình.</li>
+<li><b>J huấn luyện giảm nhưng J kiểm định tăng lại:</b> quá khớp. Thử tăng λ, giảm số nơ-ron, hoặc dừng sớm.</li>
+<li><b>Chạy lại nhiều lần với cùng cấu hình</b> sẽ cho kết quả hơi khác: hàm mất mát không lồi nên kết quả phụ thuộc khởi tạo.</li>
+<li><b>η quá lớn (gần 1) với SGD</b> làm J dao động; <b>η quá nhỏ</b> làm J giảm rất chậm.</li>
+</ul></div>
+   <div id="h-mcode" hidden><h2 style="font-size:20px;color:var(--accent);margin-top:0">Giải thích những đoạn mã khó</h2>
+<p>Toàn bộ mạng nằm trong phần <code>&lt;script&gt;</code> ở cuối file này (khoảng 250 dòng). Bốn đoạn dễ gây khó khăn nhất:</p>
+
+<details open><summary>a) Softmax ổn định số học</summary>
+<pre><code>function softmaxRow(z){
+  const m = Math.max(...z);              // trừ giá trị lớn nhất của hàng
+  const e = z.map(v => Math.exp(v - m)); // số mũ lớn nhất bằng e^0 = 1, không tràn
+  const s = e.reduce((a,b) => a+b, 0);
+  return e.map(v => v / s);
+}</code></pre>
+<p>Công thức p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ e<sup>z<sub>j</sub></sup> sẽ tràn số nếu z lớn (e<sup>1000</sup>). Softmax không đổi khi trừ cùng một hằng số khỏi mọi z<sub>k</sub> (tử và mẫu cùng nhân e<sup>−m</sup>), nên ta trừ giá trị lớn nhất.</p></details>
+
+<details><summary>b) Trọng số có hàng bias ở đầu</summary>
+<pre><code>// W[l] có (vào + 1) hàng × (ra) cột. Hàng 0 là bias.
+let s = W[0][j];                        // bias của nơ-ron j
+for (let i = 0; i &lt; vao; i++) s += a[i] * W[i+1][j];  // tổng có trọng số</code></pre>
+<p>Cách này tương đương việc thêm một đầu vào luôn bằng 1 (ký hiệu <b>Ã</b> trong giáo trình), nhờ đó bias được cập nhật bằng cùng công thức gradient như mọi trọng số khác.</p></details>
+
+<details><summary>c) Lan truyền ngược: đi lùi từng lớp</summary>
+<pre><code>// D là sai số tại lớp ra: D = (P − Y) / n  (softmax + cross-entropy)
+for (let l = L-1; l &gt;= 0; l--) {
+  G[l] = Ã[l]ᵀ · D            // gradient của W[l]: (vào+1) × (ra)
+  if (l &gt; 0) {
+    // chuyển lỗi về lớp trước: nhân với W bỏ hàng bias, rồi nhân từng phần tử với φ′
+    D = (D · W[l] bỏ hàng 0 ᵀ) ⊙ φ′(Z[l-1])
+  }
+}</code></pre>
+<p>Ý nghĩa: lỗi ở lớp sau được <b>phân bổ</b> về từng nơ-ron lớp trước theo trọng số nối (phép nhân ma trận), rồi bị <b>cổng φ′</b> chặn lại nếu nơ-ron bão hòa (φ′ ≈ 0). Chính phép nhân φ′ lặp lại qua nhiều lớp gây ra gradient biến mất với sigmoid.</p></details>
+
+<details><summary>d) Adam: vì sao có hai “bộ nhớ” m và v</summary>
+<pre><code>m = b1*m + (1-b1)*g;          // trung bình trượt của gradient (hướng đi, như momentum)
+v = b2*v + (1-b2)*g*g;        // trung bình trượt của g² (độ lớn điển hình)
+mh = m/(1-b1^t); vh = v/(1-b2^t);  // hiệu chỉnh độ chệch những bước đầu (m, v bắt đầu từ 0)
+w -= eta * mh / (Math.sqrt(vh) + 1e-8);</code></pre>
+<p>Mỗi trọng số tự có “tốc độ học riêng”: gradient luôn nhỏ thì chia cho căn v nhỏ nên bước đi được phóng to; gradient dao động mạnh thì bước đi được thu nhỏ.</p></details>
+</div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= TAB C ================= -->
+<section id="tabC" class="tab" hidden>
+ <div class="lay">
+  <div class="card side">
+   <h2>Định lý xấp xỉ phổ quát</h2>
+   <div class="thm">Mạng <b>một lớp ẩn</b> với sigmoid có thể xấp xỉ <b>mọi hàm liên tục</b> f trên một đoạn với sai số nhỏ tùy ý, miễn là đủ nơ-ron ẩn (Cybenko 1989; Hornik 1991).</div>
+   <label>Hàm cần xấp xỉ f(x) trên [−1, 1]
+    <select id="u-fn"><option value="sin">sin(2πx)</option><option value="abs">|x|</option><option value="sq">x²</option><option value="gauss">Gauss exp(−8x²)</option><option value="multi">Sóng phức hợp (nhiều đỉnh)</option><option value="step">Bậc thang (gián đoạn)</option></select></label>
+   <div class="row2"><button id="u-mA" class="on">A. Dựng bằng tay</button><button id="u-mB" class="sec2">B. Học bằng huấn luyện</button></div>
+   <div id="u-gA">
+    <div class="stg4">
+     <button data-st="1" class="on">1. Một sigmoid</button><button data-st="2" class="sec2">2. Hai sigmoid = một cột</button>
+     <button data-st="3" class="sec2">3. Ghép M cột</button><button data-st="4" class="sec2">4. Tăng M và k</button>
+    </div>
+    <label>Độ dốc k = <span class="val" id="u-vk"></span> (w = k)<input type="range" id="u-k" min="0.4" max="2.7" step="0.05" value="1.6"></label>
+    <label id="u-rt">Vị trí / tâm t = <span class="val" id="u-vt"></span><input type="range" id="u-t" min="-1" max="1" step="0.05" value="0"></label>
+    <label id="u-rwd" hidden>Bề rộng cột = <span class="val" id="u-vwd"></span><input type="range" id="u-wd" min="0.1" max="1.5" step="0.05" value="0.6"></label>
+    <label id="u-rh" hidden>Chiều cao h = <span class="val" id="u-vh"></span><input type="range" id="u-h" min="-1.5" max="1.5" step="0.05" value="1"></label>
+    <label id="u-rM" hidden>Số cột M = <span class="val" id="u-vM"></span> (2M nơ-ron ẩn)<input type="range" id="u-M" min="1" max="40" step="1" value="12"></label>
+   </div>
+   <div id="u-gB" hidden>
+    <label>Số nơ-ron ẩn N = <span class="val" id="u-vN"></span><input type="range" id="u-N" min="1" max="40" step="1" value="5"></label>
+    <label>Hàm kích hoạt<select id="u-act"><option value="sigmoid">sigmoid</option><option value="tanh">tanh</option><option value="relu">ReLU</option></select></label>
+    <label>Tốc độ học η = <span class="val" id="u-vlr"></span><input type="range" id="u-lr" min="0.005" max="0.1" step="0.005" value="0.03"></label>
+    <div class="row2"><button class="go" id="u-run">Huấn luyện</button><button class="alt" id="u-reinit">Khởi tạo lại</button><button class="sec2" id="u-go1k" style="grid-column:1/3">Chạy nhanh 1000 bước</button></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Hàm cần xấp xỉ (xanh đậm) và mạng nơ-ron (cam)</h2>
+   <canvas id="u-cv" width="640" height="700"></canvas>
+   <p class="cap" id="u-cap"></p>
+  </div>
+  <div class="col">
+   <div class="card"><canvas id="u-cn" width="520" height="250"></canvas></div>
+   <div class="card"><canvas id="u-cl" width="520" height="220"></canvas></div>
+   <div class="card"><div id="u-stat"></div><div id="u-txt"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= TAB D ================= -->
+<section id="tabD" class="tab" hidden>
+ <div class="lay">
+  <div class="card side">
+   <h2>Hàm kích hoạt φ</h2>
+   <div class="ph4">
+    <button data-ph="1" class="on">1. Làm quen</button><button data-ph="2" class="sec2">2. Một nơ-ron</button>
+    <button data-ph="3" class="sec2">3. Vì sao phi tuyến</button><button data-ph="4" class="sec2">4. Gradient biến mất</button>
+   </div>
+   <label>Hàm kích hoạt<select id="d-fn"></select></label>
+   <label id="d-ral" hidden>Độ dốc phía âm α = <span class="val" id="d-val"></span><input type="range" id="d-al" min="0.01" max="0.5" step="0.01" value="0.1"></label>
+   <div id="d-g1">
+    <label>Đầu vào z = <span class="val" id="d-vz"></span><input type="range" id="d-z" min="-6" max="6" step="0.1" value="1.5"></label>
+   </div>
+   <div id="d-gs" hidden>
+    <label>z₁ = <span class="val" id="d-vs1"></span><input type="range" id="d-s1" min="-5" max="5" step="0.1" value="2"></label>
+    <label>z₂ = <span class="val" id="d-vs2"></span><input type="range" id="d-s2" min="-5" max="5" step="0.1" value="0.5"></label>
+    <label>z₃ = <span class="val" id="d-vs3"></span><input type="range" id="d-s3" min="-5" max="5" step="0.1" value="-1"></label>
+    <label>Nhiệt độ T = <span class="val" id="d-vT"></span><input type="range" id="d-T" min="0.1" max="5" step="0.05" value="1"></label>
+   </div>
+   <div id="d-g2" hidden>
+    <label>w₁ = <span class="val" id="d-vw1"></span><input type="range" id="d-w1" min="-5" max="5" step="0.1" value="1.5"></label>
+    <label>w₂ = <span class="val" id="d-vw2"></span><input type="range" id="d-w2" min="-5" max="5" step="0.1" value="-1"></label>
+    <label>Hệ số chệch b = <span class="val" id="d-vb"></span><input type="range" id="d-b" min="-4" max="4" step="0.1" value="0.5"></label>
+   </div>
+   <div id="d-g3" hidden>
+    <label>Hàm cần xấp xỉ<select id="d-tg"><option value="sin">sin(2πx)</option><option value="abs">|x|</option><option value="sq">x²</option><option value="gauss">Gauss</option><option value="multi">Sóng phức hợp</option></select></label>
+    <label>Số lớp ẩn = <span class="val" id="d-vL3"></span><input type="range" id="d-L3" min="1" max="3" step="1" value="2"></label>
+    <label>Tốc độ học η = <span class="val" id="d-vlr"></span><input type="range" id="d-lr" min="0.005" max="0.05" step="0.005" value="0.02"></label>
+    <div class="row3"><button class="go" id="d-run">Huấn luyện</button><button class="alt" id="d-reinit">Khởi tạo lại</button></div>
+   </div>
+   <div id="d-g4" hidden>
+    <label>Số lớp ẩn L = <span class="val" id="d-vL4"></span><input type="range" id="d-L4" min="2" max="12" step="1" value="8"></label>
+    <label>Khởi tạo trọng số<select id="d-init"><option value="xavier">Xavier (phương sai 1/fan-in)</option><option value="he">He (phương sai 2/fan-in)</option><option value="big">N(0,1) lớn</option><option value="small">N(0, 0,1²) nhỏ</option></select></label>
+    <label>Độ lệch ban đầu của b = <span class="val" id="d-vbs"></span><input type="range" id="d-bs" min="-3" max="3" step="0.5" value="0"></label>
+    <button class="alt" id="d-seed">Khởi tạo ngẫu nhiên mới</button>
+   </div>
+  </div>
+  <div class="card" id="d-cvwrap">
+   <canvas id="d-cv" width="640" height="700"></canvas>
+  </div>
+  <div class="col">
+   <div class="card"><canvas id="d-c2" width="520" height="250"></canvas></div>
+   <div class="card"><canvas id="d-c3" width="520" height="220"></canvas></div>
+   <div class="card"><div id="d-stat"></div><div id="d-txt" style="font-size:14px;line-height:1.5"></div></div>
+  </div>
+ </div>
+</section>
+
+<script>
+(function(){
+
+"use strict";
+/* ============ Toán học của mạng ============ */
+const ACT = {
+  tanh:{f:z=>Math.tanh(z), d:(z,a)=>1-a*a, name:"tanh", dform:"1 − a²"},
+  sigmoid:{f:z=>1/(1+Math.exp(-z)), d:(z,a)=>a*(1-a), name:"sigmoid", dform:"a(1 − a)"},
+  relu:{f:z=>Math.max(0,z), d:(z,a)=>z>0?1:0, name:"ReLU", dform:"1 nếu z > 0, 0 nếu z ≤ 0"}
+};
+const INIT = {
+  W1:[[0.5,-0.4,0.3],[0.2,0.6,-0.5]], b1:[0.1,-0.1,0.05],
+  W2:[[0.4,-0.3,0.2],[-0.5,0.3,0.6],[0.3,0.5,-0.4]], b2:[0,0,0]
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let P = clone(INIT);            // tham số hiện tại
+let S = {x:[1,0.5], y:1, act:"tanh", eta:0.5};
+let step = 0, hist = [], playTimer = null, sel = 0;
+
+function forward(P, x, actName){
+  const A = ACT[actName];
+  const z1 = P.b1.map((b,j)=> b + x[0]*P.W1[0][j] + x[1]*P.W1[1][j]);
+  const a1 = z1.map(A.f);
+  const z2 = P.b2.map((b,k)=> b + a1.reduce((s,v,i)=>s+v*P.W2[i][k],0));
+  const m = Math.max(...z2), e = z2.map(v=>Math.exp(v-m)), se = e.reduce((s,v)=>s+v,0);
+  const p = e.map(v=>v/se);
+  return {z1,a1,z2,e,se,p};
+}
+const loss = (P,x,y,actName)=> -Math.log(forward(P,x,actName).p[y]);
+
+function backward(P, F, x, y, actName){
+  const A = ACT[actName];
+  const yv = [0,0,0]; yv[y]=1;
+  const d2 = F.p.map((v,k)=>v-yv[k]);
+  const dW2 = F.a1.map(a=>d2.map(d=>a*d));
+  const db2 = d2.slice();
+  const da1 = F.a1.map((_,i)=> d2.reduce((s,d,k)=>s+d*P.W2[i][k],0));
+  const dphi = F.z1.map((z,j)=>A.d(z,F.a1[j]));
+  const d1 = da1.map((v,j)=>v*dphi[j]);
+  const dW1 = x.map(xi=>d1.map(d=>xi*d));
+  const db1 = d1.slice();
+  return {yv,d2,dW2,db2,da1,dphi,d1,dW1,db1};
+}
+
+/* ============ Định dạng ============ */
+const f = (v,d=3)=> (Math.abs(v)<5e-4&&d===3? "0,000": v.toFixed(d)).replace(".",",").replace("-","−");
+const sub = i => "₁₂₃"[i];
+
+const aug = (b,W)=>[b.slice(),...W];      // W đầy đủ: hàng đầu là b, các hàng sau là V
+const augv = a=>[1,...a];                  // vectơ mở rộng ã = [1, a]
+function mat(rows, opt={}){
+  const {hlCol=-1, caption="", b0=""} = opt;
+  let h = '<div class="mw"><table class="m">';
+  rows.forEach((r,ri)=>{
+    h += "<tr>"+r.map((v,j)=>`<td class="${j===hlCol&&!(b0==="row"&&ri===0)?"hl":""} ${(b0==="row"&&ri===0)||(b0==="col"&&j===0)?"bias":""} ${v<0?"neg":""}">${f(v)}</td>`).join("")+"</tr>";
+  });
+  h += "</table>"+(caption?`<div class="cap">${caption}</div>`:"")+"</div>";
+  return h;
+}
+const op = s => `<span class="op">${s}</span>`;
+
+/* ============ Các bước ============ */
+const STEPS = [
+ {k:"f", t:"Đầu vào và nhãn"},
+ {k:"f", t:"z⁽¹⁾ lớp ẩn"},
+ {k:"f", t:"a⁽¹⁾ = φ(z⁽¹⁾)"},
+ {k:"f", t:"z⁽²⁾ lớp ra"},
+ {k:"f", t:"Softmax → p"},
+ {k:"f", t:"Mất mát J"},
+ {k:"b", t:"δ⁽²⁾ = p − y"},
+ {k:"b", t:"Gradient lớp ra"},
+ {k:"b", t:"δ⁽¹⁾ lùi về lớp ẩn"},
+ {k:"b", t:"Gradient lớp ẩn"},
+ {k:"u", t:"Cập nhật W (gồm b)"}
+];
+
+function ctx(){
+  const F = forward(P,S.x,S.act), B = backward(P,F,S.x,S.y,S.act);
+  const eta = S.eta;
+  const N = {
+    W1:P.W1.map((r,i)=>r.map((w,j)=>w-eta*B.dW1[i][j])), b1:P.b1.map((b,j)=>b-eta*B.db1[j]),
+    W2:P.W2.map((r,i)=>r.map((w,k)=>w-eta*B.dW2[i][k])), b2:P.b2.map((b,k)=>b-eta*B.db2[k])
+  };
+  return {F,B,N,J:-Math.log(F.p[S.y]),Jn:loss(N,S.x,S.y,S.act)};
+}
+
+function panelHTML(s, C){
+  const {F,B,N} = C, A = ACT[S.act], x=S.x, y=S.y;
+  const kind = STEPS[s].k, tag = kind==="f"?'<span class="tag f">THUẬN →</span>':kind==="b"?'<span class="tag b">← NGƯỢC</span>':'<span class="tag u">CẬP NHẬT</span>';
+  const j = sel;
+  const selBtns = (n,label)=>`<div class="sel" style="margin:6px 0">Xem chi tiết ${label}: `+[...Array(n).keys()].map(i=>`<button class="${i===sel?"on":""}" data-sel="${i}">${i+1}</button>`).join("")+"</div>";
+  let h = `<h2>${tag}Bước ${s+1}/${STEPS.length}: ${STEPS[s].t}</h2>`;
+  const yv = B.yv;
+  switch(s){
+  case 0:
+    h += `<div class="why">Ta có một mẫu: vectơ đặc trưng <b>x</b> và nhãn thật <b>y</b> dạng one-hot. Mạng có 2 đầu vào, 1 lớp ẩn 3 nơ-ron (${A.name}) và 3 đầu ra softmax. Tham số: <b>W</b>⁽¹⁾ (3×3) và <b>W</b>⁽²⁾ (4×3). Hàng đầu của mỗi ma trận W là hệ số chệch <b>b</b> (ô vàng), các hàng còn lại là <b>V</b> — tổng (2+1)·3 + (3+1)·3 = 21.</div>`;
+    h += `<div class="row">${mat([x],{caption:"x (1×2)"})}${mat([yv],{caption:"y one-hot (nhãn thật = lớp "+(y+1)+")"})}</div>`;
+    h += `<div class="row">${mat(aug(P.b1,P.W1),{b0:"row",caption:"W⁽¹⁾ = [b⁽¹⁾ ; V⁽¹⁾] (3×3)"})}${mat(aug(P.b2,P.W2),{b0:"row",caption:"W⁽²⁾ = [b⁽²⁾ ; V⁽²⁾] (4×3)"})}</div>`;
+    h += `<div class="pitfall"><b>Quy ước:</b> hàng cho mẫu, cột cho nơ-ron. Mỗi cột của W⁽ˡ⁾ là các tham số đi vào <i>một</i> nơ-ron của lớp ℓ: phần tử đầu là b, các phần tử sau là trọng số. Ma trận V⁽ˡ⁾ chính là W⁽ˡ⁾ bỏ hàng b. Trên sơ đồ, hàng b là các cạnh từ nút bias (luôn bằng 1).</div>`;
+    break;
+  case 1: {
+    h += `<div class="why">Mỗi nơ-ron ẩn cộng các đầu vào nhân trọng số rồi cộng hệ số chệch. Coi hệ số chệch là trọng số của một đầu vào giả luôn bằng 1 (nút bias) thì cả lớp gộp thành một phép nhân ma trận.</div>`;
+    h += `<div class="eq"><b>z</b>⁽¹⁾ = <b>x̃</b> <b>W</b>⁽¹⁾ = <b>b</b>⁽¹⁾ + <b>x</b> <b>V</b>⁽¹⁾ &nbsp; với <b>x̃</b> = [1, <b>x</b>]</div>`;
+    h += `<div class="row">${mat([augv(x)],{b0:"col",caption:"x̃ = [1, x] (1×3)"})}${op("·")}${mat(aug(P.b1,P.W1),{hlCol:j,b0:"row",caption:"W⁽¹⁾ (3×3)"})}${op("=")}${mat([F.z1],{caption:"z⁽¹⁾"})}</div>`;
+    h += selBtns(3,"nơ-ron ẩn");
+    h += `<div class="detail">z⁽¹⁾${sub(j)} = 1·b${sub(j)} + x₁·w₁${sub(j)} + x₂·w₂${sub(j)} = ${f(1)}·${f(P.b1[j])} + ${f(x[0])}·${f(P.W1[0][j])} + ${f(x[1])}·${f(P.W1[1][j])} = <b>${f(F.z1[j])}</b></div>`;
+    break; }
+  case 2:
+    h += `<div class="why">Hàm kích hoạt φ áp dụng <i>từng phần tử</i>. Không có φ phi tuyến thì hai lớp nối nhau chỉ còn là một phép biến đổi tuyến tính (mục 1).</div>`;
+    h += `<div class="eq"><b>a</b>⁽¹⁾ = φ(<b>z</b>⁽¹⁾),&nbsp; φ = ${A.name}</div>`;
+    h += `<div class="row">${mat([F.z1],{hlCol:j,caption:"z⁽¹⁾"})}${op("→ φ →")}${mat([F.a1],{hlCol:j,caption:"a⁽¹⁾ (đầu ra lớp ẩn)"})}</div>`;
+    h += selBtns(3,"nơ-ron ẩn");
+    h += `<div class="detail">a⁽¹⁾${sub(j)} = ${A.name}(${f(F.z1[j])}) = <b>${f(F.a1[j])}</b></div>`;
+    h += `<div class="pitfall"><b>Nhớ lại:</b> ta cất cả <b>z</b>⁽¹⁾ lẫn <b>a</b>⁽¹⁾ vì lan truyền ngược sẽ cần chúng (φ′ tính từ z hoặc a).</div>`;
+    break;
+  case 3:
+    h += `<div class="why">Lớp ra làm đúng như lớp ẩn: lấy a⁽¹⁾ (thêm số 1 phía trước cho bias) làm đầu vào. Kết quả là <i>điểm số</i> (logit), chưa phải xác suất.</div>`;
+    h += `<div class="eq"><b>z</b>⁽²⁾ = <b>ã</b>⁽¹⁾ <b>W</b>⁽²⁾ = <b>b</b>⁽²⁾ + <b>a</b>⁽¹⁾ <b>V</b>⁽²⁾ &nbsp; với <b>ã</b>⁽¹⁾ = [1, <b>a</b>⁽¹⁾]</div>`;
+    h += `<div class="row">${mat([augv(F.a1)],{b0:"col",caption:"ã⁽¹⁾ = [1, a⁽¹⁾] (1×4)"})}${op("·")}${mat(aug(P.b2,P.W2),{hlCol:j,b0:"row",caption:"W⁽²⁾ (4×3)"})}${op("=")}${mat([F.z2],{caption:"z⁽²⁾"})}</div>`;
+    h += selBtns(3,"nơ-ron ra");
+    h += `<div class="detail">z⁽²⁾${sub(j)} = 1·b${sub(j)} + ${[0,1,2].map(i=>`a${sub(i)}·w${sub(i)}${sub(j)}`).join(" + ")} = ${f(1)}·${f(P.b2[j])} + ${[0,1,2].map(i=>`${f(F.a1[i])}·${f(P.W2[i][j])}`).join(" + ")} = <b>${f(F.z2[j])}</b></div>`;
+    break;
+  case 4:
+    h += `<div class="why">Softmax biến điểm số thành phân phối xác suất: dương và tổng bằng 1. Điểm số lớn nhất nhận xác suất lớn nhất.</div>`;
+    h += `<div class="eq">pₖ = exp(zₖ⁽²⁾) / Σⱼ exp(zⱼ⁽²⁾)</div>`;
+    h += `<div class="row">${mat([F.z2],{caption:"z⁽²⁾"})}${op("→ exp →")}${mat([F.e],{caption:"exp(z⁽²⁾)"})}${op("÷ "+f(F.se)+" =")}${mat([F.p],{hlCol:y,caption:"p (tổng = 1)"})}</div>`;
+    h += `<div class="detail">Mô hình đang gán xác suất <b>${f(F.p[y])}</b> cho lớp đúng (lớp ${y+1}). Dự đoán hiện tại: lớp ${F.p.indexOf(Math.max(...F.p))+1}.</div>`;
+    h += `<div class="pitfall"><b>Mẹo ổn định số:</b> trừ max(z) trước khi lấy exp để tránh tràn số; kết quả không đổi.</div>`;
+    break;
+  case 5:
+    h += `<div class="why">Cross-entropy chỉ nhìn xác suất của <i>lớp đúng</i>: càng gần 1 thì mất mát càng gần 0; càng gần 0 thì mất mát càng lớn.</div>`;
+    h += `<div class="eq">J = −Σₖ yₖ ln pₖ = −ln p<sub>y</sub> = −ln(${f(F.p[y])}) = <b>${f(C.J)}</b></div>`;
+    h += `<div class="detail">Mốc tham chiếu: mạng đoán đều (1/3 mỗi lớp) có J = ln 3 = 1,099. Hiện J ${C.J<1.0986?"thấp":"cao"} hơn mốc đó.<br>Mục tiêu của huấn luyện: <b>làm J nhỏ đi</b> bằng cách chỉnh W và b. Muốn biết chỉnh theo hướng nào ta cần gradient → quay ngược mạng.</div>`;
+    break;
+  case 6:
+    h += `<div class="why">Bắt đầu lan truyền ngược tại nơi dễ nhất: lớp ra. Với softmax + cross-entropy, đạo hàm của J theo điểm số z⁽²⁾ có dạng cực gọn: <b>xác suất dự đoán trừ nhãn thật</b>.</div>`;
+    h += `<div class="eq"><b>δ</b>⁽²⁾ = ∂J/∂<b>z</b>⁽²⁾ = <b>p</b> − <b>y</b></div>`;
+    h += `<div class="row">${mat([F.p],{caption:"p"})}${op("−")}${mat([yv],{caption:"y"})}${op("=")}${mat([B.d2],{caption:"δ⁽²⁾"})}</div>`;
+    h += `<div class="detail">Đọc dấu: δ₍lớp đúng₎ = ${f(B.d2[y])} &lt; 0 → <b>tăng</b> điểm số lớp đúng sẽ làm J giảm. Các lớp sai có δ &gt; 0 → <b>giảm</b> điểm số của chúng. Độ lớn δ = mức sai.</div>`;
+    break;
+  case 7:
+    h += `<div class="why">z⁽²⁾ = ã⁽¹⁾W⁽²⁾ nên mỗi tham số w<sub>ik</sub> tác động lên J qua đúng một điểm số z<sub>k</sub>, với “hệ số khuếch đại” là đầu vào của cạnh ã<sub>i</sub> (riêng hàng b có ã₀ = 1). Quy tắc dây chuyền cho: gradient = (đầu vào của cạnh) × (δ của nơ-ron đích).</div>`;
+    h += `<div class="eq">∇<b>W</b>⁽²⁾ = <b>ã</b>⁽¹⁾ᵀ <b>δ</b>⁽²⁾ &nbsp; (hàng đầu của ∇<b>W</b>⁽²⁾ chính là ∇<b>b</b>⁽²⁾ = <b>δ</b>⁽²⁾)</div>`;
+    h += `<div class="row">${mat(augv(F.a1).map(a=>[a]),{b0:"row",caption:"ã⁽¹⁾ᵀ (4×1)"})}${op("·")}${mat([B.d2],{hlCol:j,caption:"δ⁽²⁾ (1×3)"})}${op("=")}${mat(aug(B.db2,B.dW2),{hlCol:j,b0:"row",caption:"∇W⁽²⁾ (4×3)"})}</div>`;
+    h += selBtns(3,"nơ-ron ra");
+    h += `<div class="detail">∂J/∂w₁${sub(j)} = a₁·δ${sub(j)} = ${f(F.a1[0])}·${f(B.d2[j])} = <b>${f(B.dW2[0][j])}</b>. Hàng bias: ∂J/∂b${sub(j)} = 1·δ${sub(j)} = <b>${f(B.db2[j])}</b>. Mỗi cạnh nhận một gradient riêng; chúng đều được tính từ giá trị đã lưu ở lượt thuận.</div>`;
+    break;
+  case 8:
+    h += `<div class="why">Để sửa lớp ẩn ta cần biết mỗi nơ-ron ẩn “chịu trách nhiệm” bao nhiêu cho sai số. Gửi δ⁽²⁾ ngược qua <i>chính các trọng số đó</i> — tức V⁽²⁾ (W⁽²⁾ bỏ hàng b) chuyển vị — rồi nhân với độ dốc φ′ của nơ-ron ẩn. Bỏ hàng b vì nút bias luôn bằng 1, không phải nơ-ron của lớp ẩn nên không nhận sai số.</div>`;
+    h += `<div class="eq"><b>δ</b>⁽¹⁾ = ( <b>δ</b>⁽²⁾ <b>V</b>⁽²⁾ᵀ ) ⊙ φ′(<b>z</b>⁽¹⁾) &nbsp; với φ′ = ${A.dform}</div>`;
+    h += `<div class="row">${mat([B.d2],{caption:"δ⁽²⁾"})}${op("·")}${mat(P.W2[0].map((_,k)=>P.W2.map(r=>r[k])),{caption:"V⁽²⁾ᵀ (3×3)"})}${op("=")}${mat([B.da1],{hlCol:j,caption:"∂J/∂a⁽¹⁾"})}</div>`;
+    h += `<div class="row">${mat([B.da1],{hlCol:j,caption:"∂J/∂a⁽¹⁾"})}${op("⊙")}${mat([B.dphi],{hlCol:j,caption:"φ′(z⁽¹⁾)"})}${op("=")}${mat([B.d1],{hlCol:j,caption:"δ⁽¹⁾"})}</div>`;
+    h += selBtns(3,"nơ-ron ẩn");
+    h += `<div class="detail">∂J/∂a${sub(j)} = Σₖ δₖ·w${sub(j)}ₖ = ${[0,1,2].map(k=>`${f(B.d2[k])}·${f(P.W2[j][k])}`).join(" + ")} = ${f(B.da1[j])}<br>δ⁽¹⁾${sub(j)} = ${f(B.da1[j])} · φ′ (${f(B.dphi[j])}) = <b>${f(B.d1[j])}</b></div>`;
+    h += `<div class="pitfall"><b>Gradient biến mất:</b> mỗi lớp nhân thêm một φ′ ≤ 1 (tanh, sigmoid) và các trọng số; qua nhiều lớp tích này có thể → 0. Với ReLU, φ′ = 0 cho z ≤ 0: nơ-ron đó không nhận tín hiệu.</div>`;
+    break;
+  case 9:
+    h += `<div class="why">Cùng quy tắc như lớp ra, nhưng “đầu vào của cạnh” bây giờ là <b>x̃</b> = [1, <b>x</b>] và “δ của nơ-ron đích” là δ⁽¹⁾.</div>`;
+    h += `<div class="eq">∇<b>W</b>⁽¹⁾ = <b>x̃</b>ᵀ <b>δ</b>⁽¹⁾ &nbsp; (hàng đầu chính là ∇<b>b</b>⁽¹⁾ = <b>δ</b>⁽¹⁾)</div>`;
+    h += `<div class="row">${mat(augv(x).map(v=>[v]),{b0:"row",caption:"x̃ᵀ (3×1)"})}${op("·")}${mat([B.d1],{hlCol:j,caption:"δ⁽¹⁾ (1×3)"})}${op("=")}${mat(aug(B.db1,B.dW1),{hlCol:j,b0:"row",caption:"∇W⁽¹⁾ (3×3)"})}</div>`;
+    h += selBtns(3,"nơ-ron ẩn");
+    h += `<div class="detail">∂J/∂w₁${sub(j)} = x₁·δ${sub(j)} = ${f(x[0])}·${f(B.d1[j])} = <b>${f(B.dW1[0][j])}</b><br>Hàng bias: ∂J/∂b${sub(j)} = 1·δ${sub(j)} = <b>${f(B.db1[j])}</b><br>Đã có đủ gradient của <b>mọi</b> tham số chỉ sau <b>một</b> lượt thuận và <b>một</b> lượt ngược: đó là sức mạnh của lan truyền ngược.</div>`;
+    break;
+  case 10:
+    h += `<div class="why">Gradient chỉ hướng làm J <i>tăng</i> nhanh nhất; ta đi ngược lại một bước nhỏ η.</div>`;
+    h += `<div class="eq"><b>W</b> ← <b>W</b> − η ∇<b>W</b> &nbsp; (cập nhật cả hàng <b>b</b> và <b>V</b>; η = ${f(S.eta,2)})</div>`;
+    h += `<div class="row">${mat(aug(P.b2,P.W2),{b0:"row",caption:"W⁽²⁾ cũ (4×3)"})}${op("−")}${op(f(S.eta,2)+" ·")}${mat(aug(B.db2,B.dW2),{b0:"row",caption:"∇W⁽²⁾"})}${op("=")}${mat(aug(N.b2,N.W2),{b0:"row",caption:"W⁽²⁾ mới"})}</div>`;
+    h += `<div class="row">${mat(aug(P.b1,P.W1),{b0:"row",caption:"W⁽¹⁾ cũ (3×3)"})}${op("−")}${op(f(S.eta,2)+" ·")}${mat(aug(B.db1,B.dW1),{b0:"row",caption:"∇W⁽¹⁾"})}${op("=")}${mat(aug(N.b1,N.W1),{b0:"row",caption:"W⁽¹⁾ mới"})}</div>`;
+    h += `<div class="detail">Chạy lại lượt thuận với tham số mới: J = <b>${f(C.J)} → ${f(C.Jn)}</b> ${C.Jn<C.J?'<span class="good">(giảm ✔)</span>':'<span style="color:var(--orange);font-weight:800">(không giảm: η quá lớn?)</span>'}<br>Bấm <b>Áp dụng cập nhật và lặp lại</b> để thật sự giữ tham số mới và quay về bước 1.</div>`;
+    h += `<div class="pitfall"><b>Thực tế:</b> thay vì một mẫu, ta tính gradient trên một mini-batch rồi lấy trung bình; mỗi lần như vậy là một <i>bước</i>, duyệt hết dữ liệu là một <i>epoch</i>.</div>`;
+    break;
+  }
+  return h;
+}
+
+/* ============ Vẽ sơ đồ mạng ============ */
+const NS = "http://www.w3.org/2000/svg";
+const LX = [90,390,690];
+const LY = [[280,440],[190,360,530],[190,360,530]];
+const BY = 92, BR = 28;   // nút bias: tọa độ y và bán kính
+function el(tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!==undefined)e.textContent=txt;return e}
+
+function drawNet(s,C){
+  const svg = document.getElementById("net"); svg.innerHTML="";
+  const {F,B,N} = C, x=S.x, y=S.y;
+  const defs = el("defs",{});
+  [["af","#1F6AC8"],["ab","#C2185B"]].forEach(([id,c])=>{
+    const m = el("marker",{id,viewBox:"0 0 10 10",refX:"7",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+    m.appendChild(el("path",{d:"M0 0L10 5L0 10z",fill:c})); defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  const fwd = s>=1 && s<=5, bwd = s>=6 && s<=9;
+  /* cạnh */
+  const act1 = [1,2].includes(s) || s===9 || s===10, act2 = [3,4].includes(s) || [7,8].includes(s) || s===10;
+  const edgeSets = [{W:P.W1,G:B.dW1,Nw:N.W1,n0:2,n1:3,L:0,show:s>=9,upd:s===10,on:act1},
+                    {W:P.W2,G:B.dW2,Nw:N.W2,n0:3,n1:3,L:1,show:s>=7,upd:s===10,on:act2}];
+  edgeSets.forEach(E=>{
+    for(let i=0;i<E.n0;i++)for(let j=0;j<E.n1;j++){
+      const x0=LX[E.L]+38, y0=LY[E.L][i], x1=LX[E.L+1]-38, y1=LY[E.L+1][j];
+      const w=E.W[i][j];
+      const on = E.on || s===0;
+      svg.appendChild(el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:w>=0?"#1F6AC8":"#D9480F","stroke-width":(1+Math.min(6,Math.abs(w)*5)).toFixed(1),"stroke-linecap":"round",opacity:on?0.85:0.25}));
+      if(E.show && E.on){ /* đường gradient chồng lên */
+        svg.appendChild(el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:"#C2185B","stroke-width":(1+Math.min(6,Math.abs(E.G[i][j])*14)).toFixed(1),"stroke-dasharray":"2 7","stroke-linecap":"round",opacity:0.95}));
+      }
+      /* nhãn */
+      const t = 0.28+0.1*((i+j)%3); const lx=x0+(x1-x0)*t, ly=y0+(y1-y0)*t-5;
+      let txt, col="#17284B", bold="600";
+      if(E.upd){txt=f(E.Nw[i][j],2);col="#0E8660";bold="800"}
+      else if(E.show&&E.on){txt=f(E.G[i][j],3);col="#C2185B";bold="800"}
+      else txt=f(w,2);
+      const g=el("g",{});
+      g.appendChild(el("rect",{x:lx-24,y:ly-12,width:48,height:18,rx:6,fill:"#fff",opacity:.9,stroke:"#E5ECF8"}));
+      g.appendChild(el("text",{x:lx,y:ly+2,"text-anchor":"middle","font-size":12.5,"font-weight":bold,fill:col},txt));
+      svg.appendChild(g);
+    }
+  });
+  /* cạnh từ nút bias (hàng b của W) */
+  [{b:P.b1,G:B.db1,Nb:N.b1,L:0,show:s>=9,upd:s===10,on:act1},
+   {b:P.b2,G:B.db2,Nb:N.b2,L:1,show:s>=7,upd:s===10,on:act2}].forEach(E=>{
+    for(let j=0;j<3;j++){
+      const x0=LX[E.L]+BR, y0=BY, x1=LX[E.L+1]-38, y1=LY[E.L+1][j];
+      const w=E.b[j], on=E.on||s===0;
+      svg.appendChild(el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:w>=0?"#1F6AC8":"#D9480F","stroke-width":(1+Math.min(6,Math.abs(w)*5)).toFixed(1),"stroke-linecap":"round","stroke-dasharray":"9 4",opacity:on?0.85:0.25}));
+      if(E.show&&E.on) svg.appendChild(el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:"#C2185B","stroke-width":(1+Math.min(6,Math.abs(E.G[j])*14)).toFixed(1),"stroke-dasharray":"2 7","stroke-linecap":"round",opacity:0.95}));
+      const t=0.42+0.09*j, lx=x0+(x1-x0)*t, ly=y0+(y1-y0)*t-5;
+      let txt=f(w,2),col="#8A5A00",bold="700";
+      if(E.upd){txt=f(E.Nb[j],2);col="#0E8660";bold="800"}
+      else if(E.show&&E.on){txt=f(E.G[j],3);col="#C2185B";bold="800"}
+      const g=el("g",{});
+      g.appendChild(el("rect",{x:lx-24,y:ly-12,width:48,height:18,rx:6,fill:"#FFF8DC",opacity:.95,stroke:"#E6C463"}));
+      g.appendChild(el("text",{x:lx,y:ly+2,"text-anchor":"middle","font-size":12.5,"font-weight":bold,fill:col},txt));
+      svg.appendChild(g);
+    }
+  });
+  [0,1].forEach(L=>{
+    svg.appendChild(el("circle",{cx:LX[L],cy:BY,r:BR,fill:"#FFF1C2",stroke:"#8A5A00","stroke-width":3}));
+    svg.appendChild(el("text",{x:LX[L],y:BY+7,"text-anchor":"middle","font-size":20,"font-weight":800,fill:"#17284B"},"1"));
+    svg.appendChild(el("text",{x:LX[L]-BR-6,y:BY+4,"text-anchor":"end","font-size":13,"font-weight":800,fill:"#8A5A00"},"bias b⁽"+"¹²"[L]+"⁾"));
+  });
+  /* mũi tên hướng chảy */
+  if(fwd||bwd){
+    const yy = 640;
+    const a = el("line",{x1:bwd?700:80,y1:yy,x2:bwd?80:700,y2:yy,stroke:bwd?"#C2185B":"#1F6AC8","stroke-width":5,"marker-end":`url(#${bwd?"ab":"af"})`,opacity:.85});
+    svg.appendChild(a);
+    svg.appendChild(el("text",{x:390,y:yy-10,"text-anchor":"middle","font-size":15,"font-weight":800,fill:bwd?"#C2185B":"#1F6AC8"},bwd?"lan truyền ngược: sai số đi từ lớp ra về đầu vào":"lan truyền thuận: dữ liệu đi từ đầu vào đến lớp ra"));
+  }
+  /* nút */
+  const names=["Đầu vào x","Lớp ẩn","Lớp ra (softmax)"];
+  names.forEach((n,L)=>svg.appendChild(el("text",{x:LX[L],y:30,"text-anchor":"middle","font-size":16,"font-weight":800,fill:"#17284B"},n)));
+  const node=(L,i,txt,sub,fill,ring,tag)=>{
+    const cx=LX[L],cy=LY[L][i];
+    svg.appendChild(el("circle",{cx,cy,r:38,fill:fill,stroke:ring,"stroke-width":ring==="#C9D6EE"?3:5}));
+    svg.appendChild(el("text",{x:cx,y:cy+(tag?2:6),"text-anchor":"middle","font-size":19,"font-weight":800,fill:"#17284B"},txt));
+    if(tag) svg.appendChild(el("text",{x:cx,y:cy-18,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#5B6784"},tag));
+    if(sub) svg.appendChild(el("text",{x:cx,y:cy+54,"text-anchor":"middle","font-size":14,"font-weight":800,fill:sub.c},sub.t));
+  };
+  const tint=(v,max=1)=>{const a=Math.min(1,Math.abs(v)/max)*0.55+0.15;return v>=0?`rgba(14,134,96,${a})`:`rgba(217,72,15,${a})`};
+  for(let i=0;i<2;i++) node(0,i,f(x[i],2),{t:"x"+sub(i),c:"#5B6784"},"#EEF4FF",s===0?"#1F6AC8":"#C9D6EE");
+  for(let j=0;j<3;j++){
+    let txt="?",fill="#F2F4F8",tag="",sb=null,ring="#C9D6EE";
+    if(s===1){txt=f(F.z1[j],2);fill=tint(F.z1[j],2);tag="z"; ring="#1F6AC8"}
+    else if(s>=2){txt=f(F.a1[j],2);fill=tint(F.a1[j],1);tag="a"; if(s===2)ring="#1F6AC8"}
+    if(s>=8&&s<=9){sb={t:"δ="+f(B.d1[j],3),c:"#C2185B"};ring="#C2185B"}
+    node(1,j,txt,sb,fill,ring,tag);
+  }
+  for(let k=0;k<3;k++){
+    let txt="?",fill="#F2F4F8",tag="",sb=null,ring="#C9D6EE";
+    if(s===3){txt=f(F.z2[k],2);fill=tint(F.z2[k],2);tag="z";ring="#1F6AC8"}
+    else if(s>=4){txt=f(F.p[k],3);fill=`rgba(31,106,200,${0.15+0.6*F.p[k]})`;tag="p";if(s===4)ring="#1F6AC8"}
+    if(s>=6&&s<=8){sb={t:"δ="+f(B.d2[k],3),c:"#C2185B"};ring="#C2185B"}
+    else if(s>=4&&s<=5){sb={t:k===y?"✔ lớp đúng":"",c:"#0E8660"}}
+    if(s>=5&&k===y&&!(s>=6&&s<=8)) ring="#0E8660";
+    node(2,k,txt,sb,fill,ring,tag);
+    if(s>=0) svg.appendChild(el("text",{x:LX[2]+52,y:LY[2][k]+5,"font-size":14,"font-weight":800,fill:"#17284B"},"y="+B.yv[k]));
+  }
+  if(s===5){svg.appendChild(el("text",{x:390,y:610,"text-anchor":"middle","font-size":20,"font-weight":800,fill:"#D9480F"},"J = "+f(C.J)));}
+}
+
+/* ============ Thanh bước ============ */
+function drawChips(){
+  const box=document.getElementById("steps"); box.innerHTML="";
+  STEPS.forEach((st,i)=>{
+    const c=document.createElement("div");
+    c.className=`chip ${st.k} ${i===step?"cur":""} ${i<=step?"done":"todo"}`;
+    c.textContent=`${i+1}. ${st.t}`; c.onclick=()=>{step=i;render()};
+    box.appendChild(c);
+  });
+}
+
+/* ============ Biểu đồ mất mát ============ */
+function drawHist(){
+  const svg=document.getElementById("hist"); svg.innerHTML="";
+  const W=560,H=220,m={l:46,r:12,t:12,b:34};
+  svg.appendChild(el("rect",{x:0,y:0,width:W,height:H,fill:"#fff"}));
+  const data = hist.length?hist:[];
+  const cur = ctx().J;
+  const pts = data.concat([cur]);
+  const maxJ = Math.max(1.2,...pts)*1.05;
+  const X=i=>m.l+(W-m.l-m.r)*(pts.length===1?0.5:i/(pts.length-1)), Y=v=>H-m.b-(H-m.t-m.b)*(v/maxJ);
+  for(let g=0;g<=4;g++){const v=maxJ*g/4;svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:"#E5ECF8"}));svg.appendChild(el("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end","font-size":12,fill:"#5B6784"},v.toFixed(2).replace(".",",")))}
+  svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:Y(Math.log(3)),y2:Y(Math.log(3)),stroke:"#D9480F","stroke-dasharray":"5 5"}));
+  svg.appendChild(el("text",{x:W-m.r-2,y:Y(Math.log(3))-4,"text-anchor":"end","font-size":12,fill:"#D9480F"},"ln 3 (đoán đều)"));
+  svg.appendChild(el("polyline",{points:pts.map((v,i)=>`${X(i)},${Y(v)}`).join(" "),fill:"none",stroke:"#1F6AC8","stroke-width":3}));
+  pts.forEach((v,i)=>svg.appendChild(el("circle",{cx:X(i),cy:Y(v),r:i===pts.length-1?6:3.5,fill:i===pts.length-1?"#0E8660":"#1F6AC8"})));
+  svg.appendChild(el("text",{x:(W+m.l)/2,y:H-8,"text-anchor":"middle","font-size":13,fill:"#5B6784"},"lần cập nhật"));
+  document.getElementById("histcap").textContent = `Đã cập nhật ${hist.length} lần; J hiện tại = ${f(cur)}; xác suất lớp đúng = ${f(Math.exp(-cur))}.`;
+}
+
+/* ============ Kiểm tra gradient ============ */
+function gradCheck(){
+  const C=ctx(), eps=1e-5, rows=[]; let maxrel=0;
+  const entries=[["W⁽¹⁾",P.W1,C.B.dW1,2],["W⁽¹⁾",[P.b1],[C.B.db1],1],["W⁽²⁾",P.W2,C.B.dW2,2],["W⁽²⁾",[P.b2],[C.B.db2],1]];
+  entries.forEach(([nm,arr,gr,off])=>{
+    arr.forEach((r,i)=>r.forEach((_,j)=>{
+      const old=arr[i][j];
+      arr[i][j]=old+eps; const jp=loss(P,S.x,S.y,S.act);
+      arr[i][j]=old-eps; const jm=loss(P,S.x,S.y,S.act);
+      arr[i][j]=old;
+      const num=(jp-jm)/(2*eps), an=gr[i][j];
+      const rel=Math.abs(num-an)/Math.max(1e-8,Math.abs(num)+Math.abs(an));
+      maxrel=Math.max(maxrel,rel);
+      rows.push([`${nm}[${i+off},${j+1}]${off===1?" (hàng b)":""}`,an,num,rel]);
+    }));
+  });
+  const top=rows.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6);
+  let h=`<table class="g"><tr><th>Tham số</th><th>Lan truyền ngược</th><th>Sai phân</th><th>Sai lệch tương đối</th></tr>`;
+  top.forEach(r=>h+=`<tr><td>${r[0]}</td><td>${r[1].toFixed(7).replace(".",",")}</td><td>${r[2].toFixed(7).replace(".",",")}</td><td>${r[3].toExponential(1)}</td></tr>`);
+  h+=`</table><p style="margin:8px 0 0">Kiểm tra ${rows.length} tham số: sai lệch tương đối lớn nhất = <b>${maxrel.toExponential(1)}</b> ${maxrel<1e-5?'<span class="good">→ gradient đúng ✔</span>':'<span style="color:var(--orange);font-weight:800">→ có thể có lỗi (hoặc ReLU tại điểm gãy)</span>'}</p><p style="margin:4px 0 0;font-size:13px;color:var(--mut)">Hiển thị 6 tham số có gradient lớn nhất. Sai phân tốn 2 lượt thuận cho <i>mỗi</i> tham số, còn lan truyền ngược chỉ cần 1 lượt cho <i>tất cả</i>: vì vậy ta chỉ dùng sai phân để kiểm tra, không để huấn luyện.</p>`;
+  document.getElementById("gcout").innerHTML=h;
+}
+
+/* ============ Điều khiển ============ */
+function render(){
+  const C=ctx();
+  document.getElementById("vx1").textContent=f(S.x[0],1);
+  document.getElementById("vx2").textContent=f(S.x[1],1);
+  document.getElementById("veta").textContent=f(S.eta,2);
+  drawChips(); drawNet(step,C);
+  const p=document.getElementById("panel"); p.innerHTML=panelHTML(step,C);
+  p.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{sel=+b.dataset.sel;render()});
+  document.getElementById("prev").disabled = step===0;
+  document.getElementById("next").disabled = step===STEPS.length-1;
+  document.getElementById("commit").disabled = step!==STEPS.length-1;
+  drawHist();
+}
+function commit(){
+  const C=ctx(); hist.push(C.J); P=C.N; step=1; render();
+}
+function stopPlay(){clearInterval(playTimer);playTimer=null;document.getElementById("play").textContent="▶ Tự chạy"}
+document.getElementById("next").onclick=()=>{if(step<STEPS.length-1){step++;render()}};
+document.getElementById("prev").onclick=()=>{if(step>0){step--;render()}};
+document.getElementById("commit").onclick=commit;
+document.getElementById("play").onclick=()=>{
+  if(playTimer){stopPlay();return}
+  document.getElementById("play").textContent="❚❚ Dừng";
+  playTimer=setInterval(()=>{ if(step<STEPS.length-1){step++;render()} else {commit()} },1600);
+};
+document.getElementById("train10").onclick=()=>{
+  stopPlay(); for(let i=0;i<10;i++){const C=ctx();hist.push(C.J);P=C.N} step=0; render();
+};
+function readInputs(){
+  S.x=[+document.getElementById("x1").value,+document.getElementById("x2").value];
+  S.y=+document.getElementById("tgt").value; S.act=document.getElementById("act").value;
+  S.eta=+document.getElementById("eta").value;
+}
+["x1","x2","tgt","act","eta"].forEach(id=>document.getElementById(id).oninput=()=>{readInputs();if(id==="act"||id==="tgt"||id==="x1"||id==="x2"){hist=[]}render()});
+document.getElementById("reset").onclick=()=>{stopPlay();P=clone(INIT);hist=[];step=0;render()};
+function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+document.getElementById("rand").onclick=()=>{
+  stopPlay();
+  P={W1:[[0,0,0],[0,0,0]].map(r=>r.map(()=>0.8*gauss())),b1:[0,0,0].map(()=>0.2*gauss()),
+     W2:[[0,0,0],[0,0,0],[0,0,0]].map(r=>r.map(()=>0.8*gauss())),b2:[0,0,0]};
+  hist=[];step=0;render();
+};
+document.getElementById("gc").onclick=gradCheck;
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("tabA").hidden||e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+  if(e.key==="ArrowRight")document.getElementById("next").click();
+  if(e.key==="ArrowLeft")document.getElementById("prev").click();
+});
+window.__demoA={get P(){return P},get S(){return S},ctx,gradCheck,get step(){return step}};
+readInputs(); render();
+
+})();
+
+(function(){
+"use strict";
+const $ = id => document.getElementById("h-"+id);
+const COLORS = [[31,106,200],[240,112,42],[14,134,96]];
+
+// ---------- Bộ sinh số ngẫu nhiên có hạt giống (để có thể lặp lại) ----------
+function rngMaker(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function randn(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+// ---------- Dữ liệu ----------
+function makeData(name, r){
+  const pts=[]; let K=3;
+  if(name==="xor"){K=2;for(let i=0;i<300;i++){const x=r()*2-1,y=r()*2-1;let lab=(x*y>0)?0:1;if(r()<0.04)lab=1-lab;pts.push([x*0.95,y*0.95,lab]);}}
+  else if(name==="clusters"){const C=[[-0.55,-0.45],[0.6,-0.4],[0,0.6]];for(let k=0;k<3;k++)for(let i=0;i<90;i++)pts.push([C[k][0]+0.17*randn(r),C[k][1]+0.17*randn(r),k]);}
+  else if(name==="circles"){const R=[0.22,0.58,0.9],N=[110,90,70];for(let k=0;k<3;k++)for(let i=0;i<N[k];i++){const a=r()*2*Math.PI,rad=R[k]+0.1*randn(r);pts.push([rad*Math.cos(a),rad*Math.sin(a),k]);}}
+  else{for(let k=0;k<3;k++)for(let i=0;i<90;i++){const t=i/90,rad=0.05+t*0.9,ang=k*2*Math.PI/3+t*3.4+0.12*randn(r);pts.push([rad*Math.cos(ang),rad*Math.sin(ang),k]);}}
+  for(let i=pts.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pts[i],pts[j]]=[pts[j],pts[i]];}
+  const nTr=Math.floor(pts.length*0.7);
+  return {K, train:pts.slice(0,nTr), val:pts.slice(nTr)};
+}
+
+// ---------- Hàm kích hoạt ----------
+const ACT={
+  tanh:{f:z=>Math.tanh(z), d:(z,a)=>1-a*a},
+  relu:{f:z=>z>0?z:0, d:(z,a)=>z>0?1:0},
+  sigmoid:{f:z=>1/(1+Math.exp(-z)), d:(z,a)=>a*(1-a)}
+};
+function softmaxRow(z){let m=-Infinity;for(const v of z)if(v>m)m=v;const e=z.map(v=>Math.exp(v-m));let s=0;for(const v of e)s+=v;return e.map(v=>v/s);}
+
+// ---------- Mạng ----------
+let S={}; // trạng thái toàn cục
+let HL=[]; // các mẫu của mini-batch đang xét (tô viền vàng)
+function initNet(){
+  HL=[];if(typeof setStage==="function")setStage(-1);
+  const L=+$("L").value,H=+$("H").value,act=$("act").value,K=S.data.K;
+  const sizes=[2];for(let i=0;i<L;i++)sizes.push(H);sizes.push(K);
+  const r=rngMaker((Math.random()*1e9)|0);
+  S.sizes=sizes;S.act=act;
+  S.W=[];S.m=[];S.v=[];
+  for(let l=0;l<sizes.length-1;l++){
+    const fi=sizes[l],fo=sizes[l+1];
+    const sc=Math.sqrt((act==="relu"?2:1)/fi);  // He cho ReLU, Xavier cho tanh/sigmoid
+    const W=[],M=[],V=[];
+    for(let i=0;i<=fi;i++){const row=new Float64Array(fo),mr=new Float64Array(fo),vr=new Float64Array(fo);if(i>0)for(let j=0;j<fo;j++)row[j]=sc*randn(r);W.push(row);M.push(mr);V.push(vr);}
+    S.W.push(W);S.m.push(M);S.v.push(V);
+  }
+  S.t=0;S.epoch=0;S.hist={jt:[],jv:[],at:[],av:[]};S.gn=new Array(sizes.length-1).fill(0);
+  let np=0;for(let l=0;l<sizes.length-1;l++)np+=(sizes[l]+1)*sizes[l+1];S.np=np;
+  S.order=[...Array(S.data.train.length).keys()];S.rng=rngMaker((Math.random()*1e9)|0);
+  record();
+}
+function forward(X){ // X: mảng các [x1,x2]; trả về {As, Zs, P}
+  const act=ACT[S.act],L=S.W.length;let A=X;const As=[A],Zs=[];
+  for(let l=0;l<L;l++){
+    const W=S.W[l],fi=S.sizes[l],fo=S.sizes[l+1],Z=[],An=[];
+    for(const a of A){
+      const z=new Float64Array(fo);
+      for(let j=0;j<fo;j++){let s=W[0][j];for(let i=0;i<fi;i++)s+=a[i]*W[i+1][j];z[j]=s;}
+      Z.push(z);
+      if(l<L-1){const o=new Float64Array(fo);for(let j=0;j<fo;j++)o[j]=act.f(z[j]);An.push(o);}
+    }
+    Zs.push(Z);
+    if(l<L-1){A=An;As.push(A);}
+  }
+  const P=Zs[L-1].map(z=>softmaxRow(Array.from(z)));
+  return {As,Zs,P};
+}
+function backward(As,Zs,P,Y){ // trả về gradient G[l] cùng cỡ W[l]
+  const L=S.W.length,n=P.length,act=ACT[S.act],lam=+$("lam").value,G=new Array(L);
+  let D=P.map((p,i)=>{const d=new Float64Array(p.length);for(let k=0;k<p.length;k++)d[k]=(p[k]-(Y[i]===k?1:0))/n;return d;});
+  for(let l=L-1;l>=0;l--){
+    const fi=S.sizes[l],fo=S.sizes[l+1],A=As[l],g=[];
+    for(let i=0;i<=fi;i++)g.push(new Float64Array(fo));
+    for(let s=0;s<n;s++){const d=D[s],a=A[s];for(let j=0;j<fo;j++){g[0][j]+=d[j];for(let i=0;i<fi;i++)g[i+1][j]+=a[i]*d[j];}}
+    for(let i=1;i<=fi;i++)for(let j=0;j<fo;j++)g[i][j]+=lam*S.W[l][i][j]; // L2 không áp dụng cho bias
+    G[l]=g;
+    if(l>0){
+      const Dn=[],Z=Zs[l-1],Ap=As[l];
+      for(let s=0;s<n;s++){const d=D[s],dn=new Float64Array(fi);
+        for(let i=0;i<fi;i++){let t=0;for(let j=0;j<fo;j++)t+=d[j]*S.W[l][i+1][j];dn[i]=t*act.d(Z[s][i],Ap[s][i]);}
+        Dn.push(dn);}
+      D=Dn;
+    }
+  }
+  return G;
+}
+function update(G){
+  const eta=Math.pow(10,+$("eta").value),adam=$("opt").value==="adam";S.t++;
+  const b1=0.9,b2=0.999,c1=1-Math.pow(b1,S.t),c2=1-Math.pow(b2,S.t);
+  for(let l=0;l<G.length;l++){let nn=0;
+    for(let i=0;i<G[l].length;i++)for(let j=0;j<G[l][i].length;j++){
+      const g=G[l][i][j];nn+=g*g;
+      if(adam){S.m[l][i][j]=b1*S.m[l][i][j]+(1-b1)*g;S.v[l][i][j]=b2*S.v[l][i][j]+(1-b2)*g*g;
+        S.W[l][i][j]-=eta*(S.m[l][i][j]/c1)/(Math.sqrt(S.v[l][i][j]/c2)+1e-8);}
+      else S.W[l][i][j]-=eta*g;
+    }
+    S.gn[l]=Math.sqrt(nn);
+  }
+}
+function trainEpoch(){
+  const tr=S.data.train,b=32;
+  for(let i=tr.length-1;i>0;i--){const j=Math.floor(S.rng()*(i+1));[S.order[i],S.order[j]]=[S.order[j],S.order[i]];}
+  for(let k=0;k<tr.length;k+=b){
+    const idx=S.order.slice(k,k+b),X=idx.map(i=>[tr[i][0],tr[i][1]]),Y=idx.map(i=>tr[i][2]);
+    const f=forward(X);update(backward(f.As,f.Zs,f.P,Y));
+  }
+  S.epoch++;record();
+}
+function evalSet(pts){
+  const f=forward(pts.map(p=>[p[0],p[1]]));let J=0,ok=0;
+  for(let i=0;i<pts.length;i++){const p=f.P[i],y=pts[i][2];J-=Math.log(Math.max(p[y],1e-12));let am=0;for(let k=1;k<p.length;k++)if(p[k]>p[am])am=k;if(am===y)ok++;}
+  return {J:J/pts.length,acc:ok/pts.length};
+}
+function record(){
+  const a=evalSet(S.data.train),b=evalSet(S.data.val);
+  S.hist.jt.push(a.J);S.hist.jv.push(b.J);S.hist.at.push(a.acc);S.hist.av.push(b.acc);
+}
+
+// ---------- Vẽ ----------
+const cv=$("cv"),cx=cv.getContext("2d"),cc=$("cc"),cg=cc.getContext("2d"),cn=$("cn"),cnx=cn.getContext("2d");
+const off=document.createElement("canvas");const G0=56;off.width=G0;off.height=G0;const ox=off.getContext("2d");
+function toPx(x,y){return [(x+1.1)/2.2*cv.width,(1.1-y)/2.2*cv.height];}
+function drawBoundary(){
+  const img=ox.createImageData(G0,G0),X=[];
+  for(let j=0;j<G0;j++)for(let i=0;i<G0;i++)X.push([-1.1+2.2*(i+0.5)/G0,1.1-2.2*(j+0.5)/G0]);
+  const P=forward(X).P;
+  for(let q=0;q<P.length;q++){let r=0,g=0,b=0;for(let k=0;k<P[q].length;k++){r+=P[q][k]*COLORS[k][0];g+=P[q][k]*COLORS[k][1];b+=P[q][k]*COLORS[k][2];}
+    img.data[4*q]=255-0.5*(255-r);img.data[4*q+1]=255-0.5*(255-g);img.data[4*q+2]=255-0.5*(255-b);img.data[4*q+3]=255;}
+  ox.putImageData(img,0,0);
+  cx.imageSmoothingEnabled=true;cx.drawImage(off,0,0,cv.width,cv.height);
+  cx.strokeStyle="#C9D6EE";cx.lineWidth=1;cx.beginPath();const [x0,y0]=toPx(0,0);cx.moveTo(x0,0);cx.lineTo(x0,cv.height);cx.moveTo(0,y0);cx.lineTo(cv.width,y0);cx.stroke();
+  for(const p of S.data.train){const [px,py]=toPx(p[0],p[1]);cx.beginPath();cx.arc(px,py,5,0,7);cx.fillStyle="rgb("+COLORS[p[2]].join(",")+")";cx.fill();cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.stroke();}
+  for(const p of S.data.val){const [px,py]=toPx(p[0],p[1]);cx.beginPath();cx.arc(px,py,6,0,7);cx.strokeStyle="rgb("+COLORS[p[2]].join(",")+")";cx.lineWidth=2.5;cx.stroke();}
+  for(const p of HL){const [px,py]=toPx(p[0],p[1]);cx.beginPath();cx.arc(px,py,10,0,7);cx.strokeStyle="#FFB800";cx.lineWidth=3.5;cx.stroke();}
+}
+function plot(ctx,box,series,ymin,ymax,title,fmt){
+  const [x,y,w,h]=box;ctx.fillStyle="#F5F8FF";ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle="#D7E1F3";ctx.lineWidth=1;ctx.fillStyle="#5B6784";ctx.font="15px sans-serif";
+  for(let i=0;i<=4;i++){const yy=y+h-h*i/4;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();ctx.fillText(fmt(ymin+(ymax-ymin)*i/4),x-42,yy+5);}
+  ctx.font="bold 16px sans-serif";ctx.fillStyle="#17284B";ctx.fillText(title,x,y-8);
+  const n=Math.max(series[0].d.length,2);
+  for(const s of series){ctx.beginPath();ctx.strokeStyle=s.c;ctx.lineWidth=3;ctx.setLineDash(s.dash||[]);
+    s.d.forEach((v,i)=>{const px=x+w*i/(n-1),py=y+h-h*Math.min(1,Math.max(0,(v-ymin)/(ymax-ymin)));if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});ctx.stroke();ctx.setLineDash([]);}
+  ctx.fillStyle="#5B6784";ctx.font="14px sans-serif";ctx.fillText("epoch 0",x,y+h+18);ctx.fillText("epoch "+(S.epoch),x+w-62,y+h+18);
+}
+function drawCurves(){
+  cg.clearRect(0,0,cc.width,cc.height);const H=S.hist;
+  const jmax=Math.max(1.2,H.jt[0]*1.05,Math.max(...H.jv.slice(0,5)));
+  plot(cg,[50,34,225,235],[{d:H.jt,c:"#1F6AC8"},{d:H.jv,c:"#F0702A",dash:[8,6]}],0,Math.min(jmax,3),"Mất mát J",v=>v.toFixed(2));
+  plot(cg,[365,34,225,235],[{d:H.at,c:"#1F6AC8"},{d:H.av,c:"#F0702A",dash:[8,6]}],0,1,"Độ chính xác",v=>Math.round(v*100)+"%");
+}
+function drawNet(){
+  const W=cn.width,Hh=cn.height;cnx.clearRect(0,0,W,Hh);const sz=S.sizes,Lc=sz.length,xs=sz.map((_,i)=>50+i*(W-100)/(Lc-1));
+  const show=sz.map(n=>Math.min(n,10)),pos=(l,i)=>[xs[l],Hh/2+(i-(show[l]-1)/2)*Math.min(34,(Hh-60)/Math.max(show[l],1))];
+  for(let l=0;l<Lc-1;l++)for(let i=0;i<show[l];i++)for(let j=0;j<show[l+1];j++){
+    const w=S.W[l][i+1][j],[a,b]=pos(l,i),[c,d]=pos(l+1,j);cnx.beginPath();cnx.moveTo(a,b);cnx.lineTo(c,d);
+    cnx.strokeStyle=w>=0?"rgba(31,106,200,"+Math.min(0.9,0.15+Math.abs(w)*0.35)+")":"rgba(240,112,42,"+Math.min(0.9,0.15+Math.abs(w)*0.35)+")";cnx.lineWidth=Math.min(5,0.4+Math.abs(w)*1.2);cnx.stroke();}
+  for(let l=0;l<Lc;l++)for(let i=0;i<show[l];i++){const [a,b]=pos(l,i);cnx.beginPath();cnx.arc(a,b,11,0,7);
+    cnx.fillStyle=l===Lc-1?"rgb("+COLORS[i].join(",")+")":(l===0?"#FFC93C":"#fff");cnx.fill();cnx.strokeStyle="#17284B";cnx.lineWidth=2;cnx.stroke();}
+  cnx.fillStyle="#17284B";cnx.font="bold 17px sans-serif";cnx.textAlign="center";
+  cnx.fillText("đầu vào",xs[0],22);for(let l=1;l<Lc-1;l++)cnx.fillText("ẩn "+l+" ("+sz[l]+")",xs[l],22);cnx.fillText("đầu ra",xs[Lc-1],22);cnx.textAlign="start";
+}
+function drawStats(){
+  const H=S.hist,n=H.jt.length-1;$("sEp").textContent="epoch "+S.epoch;
+  $("sJt").textContent="J huấn luyện: "+H.jt[n].toFixed(3);$("sJv").textContent="J kiểm định: "+H.jv[n].toFixed(3);
+  $("sAt").textContent="đúng (huấn luyện): "+(H.at[n]*100).toFixed(1)+"%";$("sAv").textContent="đúng (kiểm định): "+(H.av[n]*100).toFixed(1)+"%";
+  $("sP").textContent="tham số: "+S.np;
+  let msg="Bấm “Huấn luyện” để bắt đầu.";
+  if(S.epoch>0){
+    const gap=H.jv[n]-H.jt[n],minV=Math.min(...H.jv),K=S.data.K;
+    if(!isFinite(H.jt[n]))msg="J không xác định: η quá lớn, gradient bùng nổ. Giảm η và khởi tạo lại.";
+    else if(H.at[n]<1/K+0.12&&S.epoch>40)msg="Mạng gần như đoán ngẫu nhiên. Có thể mô hình quá đơn giản (thiếu khớp), η quá nhỏ, hoặc đang kẹt ở cao nguyên.";
+    else if(S.epoch>30&&H.jv[n]>minV+0.08&&gap>0.1)msg="Dấu hiệu quá khớp: J kiểm định đã tăng lại so với mức thấp nhất ("+minV.toFixed(2)+"). Thử tăng λ hoặc giảm số nơ-ron.";
+    else if(S.epoch>40&&Math.abs(H.jt[n]-H.jt[n-10])<0.002)msg="J gần như không đổi: mạng đã hội tụ (hoặc đang ở vùng phẳng).";
+    else msg="Đang học: J huấn luyện giảm. Quan sát vùng quyết định uốn theo dữ liệu.";
+  }
+  $("diag").textContent=msg;
+  const bars=$("gbars");bars.innerHTML="";
+  S.gn.forEach((g,l)=>{const w=Math.max(2,Math.min(100,(Math.log10(g+1e-12)+6)/6*100));const d=document.createElement("div");
+    d.innerHTML="<span style='width:58px'>lớp "+(l+1)+(l===S.gn.length-1?" (ra)":"")+"</span><i style='width:"+w*0.55+"%'></i><span>"+(g?g.toExponential(1):"–")+"</span>";bars.appendChild(d);});
+}
+function redraw(){drawBoundary();drawCurves();drawNet();drawStats();}
+
+// ---------- Điều khiển ----------
+let running=false;
+function loop(){if(!running)return;const sp=+$("spd").value;for(let i=0;i<sp;i++)trainEpoch();redraw();if(S.epoch>=3000){toggle(false);return;}requestAnimationFrame(loop);}
+function toggle(on){if(on){HL=[];setStage(-1);}running=on;$("run").textContent=on?"Tạm dừng":"Huấn luyện";$("run").className=on?"stop":"go";if(on)requestAnimationFrame(loop);}
+function newData(){S.data=makeData($("data").value,rngMaker((Math.random()*1e9)|0));initNet();redraw();}
+function labels(){$("vL").textContent=$("L").value;$("vH").textContent=$("H").value;$("vE").textContent=Math.pow(10,+$("eta").value).toPrecision(2).replace(".",",");$("vS").textContent=$("spd").value;}
+["L","H","eta","spd"].forEach(id=>$(id).addEventListener("input",labels));
+["L","H","act"].forEach(id=>$(id).addEventListener("change",()=>{toggle(false);initNet();redraw();}));
+["data"].forEach(id=>$(id).addEventListener("change",()=>{toggle(false);newData();}));
+$("run").onclick=()=>toggle(!running);
+$("step").onclick=()=>{toggle(false);HL=[];setStage(-1);trainEpoch();redraw();};
+$("reset").onclick=()=>{toggle(false);initNet();redraw();};
+$("newdata").onclick=()=>{toggle(false);newData();};
+
+// ---------- Chạy từng bước một mini-batch ----------
+const STG=["Lấy mini-batch","Lan truyền thuận","Tính mất mát J","Lan truyền ngược","Cập nhật W"];
+const STXT=[
+ "Chọn ngẫu nhiên <b>32 mẫu</b> từ tập huấn luyện (viền vàng trên đồ thị). Mỗi lần cập nhật chỉ dùng một nhóm nhỏ như vậy; duyệt hết tập là một <b>epoch</b>.",
+ "Đưa 32 mẫu qua từng lớp: <b>Z = ÃW</b> rồi <b>A = φ(Z)</b>; lớp ra dùng softmax để ra xác suất p của mỗi lớp.",
+ "So p với nhãn thật: <b>J = −trung bình ln p(lớp đúng)</b>. J càng lớn mạng càng sai.",
+ "Đi ngược từ lớp ra: <b>δ = (p − y)/n</b>, rồi truyền về các lớp trước qua <b>V</b> (W bỏ hàng bias) và φ′. Thanh gradient bên dưới cho biết độ lớn gradient từng lớp.",
+ "Đổi trọng số theo gradient: <b>W ← W − η·∇W</b> (SGD) hoặc theo Adam. Vùng quyết định dịch chuyển một chút."];
+const stg=$("stages");
+STG.forEach((t,i)=>{const d=document.createElement("div");d.className="stg";d.id="h-g"+i;d.innerHTML="<b>"+(i+1)+"</b> "+t;stg.appendChild(d);});
+let st={stage:-1};
+function setStage(k,extra){
+  st.stage=k;
+  for(let i=0;i<5;i++){const e=document.getElementById("h-g"+i);if(e)e.className="stg"+(i===k?" on":(i<k?" done":""));}
+  const t=document.getElementById("h-stagetxt");if(!t)return;
+  t.innerHTML=k<0?"Bấm <b>Từng bước</b> để xem một lần cập nhật gồm 5 bước, hoặc <b>Huấn luyện</b> để chạy liên tục (mỗi epoch lặp 5 bước này trên nhiều mini-batch).":STXT[k]+(extra?"<br><span class='ex'>"+extra+"</span>":"");
+}
+function bxy(){const tr=S.data.train;return {X:st.idx.map(i=>[tr[i][0],tr[i][1]]),Y:st.idx.map(i=>tr[i][2])};}
+function jOf(P,Y){let J=0,ok=0;for(let i=0;i<P.length;i++){J-=Math.log(Math.max(P[i][Y[i]],1e-12));let am=0;for(let k=1;k<P[i].length;k++)if(P[i][k]>P[i][am])am=k;if(am===Y[i])ok++;}return {J:J/P.length,acc:ok/P.length};}
+function stepStage(){
+  toggle(false);
+  const k=(st.stage+1)%5;let ex="";
+  if(k===0){const n=S.data.train.length,b=Math.min(32,n),pool=[...Array(n).keys()];
+    for(let i=0;i<b;i++){const j=i+Math.floor(S.rng()*(n-i));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    st.idx=pool.slice(0,b);HL=st.idx.map(i=>S.data.train[i]);st.f=null;st.G=null;ex="Đã chọn "+b+" mẫu.";}
+  else if(k===1){st.f=forward(bxy().X);ex="Kiến trúc: "+S.sizes.join(" → ")+" ("+S.np+" tham số).";}
+  else if(k===2){st.m=jOf(st.f.P,bxy().Y);ex="J (mini-batch) = "+st.m.J.toFixed(3)+", đúng "+Math.round(st.m.acc*100)+"% mẫu trong batch. Mốc đoán đều: ln "+S.data.K+" = "+Math.log(S.data.K).toFixed(3)+".";}
+  else if(k===3){st.G=backward(st.f.As,st.f.Zs,st.f.P,bxy().Y);S.gn=st.G.map(g=>{let s=0;for(const r of g)for(const v of r)s+=v*v;return Math.sqrt(s);});ex="‖∇W‖ theo lớp: "+S.gn.map(v=>v.toExponential(1)).join(" ; ");}
+  else {const {X,Y}=bxy(),before=st.m.J;update(st.G);const after=jOf(forward(X).P,Y).J;HL=[];ex="J của batch: "+before.toFixed(3)+" → "+after.toFixed(3)+(after<before?" (giảm ✔)":" (chưa giảm, bước nhỏ hoặc nhiễu)")+".";}
+  setStage(k,ex);redraw();
+}
+$("stepst").onclick=stepStage;
+function modal(v){const m=document.getElementById("h-modal");m.hidden=false;document.getElementById("h-mtips").hidden=v!=="tips";document.getElementById("h-mcode").hidden=v!=="code";}
+$("tipsbtn").onclick=()=>modal("tips");$("codebtn").onclick=()=>modal("code");
+$("mclose").onclick=()=>{document.getElementById("h-modal").hidden=true;};
+window.__B={toggle:on=>toggle(on)};
+
+labels();newData();setStage(-1);
+window.__demo=S; // để kiểm tra từ bảng điều khiển trình duyệt
+})();
+
+(function(){
+"use strict";
+const $=id=>document.getElementById("u-"+id);
+const TG={
+ sin:{f:x=>Math.sin(2*Math.PI*x)},
+ abs:{f:x=>Math.abs(x)},
+ step:{f:x=>x<0?-0.7:0.7},
+ sq:{f:x=>x*x},
+ gauss:{f:x=>Math.exp(-8*x*x)},
+ multi:{f:x=>0.55*Math.sin(2*Math.PI*x)+0.35*Math.sin(5*Math.PI*x+1)}
+};
+const sig=z=>1/(1+Math.exp(-Math.max(-60,Math.min(60,z))));
+const NX=401,XS=Array.from({length:NX},(_,i)=>-1+2*i/(NX-1));
+const COL=["#1F6AC8","#F0702A","#0E8660","#6B3FC9","#C2185B","#8A5A00"];
+let mode="A",stage=1,F=TG.sin.f,YR=[-1.3,1.3];
+const fmt=(v,d=3)=>(isFinite(v)?v.toFixed(d):"∞").replace(".",",");
+function target(){F=TG[$("fn").value].f;let lo=1e9,hi=-1e9;for(const x of XS){const y=F(x);lo=Math.min(lo,y);hi=Math.max(hi,y);}const m=0.25*(hi-lo+0.2);YR=[Math.min(lo,0)-m,Math.max(hi,0)+m];}
+// ---------- vẽ ----------
+function plot(cv,curves,opt={}){
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height,L=opt.l??44,R=12,T=opt.t??12,B=opt.b??26;
+  c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  const xr=opt.xr||[-1,1],yr=opt.yr||YR;
+  const X=x=>L+(W-L-R)*(x-xr[0])/(xr[1]-xr[0]),Y=y=>H-B-(H-B-T)*(y-yr[0])/(yr[1]-yr[0]);
+  c.font=(opt.fs||13)+"px sans-serif";c.lineWidth=1;
+  const ny=4;for(let i=0;i<=ny;i++){const v=yr[0]+(yr[1]-yr[0])*i/ny,y=Y(v);c.strokeStyle="#E5ECF8";c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillStyle="#5B6784";c.textAlign="right";c.fillText((opt.ylab?opt.ylab(v):v.toFixed(1).replace(".",",")),L-5,y+4);}
+  for(let i=0;i<=4;i++){const v=xr[0]+(xr[1]-xr[0])*i/4,x=X(v);c.strokeStyle="#EEF2FA";c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();c.fillStyle="#5B6784";c.textAlign="center";c.fillText((opt.xlab?opt.xlab(v):v.toFixed(1).replace(".",",")),x,H-B+16);}
+  if(yr[0]<0&&yr[1]>0){c.strokeStyle="#9FB0D0";c.beginPath();c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke();}
+  c.save();c.beginPath();c.rect(L,T,W-L-R,H-T-B);c.clip();
+  for(const cu of curves){
+    if(cu.fill){c.beginPath();cu.xs.forEach((x,i)=>{const px=X(x),py=Y(cu.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});c.lineTo(X(cu.xs[cu.xs.length-1]),Y(0));c.lineTo(X(cu.xs[0]),Y(0));c.closePath();c.fillStyle=cu.fill;c.fill();}
+    c.beginPath();cu.xs.forEach((x,i)=>{const px=X(x),py=Y(cu.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});
+    c.strokeStyle=cu.c;c.lineWidth=cu.w||2;c.setLineDash(cu.dash||[]);c.stroke();c.setLineDash([]);
+  }
+  c.restore();
+  if(opt.marks)for(const m of opt.marks){c.strokeStyle=m.c;c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(X(m.x),T);c.lineTo(X(m.x),H-B);c.stroke();c.setLineDash([]);}
+  if(opt.labels)for(const m of opt.labels){c.font="bold 13px sans-serif";c.fillStyle=m.c;c.textAlign=m.al||"center";c.fillText(m.t,X(m.x),Y(m.y));}
+  if(opt.title){c.fillStyle="#17284B";c.font="bold "+(opt.fs||13)+"px sans-serif";c.textAlign="left";c.fillText(opt.title,L+4,T+13);}
+  return {X,Y};
+}
+// ---------- Chế độ A: dựng bằng tay ----------
+function kVal(){return Math.pow(10,+$("k").value);}
+function neuronsA(){
+  const k=kVal(),t=+$("t").value;
+  if(stage===1)return {ns:[{v:1,w:k,b:-k*t}],info:{}};
+  if(stage===2){const wd=+$("wd").value,h=+$("h").value,a=t-wd/2,b=t+wd/2;return {ns:[{v:h,w:k,b:-k*a},{v:-h,w:k,b:-k*b}],info:{a,b,h}};}
+  const M=stage===3?4:+$("M").value,lo=-1.1,hi=1.1,d=(hi-lo)/M,ns=[];
+  for(let i=0;i<M;i++){const a=lo+i*d,b=a+d,h=F((a+b)/2);ns.push({v:h,w:k,b:-k*a},{v:-h,w:k,b:-k*b});}
+  return {ns,info:{M}};
+}
+const gOf=(ns,x,c=0)=>{let s=c;for(const n of ns)s+=n.v*sig(n.w*x+n.b);return s;};
+function supErr(ns,c=0){let m=0,s=0;for(const x of XS){const e=gOf(ns,x,c)-F(x);m=Math.max(m,Math.abs(e));s+=e*e;}return {max:m,mse:s/NX};}
+const CAPS={
+ 1:"Bước 1 (một sigmoid): đường xanh mờ là σ(k(x−t)); đường cam trùng với nó vì mạng chỉ có một nơ-ron, trọng số ra bằng 1. Đường đứt xanh đậm là f(x), chỉ để so sánh. Vạch đứt đứng là vị trí bậc x = t = −b/w.",
+ 2:"Bước 2 (hai sigmoid): đường xanh mờ là +h·σ(k(x−a)), đường tím mờ là −h·σ(k(x−b)); đường cam là tổng của hai đường này, tức một cột cao h trên [a, b]. Đường đứt xanh đậm là f(x), chỉ để so sánh. Hai vạch đứt đứng đánh dấu a và b.",
+ 3:"Bước 3 (M = 4 cột cố định): mỗi màu là một cột, tức hiệu của hai sigmoid cùng màu: nét đứt dài là +hᵢ·σ(k(x−aᵢ)), nét đứt chấm là −hᵢ·σ(k(x−bᵢ)), vùng tô là cột cao hᵢ = f(tâm đoạn). Đường cam là tổng 4 cột (8 sigmoid); đường xanh đậm liền là f(x).",
+ 4:"Bước 4: M tự chọn. Đường cam là tổng của 2M sigmoid (các đóng góp riêng ở biểu đồ bên phải); đường xanh đậm liền là f(x), khoảng cách giữa hai đường chính là sai số. Kéo M và k để thấy sai số giảm.",
+ B:"Đường cam là đầu ra g(x) của mạng 1–N–1; đường xanh đậm là f(x). Đóng góp của từng nơ-ron ẩn ở biểu đồ bên phải; hiệu giữa hai đường là sai số."};
+function drawA(){
+  $("cap").textContent=CAPS[stage];
+  const {ns,info}=neuronsA(),k=kVal(),t=+$("t").value;
+  const g=XS.map(x=>gOf(ns,x));
+  const show=stage>=3||true;
+  const cur=[];const lab=[];
+  if(stage===3){ // M = 4: vẽ từng cặp sigmoid thành phần và cột tương ứng
+    const M=info.M;
+    for(let i=0;i<M;i++){const col=COL[i%COL.length],n1=ns[2*i],n2=ns[2*i+1];
+      cur.push({xs:XS,ys:XS.map(x=>n1.v*sig(n1.w*x+n1.b)+n2.v*sig(n2.w*x+n2.b)),c:col+"CC",fill:col+"30",w:2.5});
+      cur.push({xs:XS,ys:XS.map(x=>n1.v*sig(n1.w*x+n1.b)),c:col+"88",w:1.6,dash:[6,4]});
+      cur.push({xs:XS,ys:XS.map(x=>n2.v*sig(n2.w*x+n2.b)),c:col+"88",w:1.6,dash:[2,4]});}
+  }
+  if(stage<=2){ // vẽ mờ từng sigmoid thành phần
+    ns.forEach((n,i)=>{const pos=n.v>=0;const col=i===0?"31,106,200":"107,63,201";
+      cur.push({xs:XS,ys:XS.map(x=>n.v*sig(n.w*x+n.b)),c:"rgba("+col+",.55)",fill:"rgba("+col+",.10)",w:2.5,dash:[]});
+      const x0=-n.b/n.w;
+      lab.push({x:x0+0.06,al:"left",y:n.v*0.5+(pos?0.1:-0.12),t:(stage===1?"σ(k(x−t))":(i===0?"+h·σ(k(x−a))":"−h·σ(k(x−b))")),c:"rgb("+col+")"});});
+  }
+  cur.push({xs:XS,ys:XS.map(F),c:"#17284B",w:3,dash:stage<3?[7,5]:[]},{xs:XS,ys:g,c:"#F0702A",w:3});
+  const yr=stage<3?[Math.min(YR[0],-1.3),Math.max(YR[1],1.6)]:YR;
+  const marks=[];if(stage<=2)ns.forEach((n,i)=>marks.push({x:-n.b/n.w,c:i?"#6B3FC9":"#1F6AC8"}));
+  plot($("cv"),cur,{yr,marks,labels:lab});
+  // nơ-ron thành phần
+  const nc=ns.map((n,i)=>({xs:XS,ys:XS.map(x=>n.v*sig(n.w*x+n.b)),c:n.v>=0?"rgba(31,106,200,.75)":"rgba(217,72,15,.75)",w:stage>=3?1.2:2.5}));
+  plot($("cn"),nc,{yr:stage<3?[Math.min(-1.3,yr[0]),Math.max(1.6,yr[1])]:YR,title:"Đóng góp của từng nơ-ron ẩn: vⱼ·σ(wⱼx+bⱼ)  ("+ns.length+" nơ-ron)",fs:12});
+  // đường cong phụ
+  let txt="",e=null;
+  if(stage>=3){e=supErr(ns);}
+  if(stage===4){
+    const pts=[];for(let M=1;M<=40;M++){const lo=-1.1,hi=1.1,d=(hi-lo)/M,l=[];for(let i=0;i<M;i++){const a=lo+i*d,b=a+d,h=F((a+b)/2);l.push({v:h,w:k,b:-k*a},{v:-h,w:k,b:-k*b});}pts.push(supErr(l).max);}
+    const lg=pts.map(v=>Math.log10(Math.max(v,1e-4)));
+    plot($("cl"),[{xs:pts.map((_,i)=>i+1),ys:lg,c:"#0E8660",w:2.5}],{xr:[1,40],yr:[-2,0.5],title:"Sai số lớn nhất theo số cột M (thang log₁₀)",ylab:v=>"10^"+Math.round(v),xlab:v=>Math.round(v),fs:12});
+  }else if(stage===3){
+    const pts=[];for(let M=1;M<=40;M++){const lo=-1.1,hi=1.1,d=(hi-lo)/M,l=[];for(let i=0;i<M;i++){const a=lo+i*d,b=a+d,h=F((a+b)/2);l.push({v:h,w:k,b:-k*a},{v:-h,w:k,b:-k*b});}pts.push(supErr(l).max);}
+    plot($("cl"),[{xs:pts.map((_,i)=>i+1),ys:pts.map(v=>Math.log10(Math.max(v,1e-4))),c:"#0E8660",w:2.5}],{xr:[1,40],yr:[-2,0.5],title:"Sai số lớn nhất theo số cột M (thang log₁₀)",ylab:v=>"10^"+Math.round(v),xlab:v=>Math.round(v),marks:[{x:info.M,c:"#F0702A"}],fs:12});
+  }else{
+    // dạng một sigmoid với các k khác nhau
+    const ks=[1,3,10,50],cs=ks.map((kk,i)=>({xs:XS,ys:XS.map(x=>sig(kk*(x-t))),c:COL[i],w:2.2}));
+    cs.push({xs:XS,ys:XS.map(x=>sig(k*(x-t))),c:"#17284B",w:3,dash:[6,4]});
+    plot($("cl"),cs,{yr:[-0.1,1.1],title:"σ(k(x−t)) với k = 1, 3, 10, 50 (đứt đoạn: k hiện tại)",fs:12});
+  }
+  const K=fmt(k,1);
+  if(stage===1){const w=4/k;txt=`<b>Bước 1 · Một sigmoid.</b> Nơ-ron ẩn tính <b>a = σ(wx + b)</b>, σ(z) = 1/(1 + e<sup>−z</sup>). Chọn <b>w = k = ${K}</b>, <b>b = −k·t = ${fmt(-k*t,2)}</b> thì a ≈ 0 khi x &lt; t và ≈ 1 khi x &gt; t: một “bậc thang” đặt tại <b>x = −b/w = ${fmt(t,2)}</b>. Vùng chuyển có độ rộng ≈ 4/k = ${fmt(w,3)}. Kéo <b>k</b> lên để bậc càng dựng đứng.`;}
+  else if(stage===2){txt=`<b>Bước 2 · Hai sigmoid tạo một “cột”.</b> Lấy hai nơ-ron cùng độ dốc k, đặt tại a = ${fmt(info.a,2)} và b = ${fmt(info.b,2)}, trọng số ra <b>+h</b> và <b>−h</b> (h = ${fmt(info.h,2)}): <b>g(x) = h·[σ(k(x−a)) − σ(k(x−b))]</b>. Kết quả ≈ h trong [a, b] và ≈ 0 ngoài đó: một cột chữ nhật tùy ý về vị trí, bề rộng, chiều cao.`;}
+  else if(stage===3){txt=`<b>Bước 3 · Ghép nhiều cột.</b> Chia [−1, 1] thành <b>M = ${info.M}</b> đoạn (cố định để dễ quan sát); cột thứ i cao bằng f(tâm đoạn). <b>g(x) = Σᵢ hᵢ[σ(k(x−aᵢ)) − σ(k(x−bᵢ))]</b>, tức mạng 1–${2*info.M}–1. Sai số lớn nhất = <b>${fmt(e.max)}</b>, MSE = ${fmt(e.mse,4)}. Biểu đồ dưới cho thấy sai số theo M (vạch cam: M = 4). Muốn sai số nhỏ hơn thì phải tăng M: xem bước 4.`;}
+  else{txt=`<b>Bước 4 · Tăng M và k.</b> Sai số có hai nguồn: <b>bề rộng cột</b> (giảm khi tăng M) và <b>độ dốc sigmoid</b> (giảm khi tăng k). Hiện M = ${info.M}, k = ${K}: sai số lớn nhất = <b>${fmt(e.max)}</b>. Thử k nhỏ (≈ 3) với M lớn: các sigmoid không còn dựng đứng nên cột bị “nhòe”, sai số không giảm thêm. Cả hai cùng lớn thì sai số → 0: đó chính là nội dung của định lý.`;}
+  $("txt").innerHTML=txt;
+  $("stat").innerHTML=e?`<span class="pill">nơ-ron ẩn: ${ns.length}</span><span class="pill">tham số: ${3*ns.length+1}</span><span class="pill">sai số lớn nhất: ${fmt(e.max)}</span><span class="pill">MSE: ${fmt(e.mse,4)}</span>`:`<span class="pill">nơ-ron ẩn: ${ns.length}</span><span class="pill">tham số: ${3*ns.length+1}</span>`;
+}
+// ---------- Chế độ B: huấn luyện ----------
+let NN=null,run=false,hist=[];
+function randn(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+const ACT={sigmoid:{f:sig,d:a=>a*(1-a)},tanh:{f:Math.tanh,d:a=>1-a*a},relu:{f:z=>z>0?z:0,d:(a)=>a>0?1:0}};
+function initNN(){
+  const N=+$("N").value,w=[],b=[],v=[];
+  for(let j=0;j<N;j++){const s=Math.random()<.5?-1:1,ww=s*(2+6*Math.random()),t=2.2*Math.random()-1.1;w.push(ww);b.push(-ww*t);v.push(0.3*randn());}
+  NN={N,w,b,v,c:0,mw:new Float64Array(N),vw:new Float64Array(N),mb:new Float64Array(N),vb:new Float64Array(N),mv:new Float64Array(N),vv:new Float64Array(N),mc:0,vc:0,t:0,act:$("act").value};
+  hist=[];
+}
+const TR=Array.from({length:161},(_,i)=>-1+2*i/160);
+function stepNN(){
+  const n=NN,A=ACT[n.act],N=n.N,gw=new Float64Array(N),gb=new Float64Array(N),gv=new Float64Array(N);let gc=0,loss=0;
+  for(const x of TR){
+    const a=new Float64Array(N);let o=n.c;
+    for(let j=0;j<N;j++){a[j]=A.f(n.w[j]*x+n.b[j]);o+=n.v[j]*a[j];}
+    const e=o-F(x);loss+=e*e;const d=2*e/TR.length;gc+=d;
+    for(let j=0;j<N;j++){gv[j]+=d*a[j];const q=d*n.v[j]*A.d(a[j]);gw[j]+=q*x;gb[j]+=q;}
+  }
+  n.t++;const lr=+$("lr").value,b1=.9,b2=.999,c1=1-Math.pow(b1,n.t),c2=1-Math.pow(b2,n.t);
+  const up=(p,g,m,vv,j)=>{m[j]=b1*m[j]+(1-b1)*g;vv[j]=b2*vv[j]+(1-b2)*g*g;p[j]-=lr*(m[j]/c1)/(Math.sqrt(vv[j]/c2)+1e-8);};
+  for(let j=0;j<N;j++){up(n.w,gw[j],n.mw,n.vw,j);up(n.b,gb[j],n.mb,n.vb,j);up(n.v,gv[j],n.mv,n.vv,j);}
+  n.mc=b1*n.mc+(1-b1)*gc;n.vc=b2*n.vc+(1-b2)*gc*gc;n.c-=lr*(n.mc/c1)/(Math.sqrt(n.vc/c2)+1e-8);
+  hist.push(loss/TR.length);
+}
+function drawB(){
+  $("cap").textContent=CAPS.B;
+  const n=NN,A=ACT[n.act],N=n.N;
+  const out=x=>{let o=n.c;for(let j=0;j<N;j++)o+=n.v[j]*A.f(n.w[j]*x+n.b[j]);return o;};
+  const g=XS.map(out);let me=0,ms=0;XS.forEach((x,i)=>{const e=g[i]-F(x);me=Math.max(me,Math.abs(e));ms+=e*e;});ms/=NX;
+  const yr=[Math.min(YR[0],...g)-0.05,Math.max(YR[1],...g)+0.05];
+  plot($("cv"),[{xs:XS,ys:XS.map(F),c:"#17284B",w:3},{xs:XS,ys:g,c:"#F0702A",w:3}],{yr:[Math.max(yr[0],YR[0]-1.5),Math.min(yr[1],YR[1]+1.5)]});
+  const nc=[];for(let j=0;j<N;j++)nc.push({xs:XS,ys:XS.map(x=>n.v[j]*A.f(n.w[j]*x+n.b[j])),c:COL[j%COL.length]+"AA",w:1.4});
+  plot($("cn"),nc,{yr:[Math.max(yr[0],YR[0]-2.5),Math.min(yr[1],YR[1]+2.5)],title:"Đóng góp của từng nơ-ron ẩn  ("+N+" nơ-ron)",fs:12});
+  const L=hist.length?hist.map(v=>Math.log10(Math.max(v,1e-8))):[0,0];
+  plot($("cl"),[{xs:L.map((_,i)=>i),ys:L,c:"#0E8660",w:2.5}],{xr:[0,Math.max(10,hist.length)],yr:[Math.min(-4,Math.min(...L)-0.2),Math.max(0.5,Math.max(...L)+0.2)],title:"Mất mát MSE theo bước huấn luyện (thang log₁₀)",ylab:v=>"10^"+Math.round(v),xlab:v=>Math.round(v),fs:12});
+  $("stat").innerHTML=`<span class="pill">bước: ${n.t}</span><span class="pill">nơ-ron ẩn: ${N}</span><span class="pill">tham số: ${3*N+1}</span><span class="pill">MSE: ${fmt(ms,4)}</span><span class="pill">sai số lớn nhất: ${fmt(me)}</span>`;
+  const nm={sigmoid:"sigmoid",tanh:"tanh",relu:"ReLU"}[n.act];
+  $("txt").innerHTML=`<b>Học bằng gradient (Adam).</b> Mạng 1–${N}–1 với hàm kích hoạt <b>${nm}</b>: g(x) = c + Σ vⱼ·φ(wⱼx + bⱼ). Mỗi nơ-ron đóng góp một “bậc” đặt tại −bⱼ/wⱼ với độ cao vⱼ; huấn luyện dịch các bậc và đổi độ cao để các đóng góp (đường mảnh ở biểu đồ bên) cộng lại thành đường cam. Thử <b>N = 1, 2, 3, 5, 10, 30</b> để thấy mạng càng rộng càng khớp. <i>Lưu ý:</i> định lý chỉ nói trọng số tốt <u>tồn tại</u>; huấn luyện có thể kẹt (bấm “Khởi tạo lại” để thử lần khác).`;
+}
+// ---------- điều khiển ----------
+function labels(){
+  $("vk").textContent=fmt(kVal(),1);$("vt").textContent=fmt(+$("t").value,2);$("vwd").textContent=fmt(+$("wd").value,2);$("vh").textContent=fmt(+$("h").value,2);$("vM").textContent=$("M").value;$("vN").textContent=$("N").value;$("vlr").textContent=fmt(+$("lr").value,3);
+  document.querySelectorAll("#tabC [data-st]").forEach(b=>b.className=(mode==="A"&&+b.dataset.st===stage)?"on":"sec2");
+  $("mA").className=mode==="A"?"on":"sec2";$("mB").className=mode==="B"?"on":"sec2";
+  $("gA").hidden=mode!=="A";$("gB").hidden=mode!=="B";
+  const sh=(id,on)=>$(id).hidden=!on;
+  sh("rt",mode==="A"&&stage<=2);sh("rwd",mode==="A"&&stage===2);sh("rh",mode==="A"&&stage===2);sh("rM",mode==="A"&&stage===4);
+}
+function redraw(){labels();if(mode==="A")drawA();else drawB();}
+function toggle(on){run=on;$("run").textContent=on?"Tạm dừng":"Huấn luyện";$("run").className=on?"stop":"go";if(on)requestAnimationFrame(loop);}
+function loop(){if(!run)return;for(let i=0;i<12;i++)stepNN();drawB();labels();if(NN.t>40000){toggle(false);return;}requestAnimationFrame(loop);}
+function setMode(m){toggle(false);mode=m;if(m==="B"&&!NN)initNN();redraw();}
+$("mA").onclick=()=>setMode("A");$("mB").onclick=()=>setMode("B");
+document.querySelectorAll("#tabC [data-st]").forEach(b=>b.onclick=()=>{stage=+b.dataset.st;if(stage===2&&$("h").dataset.u!=="1"){}mode="A";toggle(false);redraw();});
+["k","t","wd","h","M"].forEach(id=>$(id).addEventListener("input",()=>{if(mode==="A")redraw();}));
+$("fn").addEventListener("change",()=>{toggle(false);target();if(NN){hist=[];initNN();}redraw();});
+$("N").addEventListener("input",()=>{toggle(false);initNN();redraw();});
+$("act").addEventListener("change",()=>{toggle(false);initNN();redraw();});
+$("lr").addEventListener("input",labels);
+$("run").onclick=()=>toggle(!run);
+$("reinit").onclick=()=>{toggle(false);initNN();redraw();};
+$("go1k").onclick=()=>{toggle(false);for(let i=0;i<1000;i++)stepNN();redraw();};
+window.__C={stop:()=>toggle(false),redraw:()=>redraw()};
+target();redraw();
+})();
+
+(function(){
+"use strict";
+const $=id=>document.getElementById("d-"+id);
+const sig=z=>1/(1+Math.exp(-Math.max(-60,Math.min(60,z))));
+const AL=()=>+$("al").value;
+const f1=(v,d=2)=>{let t=isFinite(v)?v.toFixed(d):"∞";if(/^-0(\.0+)?$/.test(t))t=t.slice(1);return t.replace(".",",");};
+const ACTS={
+ id:{n:"Đồng nhất",f:z=>z,d:z=>1,c:"#5B6784"},
+ sign:{n:"Hàm dấu",f:z=>z>=0?1:-1,d:z=>0,c:"#8A5A00"},
+ sigmoid:{n:"Sigmoid",f:sig,d:z=>{const s=sig(z);return s*(1-s);},c:"#1F6AC8"},
+ tanh:{n:"tanh",f:Math.tanh,d:z=>{const t=Math.tanh(z);return 1-t*t;},c:"#0E8660"},
+ relu:{n:"ReLU",f:z=>z>0?z:0,d:z=>z>0?1:0,c:"#D9480F"},
+ leaky:{n:"Leaky ReLU",f:z=>z>0?z:AL()*z,d:z=>z>0?1:AL(),c:"#C2185B"},
+ elu:{n:"ELU",f:z=>z>0?z:Math.expm1(z),d:z=>z>0?1:Math.exp(z),c:"#6B3FC9"},
+ softplus:{n:"Softplus",f:z=>z>30?z:Math.log1p(Math.exp(z)),d:sig,c:"#0891B2"},
+ swish:{n:"Swish (SiLU)",f:z=>z*sig(z),d:z=>{const s=sig(z);return s+z*s*(1-s);},c:"#B45309"}
+};
+const INFO={
+ id:["φ(z) = z","(−∞, +∞)","φ′ = 1. Dùng ở lớp ra của bài toán hồi quy. Ở lớp ẩn nó làm cả mạng suy biến thành một hàm tuyến tính."],
+ sign:["φ(z) = +1 nếu z ≥ 0; −1 nếu z &lt; 0","{−1, +1}","Hàm của Perceptron. φ′ = 0 hầu khắp nơi nên không thể huấn luyện bằng gradient (lý do phải chuyển sang sigmoid)."],
+ sigmoid:["φ(z) = 1 / (1 + e<sup>−z</sup>)","(0, 1)","φ′ = φ(1 − φ) ≤ 0,25. Đầu ra là xác suất nên hợp lớp ra nhị phân, nhưng bão hòa ở hai đầu và không có tâm 0, dễ gây gradient biến mất ở lớp ẩn."],
+ tanh:["φ(z) = (e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e<sup>−z</sup>)","(−1, 1)","φ′ = 1 − φ² ≤ 1. Có tâm 0 nên thường tốt hơn sigmoid ở lớp ẩn, nhưng vẫn bão hòa khi |z| lớn."],
+ relu:["φ(z) = max(0, z)","[0, +∞)","φ′ = 1 nếu z &gt; 0, ngược lại 0. Tính nhanh, không bão hòa phía dương. Nhược điểm: nơ-ron có z ≤ 0 với mọi mẫu sẽ “chết” (gradient bằng 0, không học nữa)."],
+ leaky:["φ(z) = z nếu z &gt; 0; αz nếu z ≤ 0","(−∞, +∞)","φ′ ∈ {α, 1}. Luôn còn gradient nhỏ α ở phía âm nên tránh được ReLU chết. Kéo thanh α để thấy phần âm thay đổi."],
+ elu:["φ(z) = z nếu z &gt; 0; e<sup>z</sup> − 1 nếu z ≤ 0","(−1, +∞)","Mượt tại 0, đầu ra âm nhỏ kéo giá trị trung bình về gần 0; nhưng phải tính hàm mũ nên chậm hơn ReLU."],
+ softplus:["φ(z) = ln(1 + e<sup>z</sup>)","(0, +∞)","Bản “làm mượt” của ReLU; φ′ chính là sigmoid. Luôn dương, nhưng phía âm φ′ rất nhỏ."],
+ swish:["φ(z) = z · σ(z)","[≈ −0,28, +∞)","Mượt, không đơn điệu (có một chỗ lõm nhỏ ở phía âm), dùng trong nhiều mạng hiện đại. Ở phía dương gần như ReLU."],
+ softmax:["p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>","(0, 1), tổng bằng 1","Dùng ở lớp ra phân loại nhiều lớp. Khi tính cần trừ giá trị lớn nhất khỏi mọi z để không tràn số. Tham số nhiệt độ T: T nhỏ → gần one-hot, T lớn → gần phân phối đều."]
+};
+const KEYS=Object.keys(ACTS);
+// dmax tham chiếu
+const DMAX={};KEYS.forEach(k=>{let m=0;for(let z=-8;z<=8;z+=0.01)m=Math.max(m,Math.abs(ACTS[k].d(z)));DMAX[k]=m||1;});
+const TG={sin:{n:"sin(2πx)",f:x=>Math.sin(2*Math.PI*x)},abs:{n:"|x|",f:x=>Math.abs(x)},sq:{n:"x²",f:x=>x*x},gauss:{n:"Gauss",f:x=>Math.exp(-8*x*x)},multi:{n:"Sóng phức hợp",f:x=>0.55*Math.sin(2*Math.PI*x)+0.35*Math.sin(5*Math.PI*x+1)}};
+// ---------- vẽ chung ----------
+function plot(cv,curves,o={}){
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height,L=o.l??44,R=o.r??12,T=o.t??(o.legend?32:14),B=o.b??26;
+  c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  const xr=o.xr||[-6,6],yr=o.yr||[-1.5,1.5];
+  const X=x=>L+(W-L-R)*(x-xr[0])/(xr[1]-xr[0]),Y=y=>H-B-(H-B-T)*(y-yr[0])/(yr[1]-yr[0]);
+  c.font=(o.fs||13)+"px sans-serif";c.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=yr[0]+(yr[1]-yr[0])*i/4,y=Y(v);c.strokeStyle="#E5ECF8";c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillStyle="#5B6784";c.textAlign="right";c.fillText(o.ylab?o.ylab(v):f1(v,1),L-5,y+4);}
+  for(let i=0;i<=4;i++){const v=xr[0]+(xr[1]-xr[0])*i/4,x=X(v);c.strokeStyle="#EEF2FA";c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();c.fillStyle="#5B6784";c.textAlign="center";c.fillText(o.xlab?o.xlab(v):f1(v,1),x,H-B+16);}
+  if(yr[0]<0&&yr[1]>0){c.strokeStyle="#9FB0D0";c.beginPath();c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke();}
+  if(xr[0]<0&&xr[1]>0){c.strokeStyle="#9FB0D0";c.beginPath();c.moveTo(X(0),T);c.lineTo(X(0),H-B);c.stroke();}
+  c.save();c.beginPath();c.rect(L,T,W-L-R,H-T-B);c.clip();
+  for(const b of o.bands||[]){c.fillStyle=b.c;c.fillRect(X(b.x0),T,X(b.x1)-X(b.x0),H-T-B);}
+  for(const cu of curves){c.beginPath();cu.xs.forEach((x,i)=>{const px=X(x),py=Y(cu.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});c.strokeStyle=cu.c;c.lineWidth=cu.w||2;c.setLineDash(cu.dash||[]);c.stroke();c.setLineDash([]);}
+  for(const m of o.marks||[]){c.strokeStyle=m.c;c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(X(m.x),T);c.lineTo(X(m.x),H-B);c.stroke();c.setLineDash([]);}
+  for(const p of o.pts||[]){c.beginPath();c.arc(X(p.x),Y(p.y),6,0,7);c.fillStyle=p.c;c.fill();c.strokeStyle="#fff";c.lineWidth=2;c.stroke();}
+  c.restore();
+  for(const m of o.labels||[]){c.font="bold 13px sans-serif";c.fillStyle=m.c;c.textAlign=m.al||"left";c.fillText(m.t,X(m.x),Y(m.y));}
+  if(o.title){c.fillStyle="#17284B";c.font="bold "+(o.fs||13)+"px sans-serif";c.textAlign="left";c.fillText(o.title,L+4,15);}
+  if(o.legend){let x=L+4,y=28;c.font="12px sans-serif";for(const g of o.legend){const w=24+c.measureText(g.t).width+8;if(x+w>W-8){x=L+4;y+=15;}c.strokeStyle=g.c;c.lineWidth=g.w||3;c.beginPath();c.moveTo(x,y-4);c.lineTo(x+16,y-4);c.stroke();c.fillStyle="#17284B";c.textAlign="left";c.fillText(g.t,x+20,y);x+=w;}}
+  return {X,Y};
+}
+function heat(cv,val,o){ // val(x1,x2)->giá trị; vẽ bản đồ nhiệt vuông
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height,L=o.l??44,T=o.T??14,S=Math.min(W-L-14,H-T-(o.small?20:34)),G=o.G||110,R=o.R||3;
+  c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  const vs=new Float64Array(G*G);let mn=1e9,mx=-1e9;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const v=val(-R+2*R*(i+.5)/G,R-2*R*(j+.5)/G);vs[j*G+i]=v;mn=Math.min(mn,v);mx=Math.max(mx,v);}
+  const div=mn<-1e-9,sc=div?Math.max(Math.abs(mn),Math.abs(mx))||1:(mx||1);
+  const off=document.createElement("canvas");off.width=G;off.height=G;const ox=off.getContext("2d"),im=ox.createImageData(G,G);
+  const pos=o.pos||[31,106,200],neg=[240,112,42];
+  for(let q=0;q<G*G;q++){const v=vs[q]/sc,a=Math.min(1,Math.abs(v)),col=v>=0?pos:neg;for(let k=0;k<3;k++)im.data[4*q+k]=255-a*(255-col[k]);im.data[4*q+3]=255;}
+  ox.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,L,T,S,S);
+  c.strokeStyle="#9FB0D0";c.lineWidth=1.5;c.strokeRect(L,T,S,S);
+  c.font="12px sans-serif";c.fillStyle="#5B6784";c.textAlign="center";
+  for(let i=-3;i<=3;i+=1.5){c.fillText(String(i).replace(".",","),L+S*(i+R)/(2*R),T+S+15);c.textAlign="right";c.fillText(String(i).replace(".",","),L-4,T+S-S*(i+R)/(2*R)+4);c.textAlign="center";}
+  if(!o.small){c.fillStyle="#17284B";c.font="bold 12px sans-serif";c.textAlign="center";c.fillText("x₁",L+S/2,T+S+30);c.save();c.translate(12,T+S/2);c.rotate(-Math.PI/2);c.fillText("x₂",0,0);c.restore();
+  if(!o.noCap){c.fillStyle="#5B6784";c.font="12px sans-serif";c.textAlign="left";c.fillText(div?"xanh: dương · cam: âm":"đậm = giá trị lớn (tối đa "+f1(mx,2)+")",L,H-2);}}
+  return {L,T,S,R,mn,mx};
+}
+// ---------- trạng thái ----------
+let phase=1,hv=null,run=false,NN=null,seed4=7;
+const sm=(z,T)=>{const m=Math.max(...z),e=z.map(v=>Math.exp((v-m)/T)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s);};
+const ZR=Array.from({length:241},(_,i)=>-6+12*i/240);
+// ---------- Công thức hiển thị trên đồ thị ----------
+function FORM(key){const a=f1(AL(),2);return {
+ id:["φ(z) = z","φ′(z) = 1"],
+ sign:["φ(z) = +1 nếu z ≥ 0;  −1 nếu z < 0","φ′(z) = 0  (với z ≠ 0)"],
+ sigmoid:["φ(z) = 1 / (1 + e⁻ᶻ)","φ′(z) = φ(z) · (1 − φ(z))"],
+ tanh:["φ(z) = (eᶻ − e⁻ᶻ) / (eᶻ + e⁻ᶻ)","φ′(z) = 1 − φ(z)²"],
+ relu:["φ(z) = max(0, z)","φ′(z) = 1 nếu z > 0;  0 nếu z ≤ 0"],
+ leaky:["φ(z) = z nếu z > 0;  "+a+"·z nếu z ≤ 0","φ′(z) = 1 nếu z > 0;  "+a+" nếu z ≤ 0"],
+ elu:["φ(z) = z nếu z > 0;  eᶻ − 1 nếu z ≤ 0","φ′(z) = 1 nếu z > 0;  eᶻ nếu z ≤ 0"],
+ softplus:["φ(z) = ln(1 + eᶻ)","φ′(z) = σ(z) = 1 / (1 + e⁻ᶻ)"],
+ swish:["φ(z) = z · σ(z)","φ′(z) = σ(z) + z · σ(z) · (1 − σ(z))"],
+ softmax:["pₖ = eᶻᵏ / Σⱼ eᶻʲ","∂pₖ/∂zⱼ = pₖ (δₖⱼ − pⱼ)"]}[key];}
+function drawFormulas(cv,key,y0,h){
+  const c=cv.getContext("2d"),W=cv.width,F=FORM(key),col=key==="softmax"?"#1F6AC8":ACTS[key].c;
+  c.fillStyle="#F5F8FF";c.strokeStyle="#C9D6EE";c.lineWidth=2;c.beginPath();c.roundRect(14,y0,W-28,h,12);c.fill();c.stroke();
+  c.textAlign="left";c.font="bold 19px 'Cambria Math','Times New Roman',serif";
+  c.fillStyle=col;c.fillText(F[0],28,y0+h*0.38+6);c.fillStyle="#17284B";c.fillText(F[1],28,y0+h*0.78+6);
+}
+// ---------- Phần 1 ----------
+function drawP1(){
+  const key=$("fn").value,z=+$("z").value;
+  if(key==="softmax"){return drawSoft();}
+  const A=ACTS[key],ys=ZR.map(A.f),ds=ZR.map(A.d),th=0.05*DMAX[key];
+  const bounded=["sign","sigmoid","tanh"].includes(key),yr=bounded?[-1.5,1.5]:[-2.2,5];
+  const bands=[];let st=null;ZR.forEach((x,i)=>{const lo=Math.abs(ds[i])<th;if(lo&&st===null)st=x;if((!lo||i===ZR.length-1)&&st!==null){bands.push({x0:st,x1:x,c:"rgba(160,170,190,.22)"});st=null;}});
+  const a=A.f(z),d=A.d(z);
+  plot($("cv"),[{xs:ZR,ys:ys,c:A.c,w:4},{xs:ZR,ys:ds,c:"#17284B",w:3,dash:[8,5]}],{xr:[-6,6],yr,bands,marks:[{x:z,c:"#6B3FC9"}],pts:[{x:z,y:a,c:A.c},{x:z,y:d,c:"#17284B"}],
+   legend:[{c:A.c,t:"φ(z) – "+A.n,w:4},{c:"#17284B",t:"φ′(z) (đứt đoạn)",w:3},{c:"rgba(160,170,190,.6)",t:"vùng φ′ ≈ 0",w:8}],ylab:v=>f1(v,1),xlab:v=>f1(v,0),b:112});
+  drawFormulas($("cv"),key,$("cv").height-84,72);
+  const others=KEYS.filter(k=>k!=="sign");
+  plot($("c2"),others.map(k=>({xs:ZR,ys:ZR.map(ACTS[k].f),c:k===key?ACTS[k].c:ACTS[k].c+"66",w:k===key?4:1.6})),{xr:[-4,4],yr:[-2,4],title:"So sánh φ(z) của các hàm (đậm: hàm đang chọn)",fs:12,xlab:v=>f1(v,0)});
+  plot($("c3"),others.map(k=>({xs:ZR,ys:ZR.map(ACTS[k].d),c:k===key?ACTS[k].c:ACTS[k].c+"66",w:k===key?4:1.6})),{xr:[-6,6],yr:[-0.1,1.3],title:"So sánh φ′(z): nơi nào gần 0 thì gradient bị chặn",fs:12,xlab:v=>f1(v,0)});
+  const I=INFO[key],sat=bands.length?bands.map(b=>"["+f1(b.x0,1)+" ; "+f1(b.x1,1)+"]").join(" ∪ "):"không có";
+  $("stat").innerHTML=`<span class="pill">z = ${f1(z,2)}</span><span class="pill">φ(z) = ${f1(a,3)}</span><span class="pill">φ′(z) = ${f1(d,3)}</span><span class="pill">φ′ lớn nhất = ${f1(DMAX[key],2)}</span>`;
+  $("txt").innerHTML=`<b>${A.n}.</b> ${I[0]}<br>Miền giá trị: <b>${I[1]}</b>. Vùng |φ′| &lt; 5% giá trị lớn nhất (tô xám): ${sat}.<br>${I[2]}<br><i>Câu hỏi:</i> kéo z ra xa 0 với sigmoid rồi với ReLU, φ′ thay đổi thế nào?`;
+}
+function drawSoft(){
+  const z=[+$("s1").value,+$("s2").value,+$("s3").value],T=+$("T").value,p=sm(z,T),c=$("cv").getContext("2d"),W=$("cv").width,H=$("cv").height;
+  c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  const col=["#1F6AC8","#F0702A","#0E8660"],bx=60,bw=70,base1=270,base2=620;
+  c.font="bold 14px sans-serif";c.fillStyle="#17284B";c.textAlign="left";c.fillText("Điểm số z (đầu vào softmax)",bx,28);c.fillText("Xác suất p = softmax(z / T)",bx,370);
+  c.strokeStyle="#9FB0D0";c.beginPath();c.moveTo(bx-10,base1);c.lineTo(W-30,base1);c.stroke();c.beginPath();c.moveTo(bx-10,base2);c.lineTo(W-30,base2);c.stroke();
+  for(let k=0;k<3;k++){
+    const x=bx+30+k*180,h=z[k]*26;c.fillStyle=col[k];c.fillRect(x,h>=0?base1-h:base1,bw,Math.abs(h));
+    c.fillStyle="#17284B";c.font="bold 15px sans-serif";c.textAlign="center";c.fillText("z"+(k+1)+" = "+f1(z[k],1),x+bw/2,h>=0?base1-h-8:base1-h+20);
+    const hp=p[k]*220;c.fillStyle=col[k];c.fillRect(x,base2-hp,bw,hp);c.fillStyle="#17284B";c.fillText("p"+(k+1)+" = "+f1(p[k],3),x+bw/2,base2-hp-8);
+  }
+  c.fillStyle="#5B6784";c.font="12px sans-serif";c.textAlign="left";c.fillText("Tổng p = "+f1(p.reduce((a,b)=>a+b,0),3),bx,base2+22);
+  drawFormulas($("cv"),"softmax",H-62,52);
+  const zs=ZR.map(x=>x);
+  plot($("c2"),[0,1,2].map(k=>({xs:zs,ys:zs.map(x=>{const zz=z.slice();zz[0]=x;return sm(zz,T)[k];}),c:col[k],w:k?2:4})),{xr:[-6,6],yr:[0,1],title:"p theo z₁ (giữ z₂, z₃ cố định)",fs:12,xlab:v=>f1(v,0),marks:[{x:z[0],c:"#6B3FC9"}]});
+  const Ts=Array.from({length:100},(_,i)=>0.1+4.9*i/99);
+  plot($("c3"),[0,1,2].map(k=>({xs:Ts,ys:Ts.map(t=>sm(z,t)[k]),c:col[k],w:2.6})),{xr:[0.1,5],yr:[0,1],title:"p theo nhiệt độ T: T nhỏ → one-hot, T lớn → đều",fs:12,xlab:v=>f1(v,1),marks:[{x:T,c:"#6B3FC9"}]});
+  $("stat").innerHTML=`<span class="pill">lớp dự đoán: ${p.indexOf(Math.max(...p))+1}</span><span class="pill">T = ${f1(T,2)}</span>`;
+  $("txt").innerHTML=`<b>Softmax.</b> ${INFO.softmax[0]}<br>${INFO.softmax[2]}<br><i>Câu hỏi:</i> cộng cùng một hằng số vào cả ba z thì p có đổi không? Vì sao điều đó cho phép trừ max?`;
+}
+// ---------- Phần 2 ----------
+function drawP2(){
+  const key=$("fn").value,A=ACTS[key],w1=+$("w1").value,w2=+$("w2").value,b=+$("b").value;
+  const zf=(x,y)=>w1*x+w2*y+b;
+  const g=heat($("cv"),(x,y)=>A.f(zf(x,y)),{noCap:true,H2:true});
+  const {L,T,S,R}=g,px=x=>L+S*(x+R)/(2*R),py=y=>T+S-S*(y+R)/(2*R),c=$("cv").getContext("2d");
+  const n2=w1*w1+w2*w2;
+  if(n2>1e-6){
+    const x0=-b*w1/n2,y0=-b*w2/n2,dx=-w2,dy=w1;
+    c.save();c.beginPath();c.rect(L,T,S,S);c.clip();c.strokeStyle="#17284B";c.lineWidth=2.5;c.setLineDash([8,5]);c.beginPath();c.moveTo(px(x0-12*dx),py(y0-12*dy));c.lineTo(px(x0+12*dx),py(y0+12*dy));c.stroke();c.setLineDash([]);
+    const ax=x0,ay=y0,len=1.1/Math.sqrt(n2);c.strokeStyle="#6B3FC9";c.fillStyle="#6B3FC9";c.lineWidth=3;c.beginPath();c.moveTo(px(ax),py(ay));c.lineTo(px(ax+w1*len),py(ay+w2*len));c.stroke();
+    const ex=px(ax+w1*len),ey=py(ay+w2*len),an=Math.atan2(ey-py(ay),ex-px(ax));c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-12*Math.cos(an-.4),ey-12*Math.sin(an-.4));c.lineTo(ex-12*Math.cos(an+.4),ey-12*Math.sin(an+.4));c.fill();c.restore();
+  }
+  {const cc=$("cv").getContext("2d"),F=FORM(key),y0=$("cv").height-70;cc.fillStyle="#F5F8FF";cc.strokeStyle="#C9D6EE";cc.lineWidth=2;cc.beginPath();cc.roundRect(14,y0,$("cv").width-28,62,12);cc.fill();cc.stroke();cc.textAlign="left";cc.font="bold 17px 'Cambria Math','Times New Roman',serif";cc.fillStyle="#17284B";cc.fillText("a = φ(z),  z = w₁x₁ + w₂x₂ + b",28,y0+25);cc.fillStyle=A.c;cc.fillText(F[0]+"      "+F[1],28,y0+50);}
+  let hz=b;if(hv){hz=zf(hv.x,hv.y);c.beginPath();c.arc(px(hv.x),py(hv.y),7,0,7);c.fillStyle="#FFB800";c.fill();c.strokeStyle="#17284B";c.lineWidth=2;c.stroke();}
+  const zr=ZR;
+  plot($("c2"),[{xs:zr,ys:zr.map(A.f),c:A.c,w:3.5}],{xr:[-6,6],yr:key==="sign"||key==="sigmoid"||key==="tanh"?[-1.5,1.5]:[-2,5],title:"Đầu ra theo z = w₁x₁ + w₂x₂ + b",fs:12,pts:[{x:hz,y:A.f(hz),c:"#FFB800"}],marks:[{x:hz,c:"#6B3FC9"}],xlab:v=>f1(v,0)});
+  heat($("c3"),(x,y)=>Math.abs(A.d(zf(x,y))),{pos:[107,63,201],l:30,T:24,small:true});
+  const c3=$("c3").getContext("2d");c3.fillStyle="#17284B";c3.font="bold 12px sans-serif";c3.textAlign="left";c3.fillText("Bản đồ φ′(z) trên mặt phẳng (x₁, x₂)",34,14);c3.font="12px sans-serif";c3.fillStyle="#5B6784";["Tím đậm: φ′ lớn, nơ-ron “nhạy” và học nhanh.","Trắng: φ′ ≈ 0, gradient bị chặn (bão hòa hoặc chết).","Kéo w₁, w₂, b để xem vùng nhạy dịch chuyển.","Giá trị lớn nhất của φ′: "+f1(DMAX[key],2)+"."].forEach((t,i)=>c3.fillText(t,230,70+i*34));
+  $("stat").innerHTML=`<span class="pill">z = ${f1(hz,2)}</span><span class="pill">a = φ(z) = ${f1(A.f(hz),3)}</span><span class="pill">φ′(z) = ${f1(A.d(hz),3)}</span><span class="pill">‖w‖ = ${f1(Math.sqrt(n2),2)}</span>`;
+  $("txt").innerHTML=`<b>Một nơ-ron, ${A.n}.</b> Đường đứt đen là biên z = 0 (siêu phẳng w₁x₁ + w₂x₂ + b = 0); mũi tên tím là hướng của <b>w</b>, hướng làm z tăng. Phía dương bên kia biên, φ quyết định đầu ra tăng <i>như thế nào</i>: nhảy bậc (hàm dấu), chuyển mượt (sigmoid, tanh), hay tuyến tính từng khúc (ReLU, Leaky ReLU). Tăng <b>‖w‖</b> thì sigmoid càng dốc, gần thành hàm dấu. Rê chuột trên đồ thị để xem z, a tại từng điểm.<br><i>Câu hỏi:</i> vì sao bản đồ φ′ ở sigmoid chỉ sáng thành một dải quanh biên?`;
+}
+// ---------- Phần 3: huấn luyện hai mạng ----------
+const TR=Array.from({length:121},(_,i)=>-1+2*i/120);
+function rngm(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function randn(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+function mkNet(Lh,Hn,act){
+  const sizes=[1,...Array(Lh).fill(Hn),1],r=rngm((Math.random()*1e9)|0),W=[],m=[],v=[];
+  for(let l=0;l<sizes.length-1;l++){const fi=sizes[l],fo=sizes[l+1],sc=Math.sqrt((act===ACTS.relu||act===ACTS.leaky?2:1)/fi),w=new Float64Array((fi+1)*fo);for(let i=1;i<=fi;i++)for(let j=0;j<fo;j++)w[i*fo+j]=sc*randn(r)*(l===0?3:1);
+    if(l===0)for(let j=0;j<fo;j++)w[j]=(r()*2-1)*2.5;W.push(w);m.push(new Float64Array(w.length));v.push(new Float64Array(w.length));}
+  return {sizes,W,m,v,act,t:0,loss:[]};
+}
+function fwdAll(net,xs){
+  const L=net.W.length,Z=[],A=[xs.map(x=>Float64Array.of(x))];
+  for(let l=0;l<L;l++){const fi=net.sizes[l],fo=net.sizes[l+1],w=net.W[l],zl=[],al=[];
+    for(const a of A[l]){const z=new Float64Array(fo),o=new Float64Array(fo);for(let j=0;j<fo;j++){let s=w[j];for(let i=0;i<fi;i++)s+=a[i]*w[(i+1)*fo+j];z[j]=s;o[j]=l<L-1?net.act.f(s):s;}zl.push(z);al.push(o);}
+    Z.push(zl);A.push(al);}
+  return {Z,A};
+}
+function step(net,F,lr){
+  const L=net.W.length,n=TR.length,{Z,A}=fwdAll(net,TR);let loss=0;
+  let D=A[L].map((o,s)=>{const e=o[0]-F(TR[s]);loss+=e*e;return Float64Array.of(2*e/n);});
+  net.loss.push(loss/n);net.t++;
+  const b1=.9,b2=.999,c1=1-Math.pow(b1,net.t),c2=1-Math.pow(b2,net.t);
+  for(let l=L-1;l>=0;l--){const fi=net.sizes[l],fo=net.sizes[l+1],w=net.W[l],g=new Float64Array(w.length);
+    for(let s=0;s<n;s++){const d=D[s],a=A[l][s];for(let j=0;j<fo;j++){g[j]+=d[j];for(let i=0;i<fi;i++)g[(i+1)*fo+j]+=a[i]*d[j];}}
+    let Dn=null;
+    if(l>0){Dn=[];for(let s=0;s<n;s++){const d=D[s],dn=new Float64Array(fi);for(let i=0;i<fi;i++){let t=0;for(let j=0;j<fo;j++)t+=d[j]*w[(i+1)*fo+j];dn[i]=t*net.act.d(Z[l-1][s][i]);}Dn.push(dn);}}
+    for(let q=0;q<w.length;q++){net.m[l][q]=b1*net.m[l][q]+(1-b1)*g[q];net.v[l][q]=b2*net.v[l][q]+(1-b2)*g[q]*g[q];w[q]-=lr*(net.m[l][q]/c1)/(Math.sqrt(net.v[l][q]/c2)+1e-8);}
+    D=Dn;
+  }
+}
+let NL=null,NA=null,tgF=TG.sin.f;
+function initP3(){tgF=TG[$("tg").value].f;const Lh=+$("L3").value;NL=mkNet(Lh,8,ACTS.id);NA=mkNet(Lh,8,ACTS[$("fn").value]);}
+function drawP3(){
+  if(!NL)initP3();
+  const key=$("fn").value;
+  const xs=Array.from({length:201},(_,i)=>-1+i/100),yl=fwdAll(NL,xs).A.pop().map(o=>o[0]),yn=fwdAll(NA,xs).A.pop().map(o=>o[0]),yt=xs.map(tgF);
+  let lo=Math.min(...yt),hi=Math.max(...yt);const m=0.3*(hi-lo+.2);const yr=[lo-m,hi+m];
+  const m0=yl[100],sl=(yl[200]-yl[0])/2,lin=Math.max(...yl.map((v,i)=>Math.abs(v-(yl[0]+(yl[200]-yl[0])*i/200))));
+  plot($("cv"),[{xs,ys:yt,c:"#17284B",w:3.5},{xs,ys:yl,c:"#1F6AC8",w:3},{xs,ys:yn,c:"#F0702A",w:3}],{xr:[-1,1],yr,legend:[{c:"#17284B",t:"f(x)"},{c:"#1F6AC8",t:"mạng chỉ có φ đồng nhất"},{c:"#F0702A",t:"mạng có φ = "+ACTS[key].n}],xlab:v=>f1(v,1)});
+  const ln=a=>a.map(v=>Math.log10(Math.max(v,1e-8)));
+  const e1=ln(NL.loss),e2=ln(NA.loss),nn=Math.max(10,NL.loss.length);
+  plot($("c2"),[{xs:e1.map((_,i)=>i),ys:e1,c:"#1F6AC8",w:2.5},{xs:e2.map((_,i)=>i),ys:e2,c:"#F0702A",w:2.5}],{xr:[0,nn],yr:[-3,1],title:"Mất mát MSE theo bước (log₁₀): xanh = đồng nhất, cam = có φ",fs:12,xlab:v=>Math.round(v),ylab:v=>"10^"+Math.round(v)});
+  // lớp ẩn đầu của mạng có φ
+  const h1=fwdAll(NA,xs).A[1],nh=NA.sizes[1],cs=[];for(let j=0;j<nh;j++)cs.push({xs,ys:h1.map(a=>a[j]),c:ACTS[key].c+"AA",w:1.6});
+  plot($("c3"),cs,{xr:[-1,1],yr:key==="sigmoid"?[-0.1,1.1]:[-2.5,2.5],title:"Đầu ra của 8 nơ-ron ở lớp ẩn đầu (mạng có φ)",fs:12,xlab:v=>f1(v,1)});
+  const mse=a=>a.length?a[a.length-1]:NaN;
+  $("stat").innerHTML=`<span class="pill">bước: ${NL.t}</span><span class="pill">MSE đồng nhất: ${f1(mse(NL.loss),4)}</span><span class="pill">MSE có φ: ${f1(mse(NA.loss),4)}</span><span class="pill">lệch khỏi đường thẳng (xanh): ${f1(lin,5)}</span>`;
+  $("txt").innerHTML=`<b>Vì sao φ phải phi tuyến?</b> Hai mạng có cùng số lớp (${NL.sizes.length-2} lớp ẩn × 8 nơ-ron). Mạng xanh dùng φ(z) = z nên toàn bộ biến đổi là tích các ma trận, tức vẫn một phép tuyến tính: g(x) = <b>${f1(sl,3)}</b>·x + <b>${f1(m0,3)}</b>. Độ lệch lớn nhất so với đường thẳng chỉ là ${f1(lin,5)} (≈ 0) dù có nhiều lớp. Mạng cam có φ = ${ACTS[key].n} nên uốn theo f(x).<br><i>Câu hỏi:</i> thêm lớp ẩn cho mạng xanh thì MSE có giảm xuống dưới mức của đường thẳng tốt nhất không?`;
+}
+// ---------- Phần 4: gradient biến mất ----------
+function gradStats(key,Lh,init,bs,seed,R){
+  const A=ACTS[key],H=16,sizes=[2,...Array(Lh).fill(H),3],Ls=sizes.length-1,thr=0.05*DMAX[key];
+  const logs=new Array(Ls).fill(0),pf=new Array(Lh).fill(0),dead=new Array(Lh).fill(0);
+  for(let rep=0;rep<R;rep++){
+    const r=rngm(seed*977+rep*131+1),n=48,W=[];
+    for(let l=0;l<Ls;l++){const fi=sizes[l],fo=sizes[l+1],w=new Float64Array((fi+1)*fo),sd=init==="he"?Math.sqrt(2/fi):init==="xavier"?Math.sqrt(1/fi):init==="big"?1:0.1;
+      for(let i=1;i<=fi;i++)for(let j=0;j<fo;j++)w[i*fo+j]=sd*randn(r);if(l<Ls-1)for(let j=0;j<fo;j++)w[j]=bs;W.push(w);}
+    const X=[],y=[];for(let s=0;s<n;s++){X.push(Float64Array.of(randn(r),randn(r)));y.push(Math.floor(r()*3));}
+    const Z=[],Av=[X];
+    for(let l=0;l<Ls;l++){const fi=sizes[l],fo=sizes[l+1],w=W[l],zl=[],al=[];for(const a of Av[l]){const z=new Float64Array(fo),o=new Float64Array(fo);for(let j=0;j<fo;j++){let s=w[j];for(let i=0;i<fi;i++)s+=a[i]*w[(i+1)*fo+j];z[j]=s;o[j]=l<Ls-1?A.f(s):s;}zl.push(z);al.push(o);}Z.push(zl);Av.push(al);}
+    let D=Av[Ls].map((o,s)=>{const p=sm(Array.from(o),1),d=new Float64Array(3);for(let k=0;k<3;k++)d[k]=(p[k]-(y[s]===k?1:0))/n;return d;});
+    for(let l=Ls-1;l>=0;l--){const fi=sizes[l],fo=sizes[l+1],w=W[l],g=new Float64Array(w.length);
+      for(let s=0;s<n;s++){const d=D[s],a=Av[l][s];for(let j=0;j<fo;j++){g[j]+=d[j];for(let i=0;i<fi;i++)g[(i+1)*fo+j]+=a[i]*d[j];}}
+      let nm=0;for(const v of g)nm+=v*v;logs[l]+=Math.log10(Math.sqrt(nm)+1e-30);
+      if(l>0){const Dn=[];let cnt=0;const dn_all=new Array(fi).fill(true);
+        for(let s=0;s<n;s++){const d=D[s],dn=new Float64Array(fi);for(let i=0;i<fi;i++){const dz=A.d(Z[l-1][s][i]);if(Math.abs(dz)<thr)cnt++;else dn_all[i]=false;let t=0;for(let j=0;j<fo;j++)t+=d[j]*w[(i+1)*fo+j];dn[i]=t*dz;}Dn.push(dn);}
+        pf[l-1]+=cnt/(n*fi);dead[l-1]+=dn_all.filter(Boolean).length/fi;D=Dn;}
+    }
+  }
+  return {logs:logs.map(v=>v/R),pf:pf.map(v=>v/R),dead:dead.map(v=>v/R)};
+}
+function drawP4(){
+  const key=$("fn").value,Lh=+$("L4").value,init=$("init").value,bs=+$("bs").value,R=6;
+  const st=gradStats(key,Lh,init,bs,seed4,R),A=ACTS[key];
+  const all=KEYS.filter(k=>k!=="sign").map(k=>({k,s:k===key?st:gradStats(k,Lh,init,bs,seed4,R)}));
+  const lg=st.logs,Ls=lg.length;let lo=1e9,hi=-1e9;all.forEach(o=>o.s.logs.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);}));lo=Math.floor(lo)-0.5;hi=Math.ceil(hi)+0.5;
+  // cột
+  const c=$("cv").getContext("2d"),W=$("cv").width,H=$("cv").height,L=60,T=40,B=50,Rr=14;
+  c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  const Y=v=>H-B-(H-B-T)*(v-lo)/(hi-lo);c.font="13px sans-serif";
+  for(let v=Math.ceil(lo);v<=hi;v++){c.strokeStyle="#E5ECF8";c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-Rr,Y(v));c.stroke();c.fillStyle="#5B6784";c.textAlign="right";c.fillText("10^"+v,L-6,Y(v)+4);}
+  const bw=(W-L-Rr)/Ls;
+  lg.forEach((v,l)=>{const x=L+l*bw+bw*0.15,w=bw*0.7,col=l===Ls-1?"#0E8660":A.c;c.fillStyle=col;c.globalAlpha=.85;c.fillRect(x,Y(v),w,Y(lo)-Y(v));c.globalAlpha=1;
+    c.fillStyle="#17284B";c.textAlign="center";c.font="bold 12px sans-serif";c.fillText(f1(Math.pow(10,v),v<-2?5:3),x+w/2,Y(v)-5);c.font="13px sans-serif";c.fillStyle="#5B6784";c.fillText(l===Ls-1?"ra":String(l+1),x+w/2,H-B+18);});
+  c.fillStyle="#17284B";c.font="bold 14px sans-serif";c.textAlign="left";c.fillText("‖∇W‖ theo lớp (thang log, trung bình "+R+" lần khởi tạo) – "+A.n,L,22);
+  c.fillStyle="#5B6784";c.font="13px sans-serif";c.textAlign="center";c.fillText("lớp 1 (gần đầu vào) → lớp ra",L+(W-L-Rr)/2,H-10);
+  const xs=lg.map((_,i)=>i+1);
+  plot($("c2"),all.map(o=>({xs,ys:o.s.logs,c:o.k===key?ACTS[o.k].c:ACTS[o.k].c+"77",w:o.k===key?4:1.8})),{xr:[1,Ls],yr:[lo,hi],title:"So sánh các hàm (log₁₀‖∇W‖ theo lớp)",fs:12,ylab:v=>"10^"+Math.round(v),xlab:v=>Math.round(v),legend:all.map(o=>({c:ACTS[o.k].c,t:ACTS[o.k].n,w:3})),t:60});
+  // tỉ lệ φ′≈0
+  const c3=$("c3").getContext("2d"),W3=$("c3").width,H3=$("c3").height;c3.clearRect(0,0,W3,H3);c3.fillStyle="#fff";c3.fillRect(0,0,W3,H3);
+  const nb=Lh,L3=40,bw3=(W3-L3-10)/Math.max(nb,1);c3.font="bold 12px sans-serif";c3.fillStyle="#17284B";c3.textAlign="left";c3.fillText("Lớp ẩn: tỉ lệ φ′ ≈ 0 (nhạt) và nơ-ron “chết hẳn” (đậm)",L3,14);
+  for(let q=0;q<=4;q++){const y=H3-28-(H3-60)*q/4;c3.strokeStyle="#E5ECF8";c3.beginPath();c3.moveTo(L3,y);c3.lineTo(W3-10,y);c3.stroke();c3.fillStyle="#5B6784";c3.font="11px sans-serif";c3.textAlign="right";c3.fillText(Math.round(q*25)+"%",L3-4,y+4);}
+  for(let l=0;l<nb;l++){const x=L3+l*bw3+bw3*.12,w=bw3*.76,h1=(H3-60)*st.pf[l],h2=(H3-60)*st.dead[l];c3.fillStyle=A.c+"55";c3.fillRect(x,H3-28-h1,w,h1);c3.fillStyle=A.c;c3.fillRect(x+w*.25,H3-28-h2,w*.5,h2);c3.fillStyle="#5B6784";c3.textAlign="center";c3.fillText(String(l+1),x+w/2,H3-12);}
+  if(Math.max(...st.pf)<0.005){c3.fillStyle="#5B6784";c3.font="13px sans-serif";c3.textAlign="center";c3.fillText("≈ 0%: ở cấu hình này chưa nơ-ron nào bị bão hòa/chết",(L3+W3)/2,H3/2);}
+  const ratio=lg[0]-lg[Ls-1],p25=Lh*Math.log10(0.25);
+  let verdict="gradient ở các lớp tương đối đều.";if(ratio<-1.5)verdict="<b>gradient biến mất</b>: lớp đầu nhỏ hơn lớp ra khoảng "+f1(Math.pow(10,-ratio),0)+" lần.";else if(ratio>1.5)verdict="<b>gradient bùng nổ</b>: lớp đầu lớn hơn lớp ra khoảng "+f1(Math.pow(10,ratio),0)+" lần.";
+  const deadAvg=st.dead.reduce((a,b)=>a+b,0)/Math.max(1,st.dead.length);
+  $("stat").innerHTML=`<span class="pill">${Lh} lớp ẩn × 16 nơ-ron</span><span class="pill">‖∇W⁽¹⁾‖ / ‖∇W⁽ᴸ⁾‖ = ${Math.pow(10,ratio).toExponential(1).replace(".",",")}</span><span class="pill">nơ-ron chết hẳn (TB): ${Math.round(deadAvg*100)}%</span>`;
+  let note="";
+  if(key==="sigmoid")note=`Với sigmoid, mỗi lớp nhân gradient với φ′ ≤ 0,25; qua ${Lh} lớp thừa số tối đa là 0,25<sup>${Lh}</sup> ≈ ${(Math.pow(0.25,Lh)).toExponential(1).replace(".",",")}.`;
+  else if(key==="relu")note=`ReLU không bão hòa phía dương nên gradient giữ ổn; nhưng kéo <b>độ lệch b</b> xuống âm sẽ thấy nhiều nơ-ron chết hẳn (cột đậm ở biểu đồ dưới).`;
+  else if(key==="leaky")note=`Leaky ReLU luôn có φ′ ≥ α nên không bao giờ “chết hẳn”, kể cả khi b âm.`;
+  else if(key==="tanh")note=`tanh có φ′ lớn nhất bằng 1 nên gradient giảm chậm hơn sigmoid, nhưng vẫn giảm khi |z| lớn.`;
+  else note=`So sánh với các đường khác ở biểu đồ giữa để thấy hàm nào giữ gradient tốt nhất.`;
+  $("txt").innerHTML=`<b>${A.n}, khởi tạo “${$("init").selectedOptions[0].text}”:</b> ${verdict}<br>${note}<br><i>Câu hỏi:</i> với sigmoid, đổi khởi tạo từ Xavier sang “N(0,1) lớn” rồi “nhỏ 0,1” thì gradient thay đổi thế nào, và vì sao?`;
+}
+// ---------- điều khiển ----------
+const SETS={1:KEYS.concat(["softmax"]),2:KEYS,3:KEYS.filter(k=>k!=="sign"&&k!=="id"),4:KEYS.filter(k=>k!=="sign")};
+function setOptions(){
+  const sel=$("fn"),cur=sel.value;sel.innerHTML="";
+  SETS[phase].forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k==="softmax"?"Softmax (lớp ra)":ACTS[k].n;sel.appendChild(o);});
+  sel.value=SETS[phase].includes(cur)?cur:(phase===1||phase===2?"sigmoid":"relu");
+}
+function labels(){
+  const key=$("fn").value;
+  $("vz").textContent=f1(+$("z").value,1);$("val").textContent=f1(AL(),2);$("vw1").textContent=f1(+$("w1").value,1);$("vw2").textContent=f1(+$("w2").value,1);$("vb").textContent=f1(+$("b").value,1);
+  $("vs1").textContent=f1(+$("s1").value,1);$("vs2").textContent=f1(+$("s2").value,1);$("vs3").textContent=f1(+$("s3").value,1);$("vT").textContent=f1(+$("T").value,2);$("vL3").textContent=$("L3").value;$("vL4").textContent=$("L4").value;$("vbs").textContent=f1(+$("bs").value,1);$("vlr").textContent=f1(+$("lr").value,3);
+  document.querySelectorAll("#tabD [data-ph]").forEach(b=>b.className=+b.dataset.ph===phase?"on":"sec2");
+  const show=(id,on)=>$(id).hidden=!on,soft=key==="softmax";
+  show("g1",phase===1&&!soft);show("gs",phase===1&&soft);show("g2",phase===2);show("g3",phase===3);show("g4",phase===4);
+  show("ral",key==="leaky");
+  $("cvwrap").dataset.p=phase;
+}
+function redraw(){labels();[null,drawP1,drawP2,drawP3,drawP4][phase]();}
+function setPhase(p){toggle(false);phase=p;hv=null;setOptions();if(p===3)initP3();redraw();}
+function toggle(on){run=on;$("run").textContent=on?"Tạm dừng":"Huấn luyện";$("run").className=on?"stop":"go";if(on)requestAnimationFrame(loop);}
+function loop(){if(!run||phase!==3)return;const lr=+$("lr").value;for(let i=0;i<6;i++){step(NL,tgF,lr);step(NA,tgF,lr);}drawP3();labels();if(NL.t>20000){toggle(false);return;}requestAnimationFrame(loop);}
+document.querySelectorAll("#tabD [data-ph]").forEach(b=>b.onclick=()=>setPhase(+b.dataset.ph));
+["z","al","w1","w2","b","s1","s2","s3","T","L4","bs"].forEach(id=>$(id).addEventListener("input",()=>{if(phase!==3)redraw();else labels();}));
+$("init").addEventListener("change",redraw);
+$("fn").addEventListener("change",()=>{toggle(false);if(phase===3)initP3();redraw();});
+$("tg").addEventListener("change",()=>{toggle(false);initP3();redraw();});
+$("L3").addEventListener("input",()=>{toggle(false);initP3();redraw();});
+$("lr").addEventListener("input",labels);
+$("run").onclick=()=>toggle(!run);
+$("reinit").onclick=()=>{toggle(false);initP3();redraw();};
+$("seed").onclick=()=>{seed4=(Math.random()*1e6)|0;redraw();};
+$("cv").addEventListener("mousemove",e=>{if(phase!==2)return;const r=$("cv").getBoundingClientRect(),sx=$("cv").width/r.width,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx;
+  const L=44,T=14,S=Math.min($("cv").width-L-14,$("cv").height-T-34),R=3;const x1=-R+2*R*(x-L)/S,x2=R-2*R*(y-T)/S;hv=(x1>=-R&&x1<=R&&x2>=-R&&x2<=R)?{x:x1,y:x2}:null;drawP2();});
+$("cv").addEventListener("mouseleave",()=>{if(phase===2){hv=null;drawP2();}});
+window.__D={stop:()=>toggle(false),redraw:()=>redraw()};
+setOptions();$("fn").value="sigmoid";redraw();
+})();
+
+// ---------- Chuyển tab và tab phụ ----------
+(function(){
+  const ids=["A","B","C","D"];
+  function show(k){ids.forEach(i=>{document.getElementById("tab"+i).hidden=i!==k;document.getElementById("tb"+i).className=i===k?"on":"";});
+    if(k!=="B"&&window.__B)window.__B.toggle(false);if(k!=="C"&&window.__C)window.__C.stop();if(k==="C"&&window.__C)window.__C.redraw();if(k!=="D"&&window.__D)window.__D.stop();if(k==="D"&&window.__D)window.__D.redraw();}
+  ids.forEach(i=>document.getElementById("tb"+i).onclick=()=>show(i));
+  document.querySelectorAll("#subA button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#subA button").forEach(x=>x.className=x===b?"on":"");
+    ["vwStep","vwLoss","vwGC","vwSum"].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.v);
+  });
+})();
+</script>
+</body>
+</html>
