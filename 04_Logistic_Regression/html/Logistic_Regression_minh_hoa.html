@@ -1,0 +1,456 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logistic Regression từng bước</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#f3f5f9;--surface:#fff;--ink:#101a33;--ink2:#434d66;--muted:#677087;--line:#dce1ea;--grid:#e8ecf3;--mid:#edf0f6;
+  --pos:#2a78d6;--neg:#eb6834;--c3:#0f8a5f;--pos-t:#1d5fb4;--neg-t:#b4440e;--posbg:rgba(42,120,214,.10);--negbg:rgba(235,104,52,.10);
+  --warn:#c98500;--ok:#0f8a5f;--btn:#101a33;--btn-ink:#fff;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--f-math:"Source Serif 4","Times New Roman",serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1320;--surface:#161c2c;--ink:#e8ebf3;--ink2:#bcc3d4;--muted:#8c95aa;--line:#2a3246;--grid:#222a3c;--mid:#1f2638;
+  --pos:#3987e5;--neg:#d95926;--c3:#3fc08f;--pos-t:#7db2f5;--neg-t:#f0916a;--posbg:rgba(57,135,229,.16);--negbg:rgba(217,89,38,.16);
+  --warn:#e0a526;--ok:#3fc08f;--btn:#e8ebf3;--btn-ink:#0e1320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1320;--surface:#161c2c;--ink:#e8ebf3;--ink2:#bcc3d4;--muted:#8c95aa;--line:#2a3246;--grid:#222a3c;--mid:#1f2638;
+  --pos:#3987e5;--neg:#d95926;--c3:#3fc08f;--pos-t:#7db2f5;--neg-t:#f0916a;--posbg:rgba(57,135,229,.16);--negbg:rgba(217,89,38,.16);
+  --warn:#e0a526;--ok:#3fc08f;--btn:#e8ebf3;--btn-ink:#0e1320;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);overflow:hidden}
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ink);background:var(--btn);color:var(--btn-ink);padding:6px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ghost:hover{border-color:var(--ink)}
+button[aria-pressed=true].ghost,button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+header.top{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+header.top h1{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+header.top h1 span{color:var(--muted);font-weight:500}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs button{border:0;background:transparent;color:var(--ink2);font-weight:600;padding:6px 12px;border-radius:999px}
+.tabs button:hover{background:var(--mid)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button small{font-weight:500;opacity:.75;margin-left:4px}
+.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.rail button{flex:none;display:flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-weight:500;padding:4px 11px 4px 5px;border-radius:999px;font-size:12.5px}
+.rail button i{font-style:normal;font-family:var(--f-mono);font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--mid);color:var(--ink2)}
+.rail button.done i{background:var(--posbg);color:var(--pos-t)}
+.rail button.on{border-color:var(--ink);color:var(--ink);font-weight:600;box-shadow:0 0 0 2px var(--posbg)}
+.rail button.on i{background:var(--ink);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:12px;padding:12px 16px;min-height:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:0;min-width:0}
+#L{overflow:auto}
+#Rt{display:flex;flex-direction:column;gap:10px;overflow:auto}
+h2{font-size:17px;margin:0 0 6px;line-height:1.25;letter-spacing:-.01em}
+h3{font-size:12.5px;margin:10px 0 4px;color:var(--ink2);font-weight:600}
+p{margin:0 0 8px;color:var(--ink2)}
+.m{font-family:var(--f-math);font-style:italic}
+.v{font-family:var(--f-math);font-style:normal;font-weight:700}
+.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.92em}
+.fx{font-family:var(--f-math);font-size:15.5px;background:var(--mid);border-radius:6px;padding:8px 11px;margin:6px 0;line-height:1.85;overflow-x:auto}
+.note{font-size:12.5px;color:var(--muted)}
+.hint{font-size:12.5px;border-left:3px solid var(--warn);background:var(--mid);padding:6px 10px;border-radius:0 6px 6px 0;color:var(--ink2);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:3px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2);font-size:11.5px}
+tr.sum td{border-top:2px solid var(--ink);font-weight:600}
+.pos{color:var(--pos-t)}.neg{color:var(--neg-t)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink2);flex-wrap:wrap}
+.ctl output{font-family:var(--f-mono);font-size:12.5px;min-width:3em;color:var(--ink)}
+input[type=range]{accent-color:var(--pos);width:min(170px,38vw);height:22px}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.row{display:flex;gap:10px;min-height:0;flex:1}
+.row>*{flex:1;min-width:0;min-height:0}
+.box{display:flex;flex-direction:column;min-height:min-content;gap:4px}
+.box.fixed{flex:none}
+.chart{position:relative;flex:1;min-height:150px;overflow:hidden}
+.chart svg,.chart canvas{position:absolute}
+.chart svg{left:0;top:0;overflow:visible}
+.ct{font-size:12px;font-weight:600;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}.sw.ln{width:15px;height:3px;border-radius:2px}.sw.sq{border-radius:2px}.sw.ring{background:transparent;border:2px solid var(--warn)}
+.gl{stroke:var(--grid);stroke-width:1}.tk{fill:var(--muted);font-size:10.5px;font-family:var(--f-body)}.al{fill:var(--ink2);font-size:11px;font-family:var(--f-body)}.ax{stroke:var(--muted);stroke-width:1}.lb{font-size:11px;font-family:var(--f-body);font-weight:600}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px;font-size:12px}
+.cm .h{color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.cm .c{border-radius:5px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.cm .c b{font-family:var(--f-mono);font-size:21px;font-weight:500}.cm .c small{font-size:10.5px;color:var(--ink2)}
+.cm .good{background:var(--posbg)}.cm .bad{background:var(--negbg)}.cm .good b{color:var(--pos-t)}.cm .bad b{color:var(--neg-t)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.kpi small{display:block;font-size:10.5px;color:var(--muted)}.kpi b{font-family:var(--f-mono);font-size:16px;font-weight:500}
+footer.nav{display:flex;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+footer.nav .dots{flex:1;display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+footer.nav .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+footer.nav .dots i.on{background:var(--ink);transform:scale(1.35)}footer.nav .dots i.done{background:var(--pos)}
+footer.nav .kb{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.5;padding:5px 8px;border-radius:5px;max-width:260px}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;overflow:auto;padding:10px 12px}
+  #L,#Rt{overflow:auto;min-width:0}
+  .tabs button small{display:none}
+  .row{flex-direction:column;flex:none}.row>div{flex:none!important}.chart{flex:none;height:230px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  footer.nav .kb,header.top h1 span{display:none}
+}
+</style></head><body>
+<div class="app">
+<header class="top"><h1>Logistic Regression <span>từng bước</span></h1><nav class="tabs" id="tabs" aria-label="Mô hình"></nav></header>
+<div class="rail" id="rail" aria-label="Các bước"></div>
+<main><section class="panel" id="L" aria-live="polite"></section><section class="panel" id="Rt"></section></main>
+<footer class="nav"><button class="ghost" id="prev">◂ Trước</button><div class="dots" id="dots"></div><span class="kb">phím ← →</span><button id="next">Tiếp ▸</button></footer>
+</div>
+<div id="tip" hidden></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sig=s=>1/(1+Math.exp(-s));
+const fm=(x,d=2)=>{const r=+x.toFixed(d);return (r<0?'−':'')+Math.abs(r).toFixed(d).replace('.',',')};
+const fp=(x,d=1)=>fm(x*100,d)+'%';
+const tf=v=>{const r=+v.toPrecision(10);return String(+r.toFixed(4)).replace('-','−').replace('.',',')};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const ll=(p,y)=>-(y?Math.log(Math.max(p,1e-12)):Math.log(Math.max(1-p,1e-12)));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function hex(c){c=c.trim();if(c[0]==='#'){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}const m=c.match(/[\d.]+/g);return m.slice(0,3).map(Number)}
+let uid=0;
+/* tooltip */
+const tip=$('#tip');
+function showTip(h,e){tip.innerHTML=h;tip.hidden=false;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+  if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e);else tip.hidden=true});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e)});
+/* charts */
+function niceTicks(a,b,n=5){const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function frame(el,o){
+  const W=Math.max(200,el.clientWidth),H=Math.max(110,o.h||el.clientHeight),m=Object.assign({l:42,r:10,t:8,b:34},o.m||{});
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,[x0,x1]=o.x,[y0,y1]=o.y;
+  const sx=v=>m.l+(v-x0)/(x1-x0)*iw,sy=v=>m.t+ih-(v-y0)/(y1-y0)*ih;
+  const xt=o.xt||niceTicks(x0,x1,W<420?4:6),yt=o.yt||niceTicks(y0,y1,H<200?3:5);let g='';
+  yt.forEach(v=>{g+=`<line class="gl" x1="${m.l}" x2="${m.l+iw}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${m.l-6}" y="${sy(v)+4}" text-anchor="end">${(o.yf||tf)(v)}</text>`});
+  xt.forEach(v=>{g+=`<line class="gl" x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${m.t+ih}"/><text class="tk" x="${sx(v)}" y="${m.t+ih+14}" text-anchor="middle">${(o.xf||tf)(v)}</text>`});
+  g+=`<line class="ax" x1="${m.l}" x2="${m.l+iw}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+  if(o.xl)g+=`<text class="al" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">${o.xl}</text>`;
+  if(o.yl)g+=`<text class="al" transform="translate(11 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  return{W,H,m,iw,ih,sx,sy,g,id:'c'+(++uid),x0,x1,y0,y1};
+}
+const svgOpen=(c,label)=>`<svg width="${c.W}" height="${c.H}" viewBox="0 0 ${c.W} ${c.H}" role="img" aria-label="${esc(label||'')}"><defs><clipPath id="${c.id}"><rect x="${c.m.l}" y="${c.m.t}" width="${c.iw}" height="${c.ih}"/></clipPath></defs>`;
+const pathOf=(c,pts,step)=>{let d='';pts.forEach((p,i)=>{const x=c.sx(p[0]).toFixed(1),y=c.sy(p[1]).toFixed(1);d+=i?(step?`H${x}V${y}`:`L${x} ${y}`):`M${x} ${y}`});return d};
+function lineChart(el,o){
+  const c=frame(el,o);let s=svgOpen(c,o.label)+c.g;s+=`<g clip-path="url(#${c.id})">`;
+  (o.hl||[]).forEach(h=>{s+=`<line x1="${c.m.l}" x2="${c.m.l+c.iw}" y1="${c.sy(h.y)}" y2="${c.sy(h.y)}" style="stroke:${h.col||'var(--muted)'}" stroke-width="1.2" stroke-dasharray="${h.dash||'4 4'}"/>`});
+  (o.vl||[]).forEach(v=>{s+=`<line x1="${c.sx(v.x)}" x2="${c.sx(v.x)}" y1="${c.m.t}" y2="${c.m.t+c.ih}" style="stroke:${v.col||'var(--muted)'}" stroke-width="${v.w||1.5}" stroke-dasharray="${v.dash||''}"/>`});
+  o.series.forEach(se=>{s+=`<path d="${pathOf(c,se.pts,se.step)}" fill="none" style="stroke:${se.col}" stroke-width="${se.sw||2}" stroke-linejoin="round" stroke-dasharray="${se.dash||''}" opacity="${se.op||1}"/>`});
+  s+='</g>';
+  (o.vl||[]).forEach(v=>{if(v.label){const xx=c.sx(v.x),right=xx+5>c.m.l+c.iw-70;s+=`<text class="lb" x="${right?xx-5:xx+5}" y="${c.m.t+11}" text-anchor="${right?'end':'start'}" style="fill:${v.col||'var(--ink)'}">${v.label}</text>`}});
+  (o.hl||[]).forEach(h=>{if(h.label)s+=`<text class="lb" x="${c.m.l+c.iw-3}" y="${c.sy(h.y)-4}" text-anchor="end" style="fill:${h.tcol||'var(--muted)'}">${h.label}</text>`});
+  (o.marks||[]).forEach(k=>{if(k.x<c.x0||k.x>c.x1||k.y<c.y0-1e-9||k.y>c.y1+1e-9)return;s+=`<circle cx="${c.sx(k.x)}" cy="${c.sy(k.y)}" r="${k.r||4.5}" style="fill:${k.col||'var(--warn)'};stroke:var(--surface)" stroke-width="1.6" ${k.tip?`data-tip="${esc(k.tip)}"`:''}/>`;
+    if(k.label)s+=`<text class="lb" x="${c.sx(k.x)+(k.dx??6)}" y="${c.sy(k.y)+(k.dy??-6)}" style="fill:var(--ink)">${k.label}</text>`});
+  if(o.hover)s+=`<line id="${c.id}h" y1="${c.m.t}" y2="${c.m.t+c.ih}" style="stroke:var(--ink)" stroke-width="1" visibility="hidden"/><g id="${c.id}d"></g><rect id="${c.id}r" x="${c.m.l}" y="${c.m.t}" width="${c.iw}" height="${c.ih}" fill="transparent"/>`;
+  el.innerHTML=s+'</svg>';
+  if(o.hover){const r=el.querySelector('#'+c.id+'r'),hl=el.querySelector('#'+c.id+'h'),dg=el.querySelector('#'+c.id+'d');
+    const mv=e=>{const b=r.getBoundingClientRect();const xv=c.x0+(e.clientX-b.left)/b.width*(c.x1-c.x0),hx=o.hx;let best=0;
+      if(hx){let lo=0,hi=hx.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;(hx[mid]<xv)?lo=mid:hi=mid}best=Math.abs(hx[lo]-xv)<Math.abs(hx[hi]-xv)?lo:hi}
+      const X=hx?hx[best]:xv;hl.setAttribute('x1',c.sx(X));hl.setAttribute('x2',c.sx(X));hl.setAttribute('visibility','visible');
+      dg.innerHTML=o.series.filter(se=>!se.nohover).map(se=>{const p=se.pts[Math.min(best,se.pts.length-1)];return p?`<circle cx="${c.sx(p[0])}" cy="${c.sy(Math.max(c.y0,Math.min(c.y1,p[1])))}" r="3.3" style="fill:${se.col};stroke:var(--surface)" stroke-width="1.4"/>`:''}).join('');
+      r.setAttribute('data-tip',esc(o.hover(best,X)))};
+    r.addEventListener('pointermove',mv);r.addEventListener('pointerdown',mv);
+    r.addEventListener('pointerleave',()=>{hl.setAttribute('visibility','hidden');dg.innerHTML='';r.removeAttribute('data-tip')})}
+  return c;
+}
+/* bản đồ trường: tô nền theo lớp có xác suất lớn nhất */
+const CLS=['var(--neg)','var(--pos)','var(--c3)'];
+function fieldMap(el,o){
+  const W=Math.max(200,el.clientWidth),H=Math.max(140,el.clientHeight),m={l:34,r:8,t:8,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,[x0,x1]=o.x,[y0,y1]=o.y,id='m'+(++uid);
+  const sx=v=>m.l+(v-x0)/(x1-x0)*iw,sy=v=>m.t+ih-(v-y0)/(y1-y0)*ih,cols=o.cols||CLS;
+  el.innerHTML=`<canvas style="left:${m.l}px;top:${m.t}px;width:${iw}px;height:${ih}px"></canvas><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"></svg>`;
+  const cvs=el.querySelector('canvas'),cw=Math.ceil(iw/3),ch=Math.ceil(ih/3);cvs.width=cw;cvs.height=ch;
+  const g=cvs.getContext('2d'),im=g.createImageData(cw,ch),mid=hex(cv('--mid')),rgb=cols.map(c=>hex(cv(c.slice(4,-1))));
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const x=x0+(i+.5)/cw*(x1-x0),y=y1-(j+.5)/ch*(y1-y0),pr=o.f(x,y),K=pr.length;let k=0;for(let q=1;q<K;q++)if(pr[q]>pr[k])k=q;
+    const t=o.hard?.34:Math.min(1,(pr[k]-1/K)/(1-1/K))*.62,tg=rgb[k],b=(j*cw+i)*4;for(let q=0;q<3;q++)im.data[b+q]=mid[q]+(tg[q]-mid[q])*t;im.data[b+3]=255}
+  g.putImageData(im,0,0);
+  let s=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath></defs>`;
+  (o.xt||niceTicks(x0,x1,W<420?4:6)).forEach(v=>{s+=`<text class="tk" x="${sx(v)}" y="${m.t+ih+13}" text-anchor="middle">${tf(v)}</text>`});
+  (o.yt||niceTicks(y0,y1,H<240?4:5)).forEach(v=>{s+=`<text class="tk" x="${m.l-5}" y="${sy(v)+4}" text-anchor="end">${tf(v)}</text>`});
+  s+=`<text class="al" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">${o.xl||''}</text><text class="al" transform="translate(10 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${o.yl||''}</text><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="none" class="ax"/>`;
+  (o.lines||[]).forEach(l=>{s+=`<path d="${pathOf({sx,sy},l.pts)}" fill="none" style="stroke:${l.col||'var(--ink)'}" stroke-width="${l.w||2}" stroke-dasharray="${l.dash||''}" clip-path="url(#${id})"/>`});
+  [...o.pts].sort((a,b)=>(a.ring?1:0)-(b.ring?1:0)).forEach(p=>{const X=sx(p.x),Y=sy(p.y);if(X<m.l||X>m.l+iw||Y<m.t||Y>m.t+ih)return;
+    if(p.ring)s+=`<circle cx="${X}" cy="${Y}" r="${p.r+4}" fill="none" style="stroke:var(--warn)" stroke-width="2.2"/>`;
+    s+=`<circle cx="${X}" cy="${Y}" r="${p.r}" style="fill:${cols[p.k]};stroke:var(--surface)" stroke-width="${p.big?1.8:.8}" opacity="${p.op||1}" ${p.tip?`data-tip="${esc(p.tip)}"`:''}/>`;
+    if(p.label)s+=`<text x="${X+p.r+3}" y="${Y-p.r-1}" class="lb" style="fill:var(--ink)">${p.label}</text>`});
+  el.querySelector('svg').innerHTML=s;
+}
+/* đường p = c của Logistic: a + b x + c y = logit(c) */
+function bline(w,c,x0,x1,y0,y1){const lg=Math.log(c/(1-c));if(Math.abs(w[2])<1e-9)return Math.abs(w[1])<1e-9?[]:[[(lg-w[0])/w[1],y0],[(lg-w[0])/w[1],y1]];return[[x0,(lg-w[0]-w[1]*x0)/w[2]],[x1,(lg-w[0]-w[1]*x1)/w[2]]]}
+const tbl=(h,rows,cls)=>`<table${cls?` class="${cls}"`:''}><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+const tr=(cells,c)=>`<tr${c?` class="${c}"`:''}>${cells.map(x=>`<td class="${/^[\d−,.\s%+]*$/.test(String(x).replace(/<[^>]+>/g,''))?'n':''}">${x}</td>`).join('')}</tr>`;
+const D=[[7.0,2,1],[13.0,1,1],[7.8,2,1],[9.4,2,1],[6.2,0,1],[4.5,4,1],[4.8,5,0],[10.2,3,1],[5.2,4,1],[3.2,4,0],[3.3,4,0],[5.1,3,0],[4.9,3,0],[12.3,1,1],[7.6,3,1],[0.2,4,0],[8.3,1,1],[5.5,4,0],[1.6,5,0],[5.9,5,0],[13.0,1,1],[4.9,2,0],[11.2,0,1],[7.4,0,1],[4.8,4,0],[6.4,2,1],[8.8,2,1],[4.4,2,0],[1.5,3,0],[3.3,4,0],[10.4,1,1],[6.5,3,1],[5.3,5,0],[10.6,0,1],[7.4,0,1],[8.2,2,1],[8.2,1,1],[4.1,0,1],[4.8,3,0],[9.7,2,1],[7.9,3,1],[4.7,4,0],[11.8,4,1],[4.4,2,0],[1.7,5,0],[9.3,0,1],[4.3,3,0],[2.8,0,1],[8.2,2,1],[8.3,2,1],[2.1,2,0],[6.5,1,1],[2.9,2,1],[6.5,1,1],[3.9,2,0],[6.0,0,1],[7.3,3,1],[0.2,1,0],[3.1,6,0],[5.2,6,0],[7.2,2,1],[11.2,2,1],[4.3,4,0],[4.9,2,1],[8.6,2,1],[2.8,4,0],[4.7,1,1],[4.1,3,0],[4.8,0,1],[9.0,3,1],[6.2,4,0],[7.3,3,0],[4.5,2,0],[4.0,1,0],[10.0,2,1],[0.2,4,0],[1.6,3,0],[10.1,1,1],[7.2,0,1],[5.8,2,0],[2.4,1,0],[7.6,1,1],[9.6,3,1],[4.4,2,1],[6.9,1,1],[4.9,2,1],[3.3,2,0],[4.4,5,0],[5.9,1,0],[8.8,2,1],[4.8,2,0],[7.3,3,1],[3.8,4,0],[1.8,2,0],[3.2,1,1],[1.7,4,0],[11.1,1,1],[3.9,2,0],[6.9,0,1],[5.4,3,0],[9.0,4,1],[1.5,5,0],[7.8,1,1],[8.8,1,1],[7.5,3,1],[10.0,0,1],[9.4,1,1],[3.3,5,0],[7.8,4,1],[3.0,4,0],[11.0,2,1],[5.0,5,0],[4.8,2,1],[11.2,4,1],[6.1,1,1],[1.7,2,0],[3.0,3,0],[9.4,1,1],[3.5,2,0],[7.1,2,1],[1.0,2,0],[5.9,3,0],[6.6,2,1],[8.7,3,1],[2.9,6,0],[4.4,3,0],[7.4,2,1],[7.0,1,1],[4.0,6,0],[4.5,3,0],[4.3,3,0],[7.5,0,1],[6.9,5,1],[5.8,4,0],[3.8,1,0],[3.9,3,0],[7.7,2,1],[8.5,0,1],[5.4,6,0],[7.6,2,1],[8.3,5,1],[2.9,6,0],[10.1,0,1],[7.1,4,0],[3.0,3,0],[6.5,4,0],[5.9,3,0],[9.2,2,1],[6.8,4,1],[5.8,4,0],[10.8,1,1],[11.6,0,1],[1.4,5,0],[8.1,1,1],[6.9,3,1],[4.2,4,0],[5.7,3,1],[5.4,3,1],[6.9,0,1],[11.8,0,1],[10.9,0,1],[3.5,3,0],[3.1,4,0],[7.6,1,1],[3.0,3,0],[10.0,2,1],[4.6,2,0],[1.7,5,0],[0.2,0,1],[6.4,4,0],[6.4,0,1],[8.9,1,1],[5.5,2,1],[4.0,0,1],[4.2,2,0],[5.0,3,0],[6.8,1,1],[8.0,1,1],[8.2,1,1],[5.0,3,1],[1.0,2,0],[6.8,3,1],[5.3,4,0],[5.0,1,1],[5.5,1,0],[4.7,3,0],[8.2,1,1],[7.9,0,1],[4.1,3,0],[6.3,3,1],[12.9,3,1],[9.5,0,1],[5.6,3,1],[9.2,3,1],[6.4,0,1],[5.5,5,0],[3.9,2,0],[6.0,3,0],[7.7,0,1],[5.5,2,1],[3.0,3,0],[5.6,6,0],[6.2,3,0],[6.3,4,0],[3.8,1,1],[4.7,0,1],[4.5,1,0],[4.2,3,0],[10.0,4,1],[2.3,3,0],[6.0,0,1],[4.7,6,0],[0.2,3,0],[6.3,2,0],[0.2,4,0],[7.2,1,1],[9.7,3,1],[8.9,0,1],[4.9,3,0],[3.2,2,1],[2.4,2,0],[7.2,3,1],[8.4,3,1],[2.4,3,0],[5.3,3,0],[4.8,5,0],[8.1,2,1],[5.6,0,1],[3.6,4,0],[11.2,1,1],[3.1,5,0],[7.6,0,1],[9.8,1,1],[6.0,3,1],[0.2,4,0],[8.4,1,1],[8.7,3,1],[3.8,1,0],[6.1,2,0],[11.4,4,1],[6.8,0,1],[10.0,2,1],[1.0,5,0],[1.6,5,0],[7.5,4,1],[8.3,2,1],[0.2,2,0],[9.6,2,1],[2.8,3,0],[5.3,7,0],[5.7,6,0],[4.7,5,0],[4.4,5,0],[9.1,5,1],[6.3,2,0],[4.6,1,1],[5.8,3,1],[7.1,2,1],[10.3,1,1],[6.9,1,1],[3.7,4,0],[2.3,3,0],[4.9,0,1],[7.0,2,1],[4.1,3,0],[6.3,5,0],[7.4,5,1],[2.7,4,0],[6.6,0,1],[0.2,0,0],[5.0,2,0],[3.2,6,0],[5.8,0,1],[3.2,4,0],[4.8,6,0],[5.0,4,0],[4.7,3,0],[2.7,5,0],[6.2,0,1],[2.0,2,0],[4.0,5,0],[6.1,2,1],[9.2,2,1],[1.4,1,0],[1.8,1,0],[8.6,3,1],[7.5,3,1],[4.3,0,1],[3.9,4,0],[3.5,5,0],[3.7,4,0],[6.7,1,1],[4.0,3,0],[4.1,4,0],[2.4,4,0],[7.8,2,1],[5.5,7,0],[5.6,5,0],[7.8,1,1],[4.1,5,0],[5.7,5,0],[2.9,2,0],[9.3,4,1],[5.0,1,1],[5.6,5,0],[0.7,5,0],[4.0,5,0],[4.4,7,0],[7.7,4,0],[3.9,3,0],[4.4,4,0],[7.6,1,1],[5.5,2,1],[5.8,5,0],[8.1,2,1],[3.4,0,1],[7.3,2,1],[4.4,3,1],[10.0,0,1],[4.9,4,1],[5.1,3,0],[4.6,1,1],[4.9,4,0],[0.7,3,0],[3.9,0,0],[6.0,3,1],[5.3,3,0],[3.1,2,0],[8.8,1,1],[5.7,5,0],[10.9,4,1],[6.7,3,1],[4.0,3,0],[5.7,3,0],[3.9,3,0],[8.9,3,1],[7.1,3,1],[13.0,3,1],[7.8,2,1],[4.9,0,0],[7.8,4,1],[4.0,7,0],[2.8,3,0],[6.7,1,1],[6.3,4,0],[0.2,4,0],[12.3,3,1],[6.0,4,0],[6.8,3,1],[3.3,3,0],[8.1,2,1],[5.6,5,0],[9.1,3,1],[6.8,2,1],[0.2,6,0],[3.1,3,0],[8.6,2,1],[4.9,5,0],[9.5,4,1],[4.4,3,0],[7.2,1,1],[1.5,1,0],[4.0,3,0],[4.3,0,0],[1.4,5,0],[8.8,3,1],[3.9,2,0],[8.1,3,1],[7.7,7,0],[8.0,3,1],[4.2,3,1],[4.5,4,0],[2.8,2,0],[7.6,2,1],[4.3,4,0],[7.1,1,0],[11.1,4,1],[7.2,2,1],[1.6,1,0],[6.9,3,0],[3.5,3,0],[7.8,1,1],[7.1,2,1],[5.2,3,0],[6.0,3,0],[11.0,2,1],[2.2,5,0],[5.8,1,0],[12.1,0,1],[1.7,2,0],[1.8,1,0],[7.6,1,1],[3.5,3,0],[7.4,3,0],[4.2,1,1],[1.4,2,0],[5.9,5,0],[6.0,4,0],[3.9,2,0],[7.1,0,1]];
+const N=D.length,NTR=280;
+const Xr=D.map(r=>[1,r[0],r[1]]),Y=D.map(r=>r[2]);
+const trI=[...Array(NTR).keys()],teI=[...Array(N-NTR).keys()].map(i=>i+NTR);
+const mu=[0,1].map(j=>mean(trI.map(i=>Xr[i][j+1]))),sd=[0,1].map(j=>Math.sqrt(mean(trI.map(i=>(Xr[i][j+1]-mu[j])**2))));
+const Xz=Xr.map(r=>[1,(r[1]-mu[0])/sd[0],(r[2]-mu[1])/sd[1]]);
+const sub=(A,I)=>I.map(i=>A[i]);
+const XrTr=sub(Xr,trI),XrTe=sub(Xr,teI),XzTr=sub(Xz,trI),XzTe=sub(Xz,teI),yTr=sub(Y,trI),yTe=sub(Y,teI);
+const probs=(X,w)=>X.map(r=>sig(w[0]*r[0]+w[1]*r[1]+w[2]*r[2]));
+const Jm=(P,Yv)=>mean(P.map((p,i)=>ll(p,Yv[i])));
+const acc=(P,Yv,t=.5)=>mean(P.map((p,i)=>((p>=t)?1:0)===Yv[i]?1:0));
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gradOf(X,Yv,w,ids){const g=[0,0,0];ids.forEach(i=>{const r=X[i],d=sig(w[0]*r[0]+w[1]*r[1]+w[2]*r[2])-Yv[i];g[0]+=d*r[0];g[1]+=d*r[1];g[2]+=d*r[2]});return g.map(v=>v/ids.length)}
+function train(X,Yv,{eta,epochs,batch,seed=3,Xt,Yt}){
+  const n=X.length,all=[...Array(n).keys()],rnd=rng(seed);let w=[0,0,0];const W=[w.slice()],Jtr=[],Jte=[],Atr=[],Ate=[];
+  const rec=()=>{const p=probs(X,w);Jtr.push(Jm(p,Yv));Atr.push(acc(p,Yv));if(Xt){const q=probs(Xt,w);Jte.push(Jm(q,Yt));Ate.push(acc(q,Yt))}};rec();
+  for(let e=0;e<epochs;e++){
+    if(batch&&batch<n){const idx=all.slice();for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+      for(let b=0;b<n;b+=batch){const g=gradOf(X,Yv,w,idx.slice(b,b+batch));w=w.map((v,k)=>v-eta*g[k])}}
+    else{const g=gradOf(X,Yv,w,all);w=w.map((v,k)=>v-eta*g[k])}
+    W.push(w.slice());rec()}
+  return{W,Jtr,Jte,Atr,Ate};
+  return{W,Jtr,Jte,Atr,Ate};
+}
+function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=0;r<3;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<4;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[3]/r[i])}
+function newton(X,Yv){let w=[0,0,0];for(let it=0;it<40;it++){const P=probs(X,w),g=[0,0,0],H=[[0,0,0],[0,0,0],[0,0,0]];X.forEach((r,i)=>{const d=P[i]-Yv[i],q=P[i]*(1-P[i]);for(let a=0;a<3;a++){g[a]+=d*r[a];for(let b=0;b<3;b++)H[a][b]+=q*r[a]*r[b]}});const st=solve3(H.map(r=>r.map(v=>v/X.length+1e-10)),g.map(v=>v/X.length));w=w.map((v,k)=>v-st[k])}return w}
+const toRaw=z=>[z[0]-z[1]*mu[0]/sd[0]-z[2]*mu[1]/sd[1],z[1]/sd[0],z[2]/sd[1]];
+const conf=(P,Yv,t)=>{let tp=0,fp=0,fn=0,tn=0;P.forEach((p,i)=>{const h=p>=t;if(Yv[i]===1)h?tp++:fn++;else h?fp++:tn++});return{tp,fp,fn,tn}};
+const met=c=>({acc:(c.tp+c.tn)/(c.tp+c.tn+c.fp+c.fn),prec:c.tp+c.fp?c.tp/(c.tp+c.fp):NaN,rec:c.tp/(c.tp+c.fn),spec:c.tn/(c.tn+c.fp),f1:2*c.tp/(2*c.tp+c.fp+c.fn)});
+function rocOf(P,Yv){const th=[...new Set(P)].sort((a,b)=>b-a),np=Yv.filter(v=>v).length,nn=Yv.length-np,pts=[[0,0,2]];
+  th.forEach(t=>{const c=conf(P,Yv,t);pts.push([c.fp/nn,c.tp/np,t])});pts.push([1,1,0]);let a=0;for(let i=1;i<pts.length;i++)a+=(pts[i][0]-pts[i-1][0])*(pts[i][1]+pts[i-1][1])/2;return{pts,auc:a}}
+/* ===== trạng thái và bộ máy bước ===== */
+const S6=[[2,4,0],[3,3,0],[4,5,0],[6,1,1],[8,2,1],[9,0,1]];
+const st={w0:-2.5,w1:1,w2:-1,c:1,bx:5,by:2,mi:.5,ci:0,sS:-6,tau:.5,set:'test',cFP:3,cFN:1,geta:.1,veta:.1,vb:32,ep:0,
+  s1:.5,s2:1.5,s3:2.5,cls:1,lr:'0.5,5,40',sme:0,nnh:3,nnseed:0,nne:0,nns:3,poly:0,xx1:1,xx2:0,cal:0};
+const W6=()=>[st.w0,st.w1,st.w2];
+const V=t=>`<span class="v">${t}</span>`;
+const sl=(id,label,min,max,step,w)=>`<label>${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${st[id]}"${w?` style="width:${w}"`:''}><output id="${id}O"></output></label>`;
+const OUT={ci:v=>[1,2,5,10,20,50,100][v],c:v=>fm(v,2),mi:v=>fm(v,2),sS:v=>fm(v,1),tau:v=>fm(v,2),geta:v=>fm(v,2),veta:v=>fm(v,2),w0:v=>fm(v,1),w1:v=>fm(v,2),w2:v=>fm(v,2),bx:v=>fm(v,1),by:v=>fm(v,1),
+  ep:v=>String(v),vb:v=>v,cFP:v=>v,cFN:v=>v,s1:v=>fm(v,1),s2:v=>fm(v,1),s3:v=>fm(v,1),sme:v=>v,nne:v=>v*100,nnh:v=>v,xx1:v=>fm(v,2),xx2:v=>fm(v,2)};
+const MODELS=[];let M=0,S=0;
+function syncUI(){$$('input[type=range]').forEach(i=>{const k=i.id;if(st[k]!==undefined&&+i.value!==st[k])i.value=st[k];const o=$('#'+k+'O');if(o)o.textContent=(OUT[k]||(v=>v))(+i.value)});
+  $$('[data-set]').forEach(b=>{const on=b.dataset.set.split(';').every(p=>{const[k,v]=p.split('=');return String(st[k])===v});b.setAttribute('aria-pressed',on?'true':'false')})}
+function redraw(){syncUI();try{MODELS[M].steps[S].draw()}catch(e){console.error(e)}}
+function bindAll(){$$('#L input[type=range],#Rt input[type=range]').forEach(i=>i.addEventListener('input',()=>{st[i.id]=+i.value;redraw()}));
+  $$('#L [data-set],#Rt [data-set]').forEach(b=>b.addEventListener('click',()=>{b.dataset.set.split(';').forEach(p=>{const[k,v]=p.split('=');st[k]=isNaN(+v)?v:+v});redraw()}))}
+let timers=[];const stopTimers=()=>{timers.forEach(clearInterval);timers=[]};
+function show(){stopTimers();const step=MODELS[M].steps[S];$('#L').innerHTML=step.L();$('#Rt').innerHTML=step.R();$('#L').scrollTop=0;$('#Rt').scrollTop=0;bindAll();if(step.init)step.init();redraw();chrome()}
+function chrome(){
+  $('#tabs').innerHTML=MODELS.map((m,i)=>`<button class="${i===M?'on':''}" data-m="${i}">${m.name}<small>${m.steps.length} bước</small></button>`).join('');
+  $('#rail').innerHTML=MODELS[M].steps.map((s,i)=>`<button class="${i===S?'on':i<S?'done':''}" data-s="${i}"><i>${i+1}</i>${s.n}</button>`).join('');
+  $('#dots').innerHTML=MODELS[M].steps.map((_,i)=>`<i class="${i===S?'on':i<S?'done':''}"></i>`).join('');
+  const nx=nextOf(),pv=prevOf();$('#prev').disabled=!pv;$('#next').disabled=!nx;
+  $('#prev').textContent=pv?'◂ '+pv.label:'◂ Trước';$('#next').textContent=nx?nx.label+' ▸':'Tiếp ▸';
+  $$('#tabs button').forEach(b=>b.onclick=()=>{M=+b.dataset.m;S=0;show()});
+  $$('#rail button').forEach(b=>b.onclick=()=>{S=+b.dataset.s;show()});
+  const on=$('#rail button.on'),rl=$('#rail');if(on)rl.scrollLeft=on.offsetLeft-rl.clientWidth/2+on.offsetWidth/2;
+}
+function nextOf(){if(S<MODELS[M].steps.length-1)return{m:M,s:S+1,label:MODELS[M].steps[S+1].n};if(M<MODELS.length-1)return{m:M+1,s:0,label:MODELS[M+1].name};return null}
+function prevOf(){if(S>0)return{m:M,s:S-1,label:MODELS[M].steps[S-1].n};if(M>0)return{m:M-1,s:MODELS[M-1].steps.length-1,label:MODELS[M-1].name};return null}
+const go=t=>{if(t){M=t.m;S=t.s;show()}};
+$('#prev').onclick=()=>go(prevOf());$('#next').onclick=()=>go(nextOf());
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;if(e.key==='ArrowRight'){e.preventDefault();go(nextOf())}if(e.key==='ArrowLeft'){e.preventDefault();go(prevOf())}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const ax1='Số giờ tự học x₁',ax2='Số buổi vắng x₂';
+const stuPts=(w,extra)=>S6.map(([a,b,y],i)=>({x:a,y:b,k:y,r:6,big:true,label:'SV'+(i+1),tip:`SV${i+1}: x₁=${a}, x₂=${b}`+(w?`<br>p = ${fm(sig(w[0]+w[1]*a+w[2]*b),3)}`:'')}));
+const lgd=(a)=>`<div class="legend">${a.map(([c,t,k])=>`<span><i class="sw ${k||''}" style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+const LG_CLS=lgd([['var(--pos)','đậu (y = 1)'],['var(--neg)','rớt (y = 0)']]);
+const ev6=w=>{const rows=S6.map(([a,b,y])=>{const s=w[0]+w[1]*a+w[2]*b,p=sig(s);return{a,b,y,s,p,d:p-y,l:ll(p,y)}});const g=[0,0,0];rows.forEach(r=>{g[0]+=r.d;g[1]+=r.d*r.a;g[2]+=r.d*r.b});return{rows,J:mean(rows.map(r=>r.l)),g:g.map(v=>v/6)}};
+const PRESET=`<span class="seg"><button class="ghost" data-set="w0=-2.5;w1=1;w2=-1">w = [−2,5; 1; −1]</button><button class="ghost" data-set="w0=0;w1=0;w2=0">w = 0</button></span>`;
+function barChart(el,o){
+  const n=o.vals.length,c=frame(el,{x:[-.6,n-.4],y:[-o.ymax,o.ymax],xt:[...Array(n).keys()],xf:v=>o.lab[v],yf:v=>fm(v,2),yt:[-o.ymax,0,o.ymax],m:{l:44,r:8,t:16,b:24}});
+  let s=svgOpen(c,o.title)+c.g+`<line class="ax" x1="${c.m.l}" x2="${c.m.l+c.iw}" y1="${c.sy(0)}" y2="${c.sy(0)}"/><text class="lb" x="${c.m.l+2}" y="10" style="fill:var(--ink2)">${o.title}</text>`;
+  const bw=Math.min(26,c.iw/n*.6);o.vals.forEach((v,i)=>{const y0=c.sy(0),y1=c.sy(v);s+=`<rect x="${c.sx(i)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1,Math.abs(y1-y0))}" rx="2" style="fill:${o.cols[i]}" data-tip="${esc(o.tips[i])}"/>`});
+  el.innerHTML=s+'</svg>';
+}
+
+/* ===================== PERCEPTRON ===================== */
+MODELS.push({name:'Perceptron',steps:[
+{n:'Nhãn cứng',
+ L:()=>`<h2>Perceptron chỉ trả lời “đậu” hoặc “rớt”</h2><p>Perceptron tính điểm số <span class="m">s = ${V('x')}${V('w')}</span> rồi lấy dấu: <span class="m">ŷ = 1</span> nếu <span class="m">s ≥ 0</span>, ngược lại <span class="m">ŷ = 0</span>. Với <span class="m">${V('w')} = [−2,5; 1; −1]<sup>T</sup></span>, hãy xem hai sinh viên A và B.</p><div class="fx" id="p1o"></div><p>Kéo B về phía đường biên: nhãn chỉ đổi khi <span class="m">s</span> đổi dấu, còn mức chắc chắn thì Perceptron không nói được. Đó là hạn chế số 1 (và là lý do ta cần <b>xác suất</b>).</p><div class="hint">Hạn chế 2: ngưỡng cố định ở <span class="m">s = 0</span>, không thể “hạ ngưỡng” theo hậu quả của từng loại sai vì <span class="m">s</span> không có đơn vị rõ ràng.</div>`,
+ R:()=>`<div class="ctl">${sl('bx','Giờ học của B x₁',0,12,.1)}${sl('by','Buổi vắng của B x₂',0,6,.1)}</div>${LG_CLS}<div class="chart" id="m1"></div>`,
+ draw(){const w=[-2.5,1,-1],sA=w[0]+w[1]*9,sB=w[0]+w[1]*st.bx+w[2]*st.by;
+  fieldMap($('#m1'),{x:[0,12],y:[0,6],xl:ax1,yl:ax2,hard:true,f:(x,y)=>w[0]+w[1]*x+w[2]*y>=0?[0,1]:[1,0],lines:[{pts:bline(w,.5,0,12,0,6)}],
+   pts:[...S6.map(([a,b,y],i)=>({x:a,y:b,k:y,r:5,tip:`SV${i+1}: x₁=${a}, x₂=${b}`})),{x:9,y:0,k:1,r:8,big:true,label:'A'},{x:st.bx,y:st.by,k:sB>=0?1:0,r:8,big:true,label:'B'}]});
+  $('#p1o').innerHTML=`A: s = −2,5 + 9 − 0 = <b class="n">${fm(sA,1)}</b> → ŷ = <b>đậu</b><br>B: s = −2,5 + ${fm(st.bx,1)} − ${fm(st.by,1)} = <b class="n">${fm(sB,2)}</b> → ŷ = <b>${sB>=0?'đậu':'rớt'}</b>`}},
+{n:'Mất mát max(0, −m)',
+ L:()=>`<h2>Mất mát chỉ quan tâm mẫu sai</h2><p>Với nhãn <span class="m">y<sub>±</sub> = 2y − 1 ∈ {−1, +1}</span>, margin là <span class="m">m = y<sub>±</sub> s</span>: dương nghĩa là đúng, âm nghĩa là sai. Mất mát Perceptron:</p><div class="fx"><span class="m">ℓ = max(0, −m)</span>, trọng số cập nhật <span class="m">1[m ≤ 0] ∈ {0, 1}</span></div><div id="p2o"></div><div class="hint">Hạn chế 3 và 4: mẫu <span class="m">m = 0,01</span> và mẫu <span class="m">m = 5</span> đều có mất mát 0, nên mẫu sát biên không được đẩy ra xa. Và đạo hàm của hàm dấu bằng 0 hầu như mọi nơi, nên không thể ghép nhiều lớp.</div>`,
+ R:()=>`<div class="ctl">${sl('mi','Margin m của một mẫu',-4,4,.05,'240px')}</div>${lgd([['var(--neg)','Perceptron max(0, −m)','ln'],['var(--pos)','mong muốn: ln(1 + e^−m) (mượt)','ln']])}<div class="chart" id="c2"></div>`,
+ draw(){const m=st.mi,P=[],Lg=[];for(let v=-4;v<=4.001;v+=.05){P.push([v,Math.max(0,-v)]);Lg.push([v,Math.log(1+Math.exp(-v))])}
+  lineChart($('#c2'),{x:[-4,4],y:[0,4.2],xl:'Margin m = y± · s  (âm = sai)',yl:'Mất mát ℓ',series:[{pts:P,col:'var(--neg)',sw:2.6},{pts:Lg,col:'var(--pos)',sw:2.2,dash:'5 3'}],vl:[{x:0,col:'var(--muted)',dash:'3 3',w:1}],marks:[{x:m,y:Math.max(0,-m),col:'var(--neg)',r:5.5},{x:m,y:Math.log(1+Math.exp(-m)),col:'var(--pos)',r:5.5}],hx:P.map(q=>q[0]),hover:i=>`m = ${fm(P[i][0],2)}<br>Perceptron: ${fm(P[i][1],3)}<br>Logistic: ${fm(Lg[i][1],3)}`});
+  $('#p2o').innerHTML=tbl(['m','ℓ Perceptron','trọng số','ℓ mượt'],[[m,Math.max(0,-m),m<=0?1:0,Math.log(1+Math.exp(-m))],[.01,0,0,Math.log(1+Math.exp(-.01))],[5,0,0,Math.log(1+Math.exp(-5))]].map((r,i)=>tr([fm(r[0],2),fm(r[1],3),r[2],fm(r[3],3)],i?'':'sum')))}},
+{n:'Làm mềm: c → ∞',
+ L:()=>`<h2>Perceptron là Logistic Regression “cứng”</h2><p>Nhân điểm số với <span class="m">c &gt; 0</span> (dùng <span class="m">c${V('w')}</span>). Khi <span class="m">c → ∞</span>:</p><div class="fx"><span class="m">σ(c s) → hàm bước</span><br><span class="m">(1/c)·ln(1 + e<sup>−c m</sup>) → max(0, −m)</span></div><p>Vậy <b>Perceptron = giới hạn của Logistic Regression</b> khi <span class="m">c → ∞</span>. Kéo <span class="m">c</span> để thấy hai đường cong co lại sát hàm bước và mất mát Perceptron.</p><div id="p3o"></div>`,
+ R:()=>`<div class="ctl">${sl('ci','Hệ số c (chỉ số)',0,6,1,'220px')}<span class="note">c = <b id="p3c" class="n"></b></span></div><div class="row"><div class="box"><div class="ct">(a) Sigmoid σ(c·s)</div><div class="chart" id="c3a"></div></div><div class="box"><div class="ct">(b) Mất mát logistic chia c</div><div class="chart" id="c3b"></div></div></div>`,
+ draw(){const c=OUT.ci(st.ci);$('#p3c').textContent=c;const A=[],B=[],Sg=[],Pm=[];for(let v=-4;v<=4.001;v+=.05){A.push([v,sig(c*v)]);Sg.push([v,v>=0?1:0]);B.push([v,Math.log(1+Math.exp(-c*v))/c]);Pm.push([v,Math.max(0,-v)])}
+  lineChart($('#c3a'),{x:[-4,4],y:[0,1],yt:[0,.5,1],xl:'Điểm số s',series:[{pts:Sg,col:'var(--muted)',sw:1.6,dash:'4 3',step:true},{pts:A,col:'var(--pos)',sw:2.6}],hl:[{y:.5,dash:'2 4'}]});
+  lineChart($('#c3b'),{x:[-4,4],y:[0,4.2],xl:'Margin m',series:[{pts:Pm,col:'var(--neg)',sw:1.8,dash:'4 3'},{pts:B,col:'var(--pos)',sw:2.6}]});
+  const f=(m)=>Math.log(1+Math.exp(-c*m))/c;$('#p3o').innerHTML=tbl(['Margin m','c = '+c,'max(0, −m)'],[[-2,f(-2),2],[.5,f(.5),0]].map(r=>tr([fm(r[0],1),fm(r[1],6),r[2]])))+`<p class="note" style="margin-top:6px">Khớp bảng trong bài giảng: c = 1 cho 2,1269 và 0,4741; c = 5 cho 2,000009 và 0,0158.</p>`}}
+]});
+
+/* ===================== LOGISTIC: HUẤN LUYỆN ===================== */
+const tblStu=(w,cols)=>{const e=ev6(w);return tbl(['SV',...cols.map(c=>c[0])],e.rows.map((r,i)=>tr([i+1,...cols.map(c=>c[1](r))])))};
+MODELS.push({name:'Logistic · huấn luyện',steps:[
+{n:'Điểm số tuyến tính',
+ L:()=>`<h2>Bước 1. Điểm số <span class="m">s = ${V('x')}${V('w')}</span></h2><p>Mỗi sinh viên có hai đặc trưng: giờ học <span class="m">x<sub>1</sub></span> và số buổi vắng <span class="m">x<sub>2</sub></span>. Thêm cột 1 cho hệ số chệch, điểm số của cả 6 sinh viên tính một lần:</p><div class="fx"><span class="m">${V('s')} = ${V('X')}${V('w')}</span>, mỗi hàng: <span class="m">s = w<sub>0</sub> + w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub></span></div><div id="t1o"></div><div class="hint">Giống Perceptron: đường biên là <span class="m">${V('x')}${V('w')} = 0</span>. Điều mới là điểm số này sẽ được hiểu là <b>log-odds</b> ở bước sau.</div>`,
+ R:()=>`<div class="ctl">${sl('w0','w₀ (chệch)',-8,8,.1)}${sl('w1','w₁ (giờ học)',-3,3,.05)}${sl('w2','w₂ (buổi vắng)',-3,3,.05)}${PRESET}</div>${LG_CLS}<div class="chart" id="m1"></div>`,
+ draw(){const w=W6();fieldMap($('#m1'),{x:[0,10],y:[0,6],xl:ax1,yl:ax2,f:(x,y)=>{const p=sig(w[0]+w[1]*x+w[2]*y);return[1-p,p]},lines:[{pts:bline(w,.5,0,10,0,6)},{pts:bline(w,.1,0,10,0,6),dash:'5 4',w:1.2,col:'var(--muted)'},{pts:bline(w,.9,0,10,0,6),dash:'5 4',w:1.2,col:'var(--muted)'}],pts:stuPts(w)});
+  $('#t1o').innerHTML=tblStu(w,[['x₁',r=>r.a],['x₂',r=>r.b],['s',r=>fm(r.s,2)],['ŷ',r=>r.s>=0?1:0],['y',r=>`<b class="${r.y?'pos':'neg'}">${r.y}</b>`]])}},
+{n:'Sigmoid → xác suất',
+ L:()=>`<h2>Bước 2. Nén điểm số thành xác suất</h2><p>Giả thiết cốt lõi: <b>log-odds là hàm tuyến tính</b> của đặc trưng. Giải ra <span class="m">p</span>:</p><div class="fx"><span class="m">ln(p/(1−p)) = s</span> ⟹ <span class="m">p = σ(s) = 1/(1 + e<sup>−s</sup>)</span></div><div id="t2o"></div><p class="note">Kéo <span class="m">c</span>: dùng <span class="m">c${V('w')}</span> thì đường biên và nhãn không đổi, nhưng xác suất đổi. Độ lớn của <span class="m">${V('w')}</span> điều khiển độ tự tin.</p>`,
+ R:()=>`<div class="ctl">${sl('c','Độ lớn c (dùng c·w)',.25,4,.05,'220px')}${PRESET}</div>${LG_CLS}<div class="chart" id="c2"></div>`,
+ draw(){const w=W6(),c=st.c,e=ev6(w),P=[];for(let v=-8;v<=8.001;v+=.1)P.push([v,sig(v)]);
+  lineChart($('#c2'),{x:[-8,8],y:[0,1],yt:[0,.25,.5,.75,1],xl:'Điểm số c·s',yl:'p = σ(c·s)',series:[{pts:P,col:'var(--pos)',sw:2.4,op:.55}],hl:[{y:.5,dash:'3 4'}],
+   marks:e.rows.map((r,i)=>({x:c*r.s,y:sig(c*r.s),col:r.y?'var(--pos)':'var(--neg)',r:6,label:'SV'+(i+1),dy:i%2?14:-7,tip:`SV${i+1}: s = ${fm(r.s,2)}<br>p = ${fm(sig(c*r.s),3)}`})),hx:P.map(q=>q[0]),hover:i=>`s = ${fm(P[i][0],1)}<br>p = ${fm(P[i][1],4)}`});
+  $('#t2o').innerHTML=tbl(['SV','s','p','odds','ŷ'],e.rows.map((r,i)=>{const p=sig(c*r.s);return tr([i+1,fm(c*r.s,2),fm(p,3),fm(p/(1-p),3),p>=.5?1:0])}))}},
+{n:'Cross-entropy',
+ L:()=>`<h2>Bước 3. Đo độ sai bằng cross-entropy</h2><p>Chọn <span class="m">${V('w')}</span> để dữ liệu quan sát “có khả năng xảy ra nhất” (hợp lý cực đại), lấy <span class="m">−ln</span> được mất mát mỗi mẫu:</p><div class="fx"><span class="m">ℓ = −[y ln p + (1−y) ln(1−p)] = −ln q</span>, <span class="m">q</span> là xác suất gán cho nhãn thật<br><span class="m">J(${V('w')}) = (1/n) Σ ℓ<sub>i</sub></span></div><div id="t3o"></div><div class="hint">MSE không dùng được: gradient có thừa số <span class="m">p(1−p) → 0</span> khi sai chắc chắn. Cross-entropy cho gradient <span class="m">p − y</span>.</div>`,
+ R:()=>`<div class="ctl">${sl('sS','Điểm số s của mẫu y = 1',-8,8,.1,'220px')}${PRESET}</div><div class="row"><div class="box"><div class="ct">(a) Mất mát một mẫu y = 1</div>${lgd([['var(--pos)','cross-entropy −ln p','ln'],['var(--neg)','MSE (1−p)²','ln']])}<div class="chart" id="c3a"></div></div><div class="box"><div class="ct">(b) Độ lớn gradient |∂ℓ/∂s|</div>${lgd([['var(--pos)','cross-entropy: 1 − p','ln'],['var(--neg)','MSE: 2p(1−p)²','ln']])}<div class="chart" id="c3b"></div></div></div>`,
+ draw(){const s0=st.sS,A=[],B=[],C=[],D=[];for(let v=-8;v<=8.001;v+=.1){const p=sig(v);A.push([v,-Math.log(p)]);B.push([v,(1-p)**2]);C.push([v,1-p]);D.push([v,2*p*(1-p)**2])}
+  const p0=sig(s0);lineChart($('#c3a'),{x:[-8,8],y:[0,4],xl:'Điểm số s',series:[{pts:B,col:'var(--neg)',sw:2.2},{pts:A,col:'var(--pos)',sw:2.6}],vl:[{x:s0,col:'var(--ink)',w:1}],marks:[{x:s0,y:Math.min(3.95,-Math.log(p0)),col:'var(--pos)',r:5},{x:s0,y:(1-p0)**2,col:'var(--neg)',r:5}]});
+  lineChart($('#c3b'),{x:[-8,8],y:[0,1],yt:[0,.5,1],xl:'Điểm số s',series:[{pts:D,col:'var(--neg)',sw:2.2},{pts:C,col:'var(--pos)',sw:2.6}],vl:[{x:s0,col:'var(--ink)',w:1}],marks:[{x:s0,y:1-p0,col:'var(--pos)',r:5},{x:s0,y:2*p0*(1-p0)**2,col:'var(--neg)',r:5}]});
+  const e=ev6(W6());$('#t3o').innerHTML=tbl(['SV','y','p','ℓ'],[...e.rows.map((r,i)=>tr([i+1,r.y,fm(r.p,4),fm(r.l,4)])),tr(['J','','',`<b>${fm(e.J,4)}</b>`],'sum')])+`<p class="note" style="margin-top:6px">Với <span class="m">s = ${fm(s0,1)}</span>: gradient cross-entropy = <b class="n">${fm(1-p0,4)}</b>, MSE = <b class="n">${fm(2*p0*(1-p0)**2,4)}</b>. Khi <span class="m">${V('w')} = 0</span>, <span class="m">J = ln 2 ≈ 0,6931</span>.</p>`}},
+{n:'Gradient',
+ L:()=>`<h2>Bước 4. Gradient: hướng làm J tăng nhanh nhất</h2><p>Đạo hàm theo điểm số của mỗi mẫu rút gọn thành <span class="m">p − y</span>. Nhân với <span class="m">${V('x')}<sup>T</sup></span> rồi lấy trung bình:</p><div class="fx"><span class="m">∇J = (1/n) ${V('X')}<sup>T</sup>(${V('p')} − ${V('y')})</span></div><div id="t4o"></div><div class="hint">Cả 6 mẫu đều góp phần (khác Perceptron chỉ dùng mẫu sai), với trọng số <span class="m">|p − y|</span>. Mẫu sai nặng góp nhiều nhất.</div>`,
+ R:()=>`<div class="ctl">${PRESET}<span class="note">Chọn “w = 0” để khớp ví dụ mục 3.6: ∇J ≈ [0; −1,1667; 0,75]</span></div><div class="row"><div class="box"><div class="chart" id="b0"></div></div><div class="box"><div class="chart" id="b1"></div></div><div class="box"><div class="chart" id="b2"></div></div></div><div class="note">Mỗi cột là đóng góp <span class="m">(p<sub>i</sub> − y<sub>i</sub>)·x<sub>ik</sub> / n</span> của một sinh viên (xanh: đậu, cam: rớt). Tổng các cột là thành phần của gradient.</div>`,
+ draw(){const e=ev6(W6());['w₀','w₁','w₂'].forEach((nm,k)=>{const vals=e.rows.map(r=>r.d*(k===0?1:k===1?r.a:r.b)/6),mx=Math.max(.3,...vals.map(Math.abs))*1.15;
+   barChart($('#b'+k),{vals,ymax:mx,lab:e.rows.map((_,i)=>'SV'+(i+1)),cols:e.rows.map(r=>r.y?'var(--pos)':'var(--neg)'),title:`∂J/∂${nm} = ${fm(e.g[k],4)}`,tips:e.rows.map((r,i)=>`SV${i+1}: (p − y)·x = ${fm(r.d,3)} × ${k===0?1:k===1?r.a:r.b}`)})});
+  $('#t4o').innerHTML=tbl(['SV','p − y','·x₁','·x₂'],[...e.rows.map((r,i)=>tr([i+1,fm(r.d,4),fm(r.d*r.a,4),fm(r.d*r.b,4)])),tr(['Σ',fm(e.rows.reduce((s,r)=>s+r.d,0),4),fm(e.rows.reduce((s,r)=>s+r.d*r.a,0),4),fm(e.rows.reduce((s,r)=>s+r.d*r.b,0),4)],'sum')])+`<div class="fx"><span class="m">∇J = (1/6)·Σ = [${e.g.map(v=>fm(v,4)).join('; ')}]<sup>T</sup></span></div>`}},
+]});
+/* ---- T5: một vòng Gradient Descent ---- */
+const gd={hist:[[0,0,0]],phase:0};
+const PH=[['1. Điểm số, xác suất','s = Xw, p = σ(s)'],['2. Mất mát','ℓᵢ = −ln qᵢ, J = TB'],['3. Gradient','∇J = Xᵀ(p − y)/n'],['4. Cập nhật','w ← w − η·∇J']];
+const gdCommit=()=>{const w=gd.hist[gd.hist.length-1],e=ev6(w);gd.hist.push(w.map((v,k)=>v-st.geta*e.g[k]));gd.phase=0};
+const gdFuture=()=>{const out=[[0,0,0]];let w=[0,0,0];for(let i=0;i<60;i++){const e=ev6(w);w=w.map((v,k)=>v-st.geta*e.g[k]);out.push(w)}return out};
+MODELS[1].steps.push({n:'Một vòng Gradient Descent',
+ L:()=>`<h2>Bước 5. Cập nhật <span class="m">${V('w')} ← ${V('w')} − η∇J</span></h2><p>Bắt đầu từ <span class="m">${V('w')} = 0</span>. Mỗi vòng lặp có bốn pha. Bấm <b>Pha tiếp</b> để đi từng pha. Với <span class="m">η = 0,1</span> các số khớp mục 3.6 của bài giảng.</p><div id="gdTab"></div><div class="fx" id="gdMath" style="font-size:14px"></div>`,
+ R:()=>`<div class="ctl"><button id="gdPh">Pha tiếp ▸</button><button class="ghost" id="gdStep">Cả vòng ⏭</button><button class="ghost" id="gdBack">◂ Lùi</button><button class="ghost" id="gdPlay">▶ Tự chạy</button><button class="ghost" id="gdReset">Đặt lại</button>${sl('geta','η',.02,1,.01,'120px')}</div><div id="gdPhases" style="display:flex;gap:6px;flex-wrap:wrap"></div>${LG_CLS}<div class="row"><div class="box"><div class="chart" id="gdMap"></div></div><div style="display:flex;flex-direction:column;gap:6px;min-height:min-content;flex:.9"><div class="box"><div class="ct">Mất mát J theo bước</div><div class="chart" id="gdJ"></div></div><div class="box"><div class="ct">Tham số w₀ (đen), w₁ (xanh), w₂ (cam)</div><div class="chart" id="gdW"></div></div></div></div>`,
+ init(){gd.hist=[[0,0,0]];gd.phase=0;
+  $('#gdPh').onclick=()=>{if(gd.hist.length>=61)return;gd.phase<4?gd.phase++:gdCommit();redraw()};
+  $('#gdStep').onclick=()=>{if(gd.hist.length>=61)return;gd.phase=4;gdCommit();redraw()};
+  $('#gdBack').onclick=()=>{if(gd.phase>0)gd.phase--;else if(gd.hist.length>1){gd.hist.pop();gd.phase=4}redraw()};
+  $('#gdReset').onclick=()=>{gd.hist=[[0,0,0]];gd.phase=0;stopTimers();$('#gdPlay').textContent='▶ Tự chạy';redraw()};
+  $('#gdPlay').onclick=()=>{if(timers.length){stopTimers();$('#gdPlay').textContent='▶ Tự chạy'}else{$('#gdPlay').textContent='❚❚ Dừng';timers.push(setInterval(()=>{if(gd.hist.length>=61){stopTimers();return}gd.phase=4;gdCommit();redraw()},260))}}},
+ draw(){const t=gd.hist.length-1,w=gd.hist[t],e=ev6(w),ph=gd.phase;
+  $('#gdBack').disabled=t===0&&ph===0;
+  $('#gdPhases').innerHTML=PH.map((p,i)=>`<div style="flex:1 1 120px;border:1px solid ${ph===i+1?'var(--pos)':'var(--line)'};box-shadow:${ph===i+1?'0 0 0 2px var(--posbg)':'none'};border-radius:6px;padding:4px 8px;font-size:12px;color:${ph>=i+1?'var(--ink)':'var(--muted)'}"><b style="display:block;font-size:12.5px;color:${ph===i+1?'var(--pos-t)':'var(--ink2)'}">${p[0]}</b>${p[1]}</div>`).join('');
+  $('#gdTab').innerHTML=tbl(['SV','y','s','p','ℓ','p − y'],e.rows.map((r,i)=>tr([i+1,r.y,ph>=1?fm(r.s,3):'·',ph>=1?fm(r.p,3):'·',ph>=2?fm(r.l,3):'·',ph>=3?`<span class="${r.d>0?'neg':'pos'}">${fm(r.d,3)}</span>`:'·'])));
+  let m=`<span class="n">w<sup>(${t})</sup> = [${w.map(v=>fm(v,4)).join('; ')}]</span>`;
+  if(ph>=2)m+=`<br><i>J</i> = <span class="n">${fm(e.J,4)}</span>`;
+  if(ph>=3)m+=`<br>∇<i>J</i> = <span class="n">[${e.g.map(v=>fm(v,4)).join('; ')}]</span>`;
+  if(ph>=4)m+=`<br><i>w</i><sup>(${t+1})</sup> = w − ${fm(st.geta,2)}·∇J = <span class="n">[${w.map((v,k)=>fm(v-st.geta*e.g[k],4)).join('; ')}]</span>`;
+  $('#gdMath').innerHTML=m;
+  fieldMap($('#gdMap'),{x:[0,10],y:[0,6],xl:ax1,yl:ax2,f:(x,y)=>{const p=sig(w[0]+w[1]*x+w[2]*y);return[1-p,p]},lines:[{pts:bline(w,.5,0,10,0,6)},{pts:bline(w,.1,0,10,0,6),dash:'5 4',w:1,col:'var(--muted)'},{pts:bline(w,.9,0,10,0,6),dash:'5 4',w:1,col:'var(--muted)'}],pts:stuPts(w)});
+  const fut=gdFuture(),fJ=fut.map(x=>ev6(x).J),hJ=gd.hist.map(x=>ev6(x).J),X=fut.map((_,i)=>i);
+  lineChart($('#gdJ'),{x:[0,60],y:[0,.8],xl:'Số bước t',series:[{pts:fJ.map((v,i)=>[i,v]),col:'var(--muted)',op:.5,sw:1.4,dash:'4 3',nohover:true},{pts:hJ.map((v,i)=>[i,v]),col:'var(--pos)',sw:2.6}],marks:[{x:t,y:hJ[t],r:5,tip:`t = ${t}, J = ${fm(hJ[t],4)}`}],hx:X,hover:i=>`t = ${i}<br>J = ${fm(fJ[i],4)}`});
+  const cols=['var(--ink)','var(--pos)','var(--neg)'],all=fut.flat(),lo=Math.floor(Math.min(-.5,...all)*2)/2,hi=Math.ceil(Math.max(.5,...all)*2)/2;
+  lineChart($('#gdW'),{x:[0,60],y:[lo,hi],xl:'Số bước t',series:[0,1,2].flatMap(k=>[{pts:fut.map((v,i)=>[i,v[k]]),col:cols[k],op:.3,sw:1.3,nohover:true},{pts:gd.hist.map((v,i)=>[i,v[k]]),col:cols[k],sw:2.3}]),vl:[{x:t,col:'var(--warn)',w:1.2}]})}});
+
+/* ---- T6: tốc độ học ---- */
+const ETAS=[.05,.5,5,20,40],ECOL=['var(--muted)','var(--pos)','var(--c3)','var(--warn)','var(--neg)'],runCache={};
+const run=(eta,ep=150)=>runCache[eta+'_'+ep]||(runCache[eta+'_'+ep]=train(XzTr,yTr,{eta,epochs:ep,Xt:XzTe,Yt:yTe}));
+function eigmax(H){let v=[1,1,1];for(let i=0;i<60;i++){const u=H.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]),n=Math.hypot(...u);v=u.map(x=>x/n)}const u=H.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);return u[0]*v[0]+u[1]*v[1]+u[2]*v[2]}
+const wZ0=newton(XzTr,yTr);const Hs=(()=>{const P=probs(XzTr,wZ0),H=[[0,0,0],[0,0,0],[0,0,0]];XzTr.forEach((r,i)=>{const q=P[i]*(1-P[i]);for(let a=0;a<3;a++)for(let b=0;b<3;b++)H[a][b]+=q*r[a]*r[b]/XzTr.length});return H})();
+const LMAX=eigmax(Hs);
+MODELS[1].steps.push({n:'Tốc độ học η',
+ L:()=>`<h2>Bước 6. Chọn tốc độ học η</h2><p>Gradient Descent trên 280 mẫu huấn luyện (đặc trưng đã chuẩn hóa, <span class="m">${V('w')} = 0</span>). Bật/tắt từng η để so sánh.</p><ul style="margin:0 0 8px;padding-left:18px;color:var(--ink2)"><li>η quá nhỏ: J giảm rất chậm.</li><li>η vừa: giảm êm, hội tụ.</li><li>η quá lớn: <span class="m">${V('w')}</span> vọt qua đáy, J dao động hoặc tăng.</li></ul><div class="fx" style="font-size:14px">Gần đáy, GD ổn định khi <span class="m">η &lt; 2/λ<sub>max</sub></span>, với λ<sub>max</sub> là trị riêng lớn nhất của Hessian ${V('H')} = (1/n)${V('X')}<sup>T</sup>${V('S')}${V('X')}.<br>Ở đây λ<sub>max</sub> ≈ <b class="n">${fm(LMAX,3)}</b> nên <span class="m">2/λ<sub>max</sub> ≈ <b class="n">${fm(2/LMAX,2)}</b></span>.</div><div id="t6o"></div>`,
+ R:()=>`<div class="ctl">${ETAS.map(e=>`<button class="ghost etab" data-e="${e}"><i class="sw ln" style="background:${ECOL[ETAS.indexOf(e)]};margin-right:5px"></i>η = ${fm(e,2)}</button>`).join('')}</div><div class="chart" id="lrC"></div>`,
+ init(){$$('.etab').forEach(b=>b.onclick=()=>{const on=st.lr.split(',').filter(Boolean);const k=b.dataset.e,i=on.indexOf(k);i<0?on.push(k):on.splice(i,1);st.lr=on.join(',');redraw()})},
+ draw(){const on=st.lr.split(',').filter(Boolean).map(Number);$$('.etab').forEach(b=>b.setAttribute('aria-pressed',on.includes(+b.dataset.e)?'true':'false'));
+  const Jmin=Jm(probs(XzTr,wZ0),yTr);
+  lineChart($('#lrC'),{x:[0,150],y:[0,1.2],xl:'Epoch',yl:'J huấn luyện',series:ETAS.filter(e=>on.includes(e)).map(e=>({pts:run(e).Jtr.map((v,i)=>[i,Math.min(v,1.25)]),col:ECOL[ETAS.indexOf(e)],sw:2.3})),hl:[{y:Jmin,label:'J nhỏ nhất ≈ '+fm(Jmin,3),dash:'3 4'}]});
+  $('#t6o').innerHTML=tbl(['η','J sau 10','J sau 150','Acc.'],ETAS.filter(e=>on.includes(e)).map(e=>{const r=run(e);return tr([`<i class="sw ln" style="background:${ECOL[ETAS.indexOf(e)]}"></i> ${fm(e,2)}`,fm(r.Jtr[10],3),fm(r.Jtr[150],3),fp(r.Atr[150],1)])}))}});
+
+/* ---- T7: batch / SGD / mini-batch ---- */
+MODELS[1].steps.push({n:'Batch, SGD, mini-batch',
+ L:()=>`<h2>Bước 7. Dùng bao nhiêu mẫu mỗi bước?</h2><p>Gradient là trung bình của <span class="m">n</span> gradient từng mẫu, nên có thể ước lượng bằng ít mẫu hơn:</p><div class="fx" style="font-size:14px"><b>Batch</b>: cả <span class="m">n</span> mẫu, 1 bước/epoch<br><b>SGD</b>: 1 mẫu, <span class="m">n</span> bước/epoch<br><b>Mini-batch</b>: <span class="m">b</span> mẫu, <span class="m">n/b</span> bước/epoch</div><p>SGD tiến nhanh lúc đầu nhưng nhiễu. Batch mượt nhưng chậm theo epoch. Mini-batch là điểm giữa, phổ biến nhất.</p><div id="t7o"></div>`,
+ R:()=>`<div class="ctl">${sl('veta','η',.02,1,.01,'130px')}${sl('vb','kích thước mini-batch b',2,140,2,'130px')}</div>${lgd([['var(--ink)','Batch','ln'],['var(--neg)','SGD (b = 1)','ln'],['var(--pos)','Mini-batch','ln']])}<div class="chart" id="vC"></div>`,
+ draw(){const E=40,r=[train(XzTr,yTr,{eta:st.veta,epochs:E}),train(XzTr,yTr,{eta:st.veta,epochs:E,batch:1}),train(XzTr,yTr,{eta:st.veta,epochs:E,batch:st.vb})],cl=['var(--ink)','var(--neg)','var(--pos)'];
+  lineChart($('#vC'),{x:[0,E],y:[0,.8],xl:'Epoch',yl:'J huấn luyện',series:r.map((q,i)=>({pts:q.Jtr.map((v,k)=>[k,v]),col:cl[i],sw:2.2})),hx:[...Array(E+1).keys()],hover:i=>`epoch ${i}<br>Batch: ${fm(r[0].Jtr[i],4)}<br>SGD: ${fm(r[1].Jtr[i],4)}<br>Mini-batch: ${fm(r[2].Jtr[i],4)}`});
+  $('#t7o').innerHTML=tbl(['Cách','Bước/epoch','J ep.1','J ep.5','J ep.40'],[['Batch',1],['SGD',280],['Mini-batch',Math.ceil(280/st.vb)]].map((x,i)=>tr([x[0],x[1],fm(r[i].Jtr[1],3),fm(r[i].Jtr[5],3),fm(r[i].Jtr[E],3)])))}});
+
+/* ---- T8: huấn luyện đầy đủ ---- */
+const FIT=train(XzTr,yTr,{eta:.5,epochs:300,Xt:XzTe,Yt:yTe});
+MODELS[1].steps.push({n:'Huấn luyện đầy đủ',
+ L:()=>`<h2>Bước 8. Huấn luyện trên 280 mẫu</h2><p>Chuẩn hóa hai đặc trưng bằng trung bình và độ lệch chuẩn của <b>tập huấn luyện</b>, chạy batch GD với <span class="m">η = 0,5</span>, 300 epoch (mục 5.1). Kéo thanh epoch để xem đường biên được học ra.</p><div id="t8o"></div><div class="hint">Accuracy bão hòa chỉ sau khoảng 10 epoch, trong khi J còn giảm nhiều epoch nữa: J đo cả chất lượng xác suất, accuracy chỉ đếm đúng sai.</div>`,
+ R:()=>`<div class="ctl"><button id="trPlay">▶ Phát</button>${sl('ep','Epoch',0,300,1,'260px')}</div>${LG_CLS}<div class="row" style="flex:1.5"><div class="box"><div class="chart" id="trMap"></div></div></div><div class="row"><div class="box"><div class="ct">Mất mát J ${lgd([['var(--pos)','huấn luyện','ln'],['var(--neg)','kiểm tra','ln']])}</div><div class="chart" id="trJ"></div></div><div class="box"><div class="ct">Accuracy</div><div class="chart" id="trA"></div></div></div>`,
+ init(){$('#trPlay').onclick=()=>{if(timers.length){stopTimers();$('#trPlay').textContent='▶ Phát'}else{if(st.ep>=300)st.ep=0;$('#trPlay').textContent='❚❚ Dừng';timers.push(setInterval(()=>{st.ep=Math.min(300,st.ep+(st.ep<30?1:3));redraw();if(st.ep>=300){stopTimers();$('#trPlay').textContent='▶ Phát'}},60))}}},
+ draw(){const e=st.ep,wz=FIT.W[e],w=toRaw(wz),X=[...Array(301).keys()];
+  fieldMap($('#trMap'),{x:[0,14],y:[0,8],xl:ax1,yl:ax2,f:(x,y)=>{const p=sig(w[0]+w[1]*x+w[2]*y);return[1-p,p]},lines:[{pts:bline(w,.5,0,14,0,8)},{pts:bline(w,.1,0,14,0,8),dash:'5 4',w:1,col:'var(--muted)'},{pts:bline(w,.9,0,14,0,8),dash:'5 4',w:1,col:'var(--muted)'}],pts:XrTr.map((r,i)=>({x:r[1],y:r[2],k:yTr[i],r:3,op:.85}))});
+  lineChart($('#trJ'),{x:[0,300],y:[0,.75],xl:'Epoch',series:[{pts:FIT.Jtr.map((v,i)=>[i,v]),col:'var(--pos)',sw:2.3},{pts:FIT.Jte.map((v,i)=>[i,v]),col:'var(--neg)',sw:2.3}],vl:[{x:e,col:'var(--ink)',w:1}],hx:X,hover:i=>`epoch ${i}<br>J train ${fm(FIT.Jtr[i],4)}<br>J test ${fm(FIT.Jte[i],4)}`});
+  lineChart($('#trA'),{x:[0,300],y:[.4,1],xl:'Epoch',yf:v=>fm(v*100,0)+'%',series:[{pts:FIT.Atr.map((v,i)=>[i,v]),col:'var(--pos)',sw:2.3},{pts:FIT.Ate.map((v,i)=>[i,v]),col:'var(--neg)',sw:2.3}],vl:[{x:e,col:'var(--ink)',w:1}],hx:X,hover:i=>`epoch ${i}<br>acc train ${fp(FIT.Atr[i])}<br>acc test ${fp(FIT.Ate[i])}`});
+  $('#t8o').innerHTML=tbl(['Epoch '+e,'Huấn luyện','Kiểm tra'],[tr(['J',fm(FIT.Jtr[e],4),fm(FIT.Jte[e],4)]),tr(['Accuracy',fp(FIT.Atr[e]),fp(FIT.Ate[e])])])+`<div class="fx" style="font-size:14px"><span class="m">${V('w')}</span> (thang gốc) = <span class="n">[${w.map(v=>fm(v,3)).join('; ')}]</span></div>`}});
+/* ===================== LOGISTIC: ĐÁNH GIÁ ===================== */
+const wRaw=toRaw(wZ0),pTr=probs(XrTr,wRaw),pTe=probs(XrTe,wRaw);
+const ROC=rocOf(pTe,yTe),ROCtr=rocOf(pTr,yTr);
+const setOf=()=>st.set==='train'?{P:pTr,Yv:yTr,X:XrTr,R:ROCtr}:{P:pTe,Yv:yTe,X:XrTe,R:ROC};
+const brier=(P,Yv)=>mean(P.map((p,i)=>(p-Yv[i])**2));
+const SETSEG=`<span class="seg"><button class="ghost" data-set="set=test">Tập kiểm tra</button><button class="ghost" data-set="set=train">Tập huấn luyện</button></span>`;
+const MODELS_EVAL={name:'Logistic · đánh giá',steps:[]};MODELS.push(MODELS_EVAL);
+MODELS_EVAL.steps.push({n:'Mô hình và bản đồ lỗi',
+ L:()=>`<h2>Đánh giá 1. Mô hình cuối cùng</h2><p>Dùng nghiệm tối ưu của Logistic Regression (Newton trên đặc trưng chuẩn hóa). Mô hình được đánh giá trên tập kiểm tra 120 sinh viên mà nó chưa từng thấy.</p><div class="fx" style="font-size:14px"><span class="m">${V('w')}</span> = <span class="n">[${wRaw.map(v=>fm(v,3)).join('; ')}]</span> (thang gốc)</div><div id="e1o"></div><div class="hint">Vòng vàng là mẫu bị dự đoán sai ở ngưỡng 0,5. “Sai chắc chắn” (<span class="m">p &lt; 0,1</span> hoặc <span class="m">p &gt; 0,9</span>) nguy hiểm hơn “sai sát biên”.</div>`,
+ R:()=>`<div class="ctl">${SETSEG}</div>${lgd([['var(--pos)','đậu thật'],['var(--neg)','rớt thật'],['var(--warn)','dự đoán sai','ring']])}<div class="chart" id="m1"></div>`,
+ draw(){const{P,Yv,X}=setOf(),w=wRaw;
+  fieldMap($('#m1'),{x:[0,14],y:[0,8],xl:ax1,yl:ax2,f:(x,y)=>{const p=sig(w[0]+w[1]*x+w[2]*y);return[1-p,p]},lines:[{pts:bline(w,.5,0,14,0,8)},{pts:bline(w,.1,0,14,0,8),dash:'5 4',w:1,col:'var(--muted)'},{pts:bline(w,.9,0,14,0,8),dash:'5 4',w:1,col:'var(--muted)'}],
+   pts:X.map((r,i)=>({x:r[1],y:r[2],k:Yv[i],r:st.set==='test'?4.5:3,big:st.set==='test',ring:(P[i]>=.5?1:0)!==Yv[i],tip:`x₁=${r[1]}, x₂=${r[2]}<br>y=${Yv[i]}, p=${fm(P[i],3)}`}))});
+  const rows=[[ 'Tập huấn luyện',pTr,yTr,ROCtr],['Tập kiểm tra',pTe,yTe,ROC]],errs=P.map((p,i)=>({p,y:Yv[i]})).filter(r=>(r.p>=.5?1:0)!==r.y),conf9=errs.filter(r=>r.p<.1||r.p>.9).length;
+  $('#e1o').innerHTML=tbl(['','Acc.','J','AUC'],rows.map(r=>tr([r[0],fp(acc(r[1],r[2])),fm(Jm(r[1],r[2]),4),fm(r[3].auc,3)])))+`<p class="note" style="margin-top:6px">Đang xem <b>${st.set==='train'?'tập huấn luyện':'tập kiểm tra'}</b>: ${errs.length} mẫu sai, trong đó <b>${conf9}</b> sai chắc chắn.</p>`}});
+
+function strip(el,P,Yv,tau){
+  const W=Math.max(300,el.clientWidth),H=Math.max(110,el.clientHeight),m={l:62,r:10,t:8,b:32},iw=W-m.l-m.r,ih=H-m.t-m.b,sx=v=>m.l+v*iw,lane=ih/2,r=Math.min(3.4,lane/16);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect x="${m.l}" y="${m.t}" width="${tau*iw}" height="${ih}" style="fill:var(--negbg)"/><rect x="${m.l+tau*iw}" y="${m.t}" width="${(1-tau)*iw}" height="${ih}" style="fill:var(--posbg)"/>`;
+  [0,.2,.4,.6,.8,1].forEach(v=>{s+=`<text class="tk" x="${sx(v)}" y="${H-17}" text-anchor="middle">${fm(v,1)}</text>`});
+  s+=`<text class="al" x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">Xác suất đậu p do mô hình gán</text><line class="ax" x1="${m.l}" x2="${m.l+iw}" y1="${m.t+lane}" y2="${m.t+lane}"/><line class="ax" x1="${m.l}" x2="${m.l+iw}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+  s+=`<text class="lb" x="${m.l-6}" y="${m.t+lane/2+4}" text-anchor="end" style="fill:var(--pos-t)">đậu thật</text><text class="lb" x="${m.l-6}" y="${m.t+lane*1.5+4}" text-anchor="end" style="fill:var(--neg-t)">rớt thật</text>`;
+  [1,0].forEach(cls=>{const idx=P.map((p,i)=>i).filter(i=>Yv[i]===cls).sort((a,b)=>P[a]-P[b]),base=m.t+(cls?lane:ih)-r-1,lv=[];
+    idx.forEach(i=>{const x=sx(P[i]);let L=0;while(lv[L]!==undefined&&x-lv[L]<2*r+.6)L++;lv[L]=x;const y=base-L*(2*r+.4),wrong=(P[i]>=tau?1:0)!==cls;
+      if(wrong)s+=`<circle cx="${x}" cy="${Math.max(m.t+r,y)}" r="${r+2.4}" fill="none" style="stroke:var(--warn)" stroke-width="1.6"/>`;
+      s+=`<circle cx="${x}" cy="${Math.max(m.t+r,y)}" r="${r}" style="fill:var(--${cls?'pos':'neg'});stroke:var(--surface)" stroke-width=".6" data-tip="p = ${fm(P[i],3)}<br>thật: ${cls?'đậu':'rớt'}, đoán: ${P[i]>=tau?'đậu':'rớt'}"/>`})});
+  s+=`<line x1="${sx(tau)}" x2="${sx(tau)}" y1="${m.t}" y2="${m.t+ih}" style="stroke:var(--ink)" stroke-width="2"/><text class="lb" x="${sx(tau)+(tau>.8?-4:4)}" y="${m.t+10}" text-anchor="${tau>.8?'end':'start'}" style="fill:var(--ink)">τ = ${fm(tau,2)}</text></svg>`;
+  el.innerHTML=s;
+}
+const thRows=(P,Yv)=>{const o=[];for(let t=.02;t<=.981;t+=.01){const c=conf(P,Yv,t),m=met(c);o.push({t,c,m})}return o};
+MODELS_EVAL.steps.push({n:'Ngưỡng và ma trận nhầm lẫn',
+ L:()=>`<h2>Đánh giá 2. Kéo ngưỡng τ</h2><p>Dự đoán “đậu” khi <span class="m">p ≥ τ</span>. Mỗi sinh viên rơi vào một trong bốn ô:</p><div class="cm" id="cm"></div><div class="kpis" id="kpis" style="grid-template-columns:repeat(3,1fr)"></div><h3>Ngưỡng theo hậu quả</h3><p class="note">Nếu báo nhầm tốn <span class="m">c<sub>FP</sub></span>, bỏ sót tốn <span class="m">c<sub>FN</sub></span>, ngưỡng tối ưu lý thuyết là <span class="m">τ* = c<sub>FP</sub>/(c<sub>FP</sub> + c<sub>FN</sub>)</span> (khi xác suất được hiệu chuẩn tốt).</p><div id="e2c"></div>`,
+ R:()=>`<div class="ctl">${sl('tau','Ngưỡng τ',.02,.98,.01,'200px')}<span class="seg"><button class="ghost" data-set="tau=0.3">0,3</button><button class="ghost" data-set="tau=0.5">0,5</button><button class="ghost" data-set="tau=0.7">0,7</button></span>${SETSEG}</div><div class="ctl">${sl('cFP','c_FP',1,10,1,'110px')}${sl('cFN','c_FN',1,10,1,'110px')}<button class="ghost" id="tauStar"></button></div>${lgd([['var(--pos)','đậu thật'],['var(--neg)','rớt thật'],['var(--warn)','dự đoán sai','ring']])}<div class="chart" id="strip" style="flex:.8"></div><div class="box"><div class="ct">Chỉ số theo ngưỡng (tập kiểm tra) ${lgd([['var(--pos)','precision','ln'],['var(--neg)','recall','ln'],['var(--ink)','accuracy','ln'],['var(--muted)','độ đặc hiệu','ln']])}</div><div class="chart" id="thC"></div></div>`,
+ init(){$('#tauStar').onclick=()=>{st.tau=Math.round(st.cFP/(st.cFP+st.cFN)*100)/100;redraw()}},
+ draw(){const{P,Yv}=setOf(),t=st.tau,c=conf(P,Yv,t),m=met(c),ts=st.cFP/(st.cFP+st.cFN);
+  $('#tauStar').textContent=`Đặt τ = τ* = ${fm(ts,2)}`;
+  strip($('#strip'),P,Yv,t);
+  $('#cm').innerHTML=`<div></div><div class="h">dự đoán rớt</div><div class="h">dự đoán đậu</div><div class="h">thật rớt</div><div class="c good"><b>${c.tn}</b><small>TN</small></div><div class="c bad"><b>${c.fp}</b><small>FP báo nhầm</small></div><div class="h">thật đậu</div><div class="c bad"><b>${c.fn}</b><small>FN bỏ sót</small></div><div class="c good"><b>${c.tp}</b><small>TP</small></div>`;
+  $('#kpis').innerHTML=[['Accuracy',m.acc],['Precision',m.prec],['Recall',m.rec],['Đặc hiệu',m.spec],['F1',m.f1]].map(k=>`<div class="kpi"><small>${k[0]}</small><b>${isNaN(k[1])?'–':fp(k[1])}</b></div>`).join('');
+  const T=thRows(pTe,yTe),X=T.map(r=>r.t),ln=k=>T.map(r=>[r.t,isNaN(r.m[k])?1:r.m[k]]);
+  lineChart($('#thC'),{x:[0,1],y:[0,1],yf:v=>fm(v*100,0)+'%',xl:'Ngưỡng τ',series:[{pts:ln('prec'),col:'var(--pos)'},{pts:ln('rec'),col:'var(--neg)'},{pts:ln('acc'),col:'var(--ink)'},{pts:ln('spec'),col:'var(--muted)',dash:'4 3'}],vl:[{x:t,col:'var(--ink)',w:1.5},{x:ts,col:'var(--warn)',w:1.5,dash:'4 3',label:'τ*'}],hx:X,hover:i=>`τ = ${fm(T[i].t,2)}<br>precision ${fp(T[i].m.prec)}<br>recall ${fp(T[i].m.rec)}<br>accuracy ${fp(T[i].m.acc)}`});
+  const cost=c.fp*st.cFP+c.fn*st.cFN;$('#e2c').innerHTML=`<div class="fx" style="font-size:13.5px">Chi phí = FP·${st.cFP} + FN·${st.cFN} = <b class="n">${cost}</b> (τ hiện tại)</div>`}});
+
+MODELS_EVAL.steps.push({n:'ROC và AUC',
+ L:()=>`<h2>Đánh giá 3. ROC và AUC</h2><p>Mỗi ngưỡng cho một điểm <span class="m">(FPR, TPR)</span>. Đường ROC nối các điểm khi τ chạy từ 1 xuống 0. <b>AUC</b> là diện tích dưới đường, và cũng là xác suất để một sinh viên đậu ngẫu nhiên có <span class="m">p</span> cao hơn một sinh viên rớt ngẫu nhiên.</p><div class="fx" id="aucFx" style="font-size:14px"></div><div class="hint">AUC chỉ phụ thuộc <b>thứ tự</b> của các p. Thay mọi <span class="m">p</span> bằng <span class="m">p²</span> thì AUC không đổi dù xác suất đã méo, nên AUC không đo độ hiệu chuẩn.</div>`,
+ R:()=>`<div class="ctl">${sl('tau','Ngưỡng τ',.02,.98,.01,'240px')}</div><div class="row"><div class="box"><div class="ct">Phân bố p theo lớp thật ${lgd([['var(--pos)','đậu','ln'],['var(--neg)','rớt','ln']])}</div><div class="chart" id="hist"></div></div><div class="box"><div class="ct">Đường ROC (tập kiểm tra)</div><div class="chart" id="roc"></div></div></div>`,
+ draw(){const B=20,hp=Array(B).fill(0),hn=Array(B).fill(0);pTe.forEach((p,i)=>{const b=Math.min(B-1,Math.floor(p*B));(yTe[i]?hp:hn)[b]++});
+  const mk=h=>[...h.map((c,i)=>[i/B,c]),[1,h[B-1]]],ymax=Math.max(...hp,...hn)+2;
+  lineChart($('#hist'),{x:[0,1],y:[0,ymax],xl:'Xác suất p',yl:'Số sinh viên',series:[{pts:mk(hn),col:'var(--neg)',sw:2.2,step:true},{pts:mk(hp),col:'var(--pos)',sw:2.2,step:true}],vl:[{x:st.tau,col:'var(--warn)',w:2,label:'τ'}]});
+  const c=conf(pTe,yTe,st.tau),np=yTe.filter(v=>v).length,nn=yTe.length-np;
+  lineChart($('#roc'),{x:[0,1],y:[0,1],xl:'FPR = FP/(FP+TN)',yl:'TPR = TP/(TP+FN)',series:[{pts:[[0,0],[1,1]],col:'var(--muted)',dash:'4 3',sw:1.3,nohover:true},{pts:ROC.pts.map(p=>[p[0],p[1]]),col:'var(--pos)',sw:2.6}],marks:[{x:c.fp/nn,y:c.tp/np,r:6,tip:`τ = ${fm(st.tau,2)}<br>FPR ${fp(c.fp/nn)}, TPR ${fp(c.tp/np)}`}]});
+  let good=0;const pos=pTe.filter((_,i)=>yTe[i]),neg=pTe.filter((_,i)=>!yTe[i]);pos.forEach(a=>neg.forEach(b=>{good+=a>b?1:a===b?.5:0}));
+  $('#aucFx').innerHTML=`${pos.length} đậu × ${neg.length} rớt = ${pos.length*neg.length} cặp<br>cặp xếp đúng (p đậu &gt; p rớt) = ${fm(good,0)}<br>AUC = ${fm(good,0)}/${pos.length*neg.length} = <b class="n">${fm(good/(pos.length*neg.length),4)}</b><br>diện tích dưới ROC = <b class="n">${fm(ROC.auc,4)}</b>`}});
+
+const OVR=[['1','0','0,105','0,625','95,0%','88,3%'],['1','0,01','0,175','0,273','92,5%','89,2%'],['3','0','0,000','3,893','100%','84,2%'],['3','0,01','0,152','0,302','92,5%','88,3%'],['5','0','0,000','2,901','100%','89,2%'],['5','0,01','0,149','0,319','92,5%','88,3%']];
+MODELS_EVAL.steps.push({n:'Hiệu chuẩn và học thuộc',
+ L:()=>`<h2>Đánh giá 4. Xác suất có đáng tin?</h2><p>Mô hình được <b>hiệu chuẩn tốt</b> nếu trong các mẫu được gán <span class="m">p = 0,8</span>, khoảng 80% thật sự đậu. Chấm nằm trên đường chéo là hiệu chuẩn hoàn hảo.</p><div id="e4o"></div><h3>Học thuộc (số liệu mục 5.2)</h3>${tbl(['Bậc','λ','J train','J test','Acc tr.','Acc te.'],OVR.map(r=>tr(r)))}<p class="note" style="margin-top:4px">Bậc 5, λ = 0: accuracy kiểm tra 89,2% không lộ vấn đề, nhưng J kiểm tra 2,90 so với 0,32 cho thấy mô hình quá tự tin khi sai.</p>`,
+ R:()=>`<div class="row"><div class="box"><div class="ct">Biểu đồ hiệu chuẩn (tập kiểm tra) ${lgd([['var(--pos)','nhóm xác suất (cỡ chấm = số mẫu)'],['var(--muted)','hoàn hảo','ln']])}</div><div class="chart" id="cal"></div></div><div class="box"><div class="ct">Mẫu nào làm J lớn nhất? (top 10 mất mát, tập kiểm tra)</div><div class="chart" id="lossTop"></div></div></div>`,
+ draw(){const B=10,bins=[...Array(B)].map(()=>({n:0,sp:0,sy:0}));pTe.forEach((p,i)=>{const b=Math.min(B-1,Math.floor(p*B));bins[b].n++;bins[b].sp+=p;bins[b].sy+=yTe[i]});
+  const ok=bins.filter(b=>b.n);lineChart($('#cal'),{x:[0,1],y:[0,1],xl:'p dự đoán (trung bình nhóm)',yl:'Tỉ lệ đậu thực tế',series:[{pts:[[0,0],[1,1]],col:'var(--muted)',dash:'4 3',sw:1.4,nohover:true},{pts:ok.map(b=>[b.sp/b.n,b.sy/b.n]),col:'var(--pos)',sw:1.6,op:.6}],marks:ok.map(b=>({x:b.sp/b.n,y:b.sy/b.n,col:'var(--pos)',r:3+Math.sqrt(b.n)*.9,tip:`${b.n} mẫu<br>p̄ = ${fm(b.sp/b.n,3)}<br>thực tế = ${fp(b.sy/b.n)}`}))});
+  const L=pTe.map((p,i)=>({l:ll(p,yTe[i]),p,y:yTe[i],i})).sort((a,b)=>b.l-a.l).slice(0,10);
+  barChart($('#lossTop'),{vals:L.map(r=>r.l),ymax:Math.max(...L.map(r=>r.l))*1.15,lab:L.map((_,i)=>i+1),cols:L.map(r=>r.y?'var(--pos)':'var(--neg)'),title:'ℓ của 10 mẫu tệ nhất',tips:L.map(r=>`thật: ${r.y?'đậu':'rớt'}, p = ${fm(r.p,3)}<br>ℓ = ${fm(r.l,3)}`)});
+  const sum=pTe.reduce((s,p,i)=>s+ll(p,yTe[i]),0),top=L.reduce((s,r)=>s+r.l,0);
+  $('#e4o').innerHTML=tbl(['Chỉ số','Giá trị'],[tr(['Log-loss J (test)',fm(Jm(pTe,yTe),4)]),tr(['Brier (test)',fm(brier(pTe,yTe),4)]),tr(['Log-loss ngẫu nhiên (p = 0,5)',fm(Math.log(2),4)])])+`<p class="note" style="margin-top:6px">10 mẫu tệ nhất (${fp(10/120,0)} số mẫu) chiếm ${fp(top/sum,0)} tổng mất mát.</p>`}});
+/* khởi động */
+show();
+})();
+</script></body></html>
+
+</body></html>
