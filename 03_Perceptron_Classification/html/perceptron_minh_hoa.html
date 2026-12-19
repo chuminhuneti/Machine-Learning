@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Perceptron: minh họa từng bước</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f6f5f1;--cd:#fff;--tx:#1c1c1a;--mu:#6a6962;--bd:#dcdad2;--ac:#2d5bd1;--ps:#1f8a5b;--ng:#c4402f;--hl:#fff1c2}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--cd:#201f1d;--tx:#ecebe6;--mu:#a09f97;--bd:#3a3935;--ac:#7ea2ff;--ps:#43c08a;--ng:#ef7a69;--hl:#3d3516}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:10px 18px 0;background:var(--cd);border-bottom:1px solid var(--bd)}
+h1{font-size:17px;margin:0 0 8px}h1 small{font-weight:400;color:var(--mu);margin-left:8px;font-size:12.5px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;border:1px solid transparent;border-bottom:0;background:none;color:var(--mu);padding:6px 12px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--tx);border-color:var(--bd);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,470px) 1fr;gap:14px;padding:14px 18px;overflow:auto;align-content:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block}
+h3{margin:0 0 6px;font-size:14.5px}
+p{margin:6px 0}.mu{color:var(--mu);font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ctl input[type=range]{flex:1;min-width:90px}
+button.b,.ctl button{font:inherit;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:7px;padding:4px 10px;cursor:pointer}
+.ctl button:hover{border-color:var(--ac)}
+.sl label{display:grid;grid-template-columns:34px 1fr 42px;align-items:center;gap:6px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+.m,.mx,.fr{font-family:"STIX Two Math","Cambria Math","Times New Roman",serif;font-size:15.5px}
+.mx{display:inline-grid;gap:0 11px;border:solid var(--tx);border-width:0 1.5px;border-radius:6px;padding:1px 7px;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.3}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:1px solid var(--tx);padding:0 4px}
+.hd{display:inline-block;background:var(--ac);color:#fff;border-radius:6px;padding:1px 10px;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.flow span{border:1px solid var(--bd);border-radius:7px;padding:3px 9px;background:var(--bg)}
+.ok{color:var(--ps);font-weight:700}.bad{color:var(--ng);font-weight:700}
+.note{background:var(--hl);border-radius:8px;padding:7px 10px;margin:8px 0;font-size:13.5px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--bd);padding:3px 6px;text-align:center}
+th{color:var(--mu);font-weight:600}tr.w td{background:color-mix(in srgb,var(--ng) 12%,transparent)}
+.chip{display:inline-block;min-width:34px;text-align:center;border:1px solid var(--bd);border-radius:6px;margin:0 3px 0 0;padding:1px 6px;color:var(--mu)}
+.chip.ok{border-color:var(--ps);color:var(--ps)}.chip.up{border-color:var(--ng);color:var(--ng)}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:center;text-align:center}
+.cm input{width:100%;font:inherit;text-align:center;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+footer{padding:6px 18px;font-size:12.5px;color:var(--mu);border-top:1px solid var(--bd);background:var(--cd)}
+</style>
+</head>
+<body>
+<header>
+<h1>Mô hình Perceptron <small>minh họa trực quan từng bước</small></h1>
+<nav id="nav"></nav>
+</header>
+<main><div id="L"></div><div id="R"></div></main>
+<footer>Ký hiệu: <b>x</b> vector (chữ thường đậm) · <b>X</b> ma trận (chữ hoa đậm) · <i>s</i> vô hướng · ● lớp rớt (−1) · ■ lớp đậu (+1) · Dữ liệu: 6 sinh viên (<i>x</i><sub>1</sub> giờ tự học, <i>x</i><sub>2</sub> buổi vắng)</footer>
+<script>
+const $=s=>document.querySelector(s),L=$('#L'),R=$('#R');
+const X=[[1,2,4],[1,3,3],[1,4,5],[1,6,1],[1,8,2],[1,9,0]],Y=[-1,-1,-1,1,1,1];
+const f=n=>String(+(+n).toFixed(2)).replace('.',',').replace('-','−');
+const sg=s=>s>=0?1:-1,dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),lab=y=>y>0?'+1':'−1';
+const B=(t,s)=>`<b>${t}</b>${s!==undefined?`<sub>${s}</sub>`:''}`;
+const mx=r=>`<span class="mx" style="grid-template-columns:repeat(${r[0].length},auto)">${r.flat().map(c=>`<span>${c}</span>`).join('')}</span>`;
+const col=a=>mx(a.map(x=>[f(x)])),row=a=>mx([a.map(f)]);
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const dark=()=>matchMedia('(prefers-color-scheme:dark)').matches;
+const stu=Y.map((y,i)=>({x:X[i][1],y,t:i+1}));
+
+/* vẽ mặt phẳng đặc trưng: tô vùng theo dấu của F, đường biên là nơi dấu đổi */
+function plot(cv,F,pts,o){
+ const c=cv.getContext('2d'),W=cv.width,H=cv.height,P={l:34,r:10,t:10,b:30},pw=W-P.l-P.r,ph=H-P.t-P.b,[a,b,e,g]=o.d;
+ const px=x=>P.l+(x-a)/(b-a)*pw,py=y=>P.t+ph-(y-e)/(g-e)*ph;
+ c.clearRect(0,0,W,H);
+ if(F){const im=c.createImageData(pw,ph),d=im.data,s=new Uint8Array(pw*ph);
+  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++)s[y*pw+x]=F(a+(x+.5)/pw*(b-a),g-(y+.5)/ph*(g-e))>=0?1:0;
+  const E=dark()?[215,220,230,255]:[30,35,50,255],G=[31,138,91,38],N=[200,64,47,32];
+  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const k=y*pw+x,p=s[k],ed=(x+2<pw&&s[k+2]!==p)||(y+2<ph&&s[k+2*pw]!==p),v=ed?E:p?G:N;d.set(v,4*k)}
+  c.putImageData(im,P.l,P.t)}
+ c.strokeStyle=css('--bd');c.fillStyle=css('--mu');c.font='11px sans-serif';c.lineWidth=1;c.textAlign='center';c.textBaseline='top';
+ c.strokeRect(P.l,P.t,pw,ph);
+ o.tx.forEach(v=>{c.fillText(v,px(v),P.t+ph+3)});c.textAlign='right';c.textBaseline='middle';o.ty.forEach(v=>c.fillText(v,P.l-4,py(v)));
+ c.textAlign='center';c.textBaseline='bottom';c.fillText(o.xl,P.l+pw/2,H-1);
+ c.save();c.translate(9,P.t+ph/2);c.rotate(-Math.PI/2);c.textBaseline='top';c.fillText(o.yl,0,-2);c.restore();
+ (o.lines||[]).forEach(w=>{if(!w.some(v=>v))return;c.save();c.beginPath();c.rect(P.l,P.t,pw,ph);c.clip();c.setLineDash([6,5]);c.strokeStyle=css('--mu');c.lineWidth=1.8;c.beginPath();
+  if(Math.abs(w[2])>1e-9){c.moveTo(px(a),py(-(w[0]+w[1]*a)/w[2]));c.lineTo(px(b),py(-(w[0]+w[1]*b)/w[2]))}else{const x=-w[0]/w[1];c.moveTo(px(x),P.t);c.lineTo(px(x),P.t+ph)}
+  c.stroke();c.restore()});
+ pts.forEach((p,i)=>{const x=px(p.x),y=py(p.z);c.fillStyle=css(p.y>0?'--ps':'--ng');c.beginPath();p.y>0?c.rect(x-7,y-7,14,14):c.arc(x,y,8,0,7);c.fill();
+  c.fillStyle='#fff';c.font='bold 10px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.t,x,y+.5);
+  if(p.bad||i===o.hl){c.strokeStyle=p.bad&&i!==o.hl?css('--ng'):css('--ac');c.lineWidth=2.5;c.beginPath();c.arc(x,y,14,0,7);c.stroke()}});
+}
+const SD={d:[-.5,10.5,-1,6],tx:[0,2,4,6,8,10],ty:[0,1,2,3,4,5],xl:'x₁ (giờ tự học)',yl:'x₂ (buổi vắng)'};
+const spts=(bad=[])=>X.map((x,i)=>({x:x[1],z:x[2],y:Y[i],t:i+1,bad:bad[i]}));
+
+/* ① Hồi quy + ngưỡng */
+function t1(){
+ L.innerHTML=`<div class="card"><canvas id="c" width="440" height="300"></canvas><div class="ctl"><label><input type="checkbox" id="ad"> Thêm sinh viên học <b>20 giờ</b> (đậu, rất “dễ”)</label></div></div>`;
+ R.innerHTML=`<div class="card" id="r"></div>`;
+ const upd=()=>{
+  const add=$('#ad').checked,P=[...Array(8)].map((_,i)=>[i+1,i<4?-1:1]);if(add)P.push([20,1]);
+  const n=P.length,mxx=P.reduce((s,p)=>s+p[0],0)/n,my=P.reduce((s,p)=>s+p[1],0)/n;
+  const bb=P.reduce((s,p)=>s+(p[0]-mxx)*(p[1]-my),0)/P.reduce((s,p)=>s+(p[0]-mxx)**2,0),aa=my-bb*mxx,th=-aa/bb;
+  const bad=P.filter(p=>sg(aa+bb*p[0])!==p[1]);
+  const cv=$('#c'),c=cv.getContext('2d'),W=440,cx=x=>36+x/21*(W-46),cy=y=>145-y*65;
+  c.clearRect(0,0,W,300);
+  c.fillStyle='rgba(200,64,47,.12)';c.fillRect(cx(0),14,cx(th)-cx(0),262);c.fillStyle='rgba(31,138,91,.13)';c.fillRect(cx(th),14,cx(21)-cx(th),262);
+  c.strokeStyle=css('--bd');c.fillStyle=css('--mu');c.font='11px sans-serif';c.textAlign='right';c.textBaseline='middle';
+  [-1,0,1].forEach(v=>{c.beginPath();c.moveTo(cx(0),cy(v));c.lineTo(cx(21),cy(v));c.stroke();c.fillText(lab(v)==='+1'&&v===0?'0':v,32,cy(v))});
+  c.textAlign='center';c.textBaseline='top';[0,5,10,15,20].forEach(v=>c.fillText(v,cx(v),282));c.fillText('x (giờ tự học)',cx(10.5),293-2);
+  c.strokeStyle=css('--ac');c.lineWidth=2;c.beginPath();c.moveTo(cx(0),cy(aa));c.lineTo(cx(21),cy(aa+bb*21));c.stroke();
+  c.setLineDash([5,4]);c.strokeStyle=css('--tx');c.beginPath();c.moveTo(cx(th),14);c.lineTo(cx(th),276);c.stroke();c.setLineDash([]);
+  P.forEach(p=>{const x=cx(p[0]),y=cy(p[1]);c.fillStyle=css(p[1]>0?'--ps':'--ng');c.beginPath();p[1]>0?c.rect(x-6,y-6,12,12):c.arc(x,y,7,0,7);c.fill();
+   if(bad.includes(p)){c.strokeStyle=css('--ng');c.lineWidth=2.5;c.beginPath();c.arc(x,y,12,0,7);c.stroke()}});
+  $('#r').innerHTML=`<h3>Ý tưởng “tự nhiên”: hồi quy tuyến tính rồi đặt ngưỡng</h3><ol style="padding-left:20px;margin:6px 0">
+  <li>Coi nhãn −1, +1 là số, huấn luyện <b>MSE</b>: <span class="m"><i>s</i> = ${f(aa)} + ${f(bb)}·<i>x</i></span></li>
+  <li>Đặt ngưỡng thủ công <span class="m"><i>s</i> = 0 ⇒ <i>x</i> = ${f(th)}</span>, rồi <span class="m"><i>ŷ</i> = +1 nếu <i>s</i> ≥ 0</span></li>
+  <li>Kết quả: ${bad.length?`<span class="bad">sai ${bad.length} mẫu</span> (học ${bad.map(p=>p[0]).join(', ')} giờ)`:`<span class="ok">đúng cả ${n} mẫu</span>`}</li></ol>
+  ${add?`<div class="note">Mẫu 20 giờ có <i>s</i> ≈ ${f(aa+bb*20)} đã ở đúng phía nên phân loại đúng, nhưng MSE vẫn phạt vì <i>s</i> ≠ 1. Để giảm phạt, đường hồi quy bị kéo thấp xuống, ngưỡng dịch sang <i>x</i> ≈ ${f(th)}. Sinh viên học 5 giờ (đậu) có <i>s</i> ≈ ${f(aa+bb*5)} &lt; 0 nên bị đoán là rớt.</div>`:`<div class="note">Bật ô “Thêm sinh viên 20 giờ” để thấy một mẫu <i>dễ</i> lại làm hỏng ngưỡng.</div>`}
+  <table><tr><th></th><th>Hồi quy tuyến tính</th><th>Phân loại cần</th></tr><tr><td>Đầu ra</td><td>số thực <i>s</i></td><td>nhãn <i>ŷ</i> ∈ {−1,+1}</td></tr><tr><td>Tiêu chí</td><td>|<i>y</i> − <i>s</i>| nhỏ</td><td>đoán đúng nhiều mẫu</td></tr></table>
+  <p><b>Kết luận:</b> cần mô hình cho ra nhãn ngay, và hàm mất mát đo <i>đúng/sai</i> thay vì khoảng cách tới ±1. Đó là Perceptron.</p>`};
+ $('#ad').onchange=upd;upd();
+}
+
+/* ② Mô hình Perceptron */
+function t2(){
+ let w=[-2.5,1,-1];
+ const PR=[[-2.5,1,-1,'Tốt'],[-2.5,1,0,'Bỏ qua số buổi vắng'],[-2.5,0,-1,'Bỏ qua giờ học'],[0,0,0,'w = 0']];
+ L.innerHTML=`<div class="card"><canvas id="c" width="440" height="320"></canvas><div class="sl">${[0,1,2].map(j=>`<label><span class="m"><i>w</i><sub>${j}</sub></span><input type="range" id="s${j}" min="${j?-5:-10}" max="${j?5:10}" step=".1" value="${w[j]}"><output id="o${j}"></output></label>`).join('')}</div>
+ <div class="ctl">${PR.map((p,i)=>`<button data-i="${i}">${p[3]}</button>`).join('')}</div></div>`;
+ R.innerHTML=`<div class="card" id="r"></div>`;
+ const upd=()=>{
+  w=[0,1,2].map(j=>+$('#s'+j).value);w.forEach((v,j)=>$('#o'+j).textContent=f(v));
+  const s=X.map(x=>dot(x,w)),yh=s.map(sg),m=s.map((v,i)=>Y[i]*v),ok=yh.map((v,i)=>v===Y[i]),J=m.reduce((t,v)=>t+Math.max(0,-v),0);
+  plot($('#c'),(a,b)=>dot([1,a,b],w),spts(ok.map(v=>!v)),SD);
+  $('#r').innerHTML=`<h3>Perceptron = điểm số + hàm dấu</h3>
+  <div class="flow"><span>đặc trưng ${B('x')}</span>→<span><i>s</i> = ${B('x')}${B('w')}</span>→<span>sign(<i>s</i>)</span>→<span>nhãn <i>ŷ</i></span></div>
+  <p class="m">Toàn bộ dữ liệu: ${B('s')} = ${B('X')}${B('w')}, &nbsp;${B('ŷ')} = sign(${B('s')}), &nbsp;${B('m')} = ${B('y')} ⊙ ${B('s')}, &nbsp;<i>J</i>(${B('w')}) = Σ max(0, −<i>m</i><sub>i</sub>)</p>
+  <p class="m">Đường biên: ${f(w[0])} ${w[1]<0?'−':'+'} ${f(Math.abs(w[1]))}<i>x</i><sub>1</sub> ${w[2]<0?'−':'+'} ${f(Math.abs(w[2]))}<i>x</i><sub>2</sub> = 0</p>
+  <table><tr><th>SV</th><th>${B('x','i')}</th><th><i>s</i> = ${B('x','i')}${B('w')}</th><th><i>ŷ</i></th><th><i>y</i></th><th><i>m</i> = <i>y</i>·<i>s</i></th><th>mất mát</th></tr>
+  ${X.map((x,i)=>`<tr class="${ok[i]?'':'w'}"><td>${i+1}</td><td>[${x.join(', ')}]</td><td>${f(s[i])}</td><td>${lab(yh[i])}</td><td>${lab(Y[i])}</td><td>${f(m[i])}</td><td>${f(Math.max(0,-m[i]))}</td></tr>`).join('')}</table>
+  <p>Đúng <b>${ok.filter(Boolean).length}/6</b> mẫu · <span class="m"><i>J</i> = ${f(J)}</span> ${J===0&&ok.every(Boolean)?'<span class="ok">→ phân loại hoàn hảo</span>':''}</p>
+  <p class="mu"><i>m</i> &gt; 0: đúng (càng lớn càng chắc) · <i>m</i> &lt; 0: sai (vòng đỏ trên hình). ${B('w̃')} = [<i>w</i><sub>1</sub>, <i>w</i><sub>2</sub>]<sup>T</sup> là pháp tuyến (xoay biên), <i>w</i><sub>0</sub> tịnh tiến biên. Nhân ${B('w')} với <i>c</i> &gt; 0 không đổi bộ phân loại. Quy ước sign(0) = +1.</p>`};
+ L.querySelectorAll('input').forEach(i=>i.oninput=upd);
+ L.querySelectorAll('button').forEach(b=>b.onclick=()=>{PR[b.dataset.i].slice(0,3).forEach((v,j)=>$('#s'+j).value=v);upd()});
+ upd();
+}
+
+/* bộ chạy từng bước thuật toán Perceptron (η = 1, w khởi tạo 0) */
+function trainer(cfg,Le,Re){
+ const Xs=cfg.X,Ys=cfg.Y,n=Xs.length,S=[];let w=Array(Xs[0].length).fill(0),k=0;
+ for(let e=1;e<=cfg.maxE;e++){let c=0;for(let i=0;i<n;i++){const s=dot(Xs[i],w),m=Ys[i]*s,up=m<=0,wb=w.slice();if(up){w=w.map((v,j)=>v+Ys[i]*Xs[i][j]);c++}S.push({e,i,wb,s,m,up,wa:w.slice()})}if(!c)break}
+ const pts=Xs.map((x,i)=>({x:x[1],z:x[2],y:Ys[i],t:i+1})),last=S.slice(-n),conv=last.every(q=>!q.up),U=S.filter(q=>q.up).length;
+ Le.innerHTML=`<div class="card"><canvas width="440" height="320"></canvas><div class="ctl"><button data-a="r">⏮</button><button data-a="p">◀</button><button data-a="n">▶ Bước tiếp</button><button data-a="a">⏵ Tự chạy</button><input type="range" min="0" max="${S.length}" value="0"></div></div>`;
+ Re.innerHTML=`<div class="card"></div>`;
+ const cv=Le.querySelector('canvas'),rg=Le.querySelector('input'),out=Re.firstChild;
+ const show=()=>{
+  const st=k?S[k-1]:null,wc=st?st.wa:S[0].wb;rg.value=k;
+  plot(cv,(a,b)=>dot([1,a,b],wc),pts,{...cfg.o,hl:st?st.i:-1,lines:st&&st.up?[st.wb]:[]});
+  let h='';
+  if(!st)h=`<h3>Khởi tạo</h3><p class="m">${B('w')} = ${col(wc)}. Mọi điểm số <i>s</i> = 0 ⇒ sign(0) = +1 ⇒ mọi mẫu bị đoán là lớp dương (cả vùng xanh).</p>
+   <div class="note"><b>Thuật toán:</b> với mỗi mẫu <i>i</i> (một lượt = 1 epoch): tính <i>s</i><sub>i</sub> = ${B('x','i')}${B('w')}, <i>m</i><sub>i</sub> = <i>y</i><sub>i</sub><i>s</i><sub>i</sub>. Nếu <i>m</i><sub>i</sub> ≤ 0 thì ${B('w')} ← ${B('w')} + η<i>y</i><sub>i</sub>${B('x','i')}<sup>T</sup>, ngược lại giữ nguyên. Dừng khi một epoch không cập nhật lần nào (hoặc hết <i>T</i><sub>max</sub>). Ở đây η = 1.</div><p class="mu">Bấm “Bước tiếp” để xem từng mẫu.</p>`;
+  else{const xi=Xs[st.i],yi=Ys[st.i],q=S.slice(0,k).filter(z=>z.e===st.e&&z.up).length;
+   h=`<span class="hd">Epoch ${st.e} · mẫu ${st.i+1}${cfg.nm?` (${cfg.nm(yi)})`:''}</span> <span class="mu">cập nhật trong epoch: ${q}</span>
+   <p class="m">① Điểm số: <i>s</i> = ${B('x',st.i+1)}${B('w')} = ${row(xi)} ${col(st.wb)} = <b>${f(st.s)}</b></p>
+   <p class="m">② Margin: <i>m</i> = <i>y</i>·<i>s</i> = (${lab(yi)})·(${f(st.s)}) = <b>${f(st.m)}</b> ${st.up?'≤ 0 ⇒ <span class="bad">SAI, cần cập nhật</span>':'&gt; 0 ⇒ <span class="ok">ĐÚNG, giữ nguyên</span>'}</p>`;
+   h+=st.up?`<p class="m">③ ${B('w')} ← ${B('w')} + η·<i>y</i>·${B('x',st.i+1)}<sup>T</sup> = ${col(st.wb)} ${yi>0?'+':'−'} ${col(xi)} = ${col(st.wa)}</p><p class="mu">${yi>0?'Lớp dương bị bỏ sót ⇒ cộng <b>x</b> vào <b>w</b>':'Lớp âm bị báo nhầm ⇒ trừ <b>x</b> khỏi <b>w</b>'}. Margin mẫu này tăng thêm ‖${B('x')}‖² = ${dot(xi,xi)}: ${f(st.m)} → ${f(st.m+dot(xi,xi))}. Đường nét đứt là biên cũ.</p>`:`<p class="mu">③ Không cập nhật: ${B('w')} = ${row(st.wa)}<sup>T</sup>.</p>`;
+   h+=`<p>${Xs.map((_,i)=>{const j=S.findIndex(z=>z.e===st.e&&z.i===i),z=S[j];return `<span class="chip ${j>=k?'':z.up?'up':'ok'}">${i+1}${j>=k?'':z.up?' ↻':' ✓'}</span>`}).join('')}</p>`;
+   if(k===S.length)h+=conv?`<div class="note"><span class="ok">HỘI TỤ.</span> Epoch ${st.e} không cập nhật lần nào. Tổng ${U} lần cập nhật, ${B('w')} = ${col(st.wa)}, biên: ${f(st.wa[0])} ${st.wa[1]<0?'−':'+'} ${f(Math.abs(st.wa[1]))}<i>x</i><sub>1</sub> ${st.wa[2]<0?'−':'+'} ${f(Math.abs(st.wa[2]))}<i>x</i><sub>2</sub> = 0. Có vô số <b>w</b> đúng; thuật toán chỉ tìm một nghiệm, phụ thuộc khởi tạo và thứ tự mẫu.</div>`:`<div class="note"><span class="bad">KHÔNG HỘI TỤ.</span> Sau epoch ${st.e}, ${B('w')} = ${col(st.wa)}, đúng trạng thái ban đầu nên mọi epoch lặp lại y hệt (mỗi epoch ${n} lần cập nhật). Cần giới hạn <i>T</i><sub>max</sub>.</div>`}
+  out.innerHTML=h+(cfg.extra||'')};
+ let T;const stop=()=>{clearInterval(T);T=0;window.T=0},go=d=>{k=Math.max(0,Math.min(S.length,k+d));show()};
+ Le.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='r'){stop();k=0;show()}if(a==='p'){stop();go(-1)}if(a==='n'){stop();go(1)}
+  if(a==='a'){if(T)return stop();if(k>=S.length)k=0;T=window.T=setInterval(()=>{if(k>=S.length)return stop();go(1)},1100);go(1)}};
+ rg.oninput=()=>{stop();k=+rg.value;show()};show();
+}
+
+/* ③ Huấn luyện từng bước */
+function t3(){trainer({X,Y,maxE:8,o:SD,nm:y=>y>0?'đậu':'rớt'},L,R)}
+
+/* ④ XOR và giới hạn */
+function t4(){
+ const XX=[[1,0,0],[1,0,1],[1,1,0],[1,1,1]],YX=[-1,1,1,-1],XO={d:[-.5,1.5,-.5,1.5],tx:[0,1],ty:[0,1],xl:'x₁',yl:'x₂'};
+ L.innerHTML=`<div class="seg"><button class="b on" data-m="0">Huấn luyện Perceptron</button><button class="b" data-m="1">Cách khắc phục: thêm <i>x</i><sub>1</sub><i>x</i><sub>2</sub></button></div><div id="la"></div>`;
+ R.innerHTML=`<div id="ra"></div>`;
+ const extra=`<div class="note"><b>Vì sao không tách được?</b> Cần: (1) <i>w</i><sub>0</sub> &lt; 0; (2) <i>w</i><sub>0</sub>+<i>w</i><sub>2</sub> &gt; 0; (3) <i>w</i><sub>0</sub>+<i>w</i><sub>1</sub> &gt; 0; (4) <i>w</i><sub>0</sub>+<i>w</i><sub>1</sub>+<i>w</i><sub>2</sub> &lt; 0. Cộng (2)+(3): 2<i>w</i><sub>0</sub>+<i>w</i><sub>1</sub>+<i>w</i><sub>2</sub> &gt; 0, cộng (1)+(4): &lt; 0. Mâu thuẫn. Tốt nhất đúng 3/4 = 75%.<br><b>Thuật toán túi:</b> giữ lại bộ <b>w</b> ít mẫu sai nhất từng gặp và trả về nó khi hết <i>T</i><sub>max</sub>.</div>`;
+ const sub=m=>{clearInterval(window.T);L.querySelectorAll('.seg button').forEach((b,i)=>b.classList.toggle('on',i==m));
+  if(!m)return trainer({X:XX,Y:YX,maxE:2,o:XO,extra},$('#la'),$('#ra'));
+  const w=[-.5,1,1,-2],X2=XX.map(x=>[...x,x[1]*x[2]]),s=X2.map(x=>dot(x,w));
+  $('#la').innerHTML=`<div class="card"><canvas width="440" height="320"></canvas></div>`;
+  plot($('#la canvas'),(a,b)=>-.5+a+b-2*a*b,XX.map((x,i)=>({x:x[1],z:x[2],y:YX[i],t:i+1})),XO);
+  $('#ra').innerHTML=`<div class="card"><h3>Đổi cách biểu diễn dữ liệu</h3><p>Thêm đặc trưng tích: ${B('x')}′ = [1, <i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>1</sub><i>x</i><sub>2</sub>]. Mô hình vẫn <b>tuyến tính theo đặc trưng mới</b>.</p>
+  <p class="m">${B('s')} = ${B('X','′')}${B('w','′')} = ${mx(X2)} ${col(w)} = ${col(s)}</p>
+  <p class="m">${B('ŷ')} = ${col(s.map(sg))} = ${B('y')}, &nbsp;${B('m')} = ${B('y')} ⊙ ${B('s')} = ${col(s.map((v,i)=>v*YX[i]))}</p>
+  <div class="note">Mọi margin dương ⇒ XOR được phân loại đúng hoàn toàn. Trong mặt phẳng gốc (<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>), đường biên là một đường <b>cong</b>. Hạn chế: phải tự đoán đặc trưng phù hợp; hướng tổng quát là ghép nhiều Perceptron thành nhiều lớp.</div></div>`};
+ L.querySelectorAll('.seg button').forEach((b,i)=>b.onclick=()=>sub(i));sub(0);
+}
+
+/* ⑤ Đánh giá */
+function t5(){
+ const V={TP:45,FN:5,FP:8,TN:42};
+ L.innerHTML=`<div class="card"><h3>Ma trận nhầm lẫn (lớp dương = +1)</h3><div class="cm"><span></span><b>Đoán +1</b><b>Đoán −1</b>
+ <b>Thực +1</b><label>TP<input type="number" min="0" id="TP" value="45"></label><label>FN<input type="number" min="0" id="FN" value="5"></label>
+ <b>Thực −1</b><label>FP<input type="number" min="0" id="FP" value="8"></label><label>TN<input type="number" min="0" id="TN" value="42"></label></div>
+ <p class="mu">TP: đoán dương đúng · FN: bỏ sót · FP: báo nhầm · TN: đoán âm đúng. Số liệu mặc định chỉ để minh họa; hãy tự đổi.</p></div>`;
+ R.innerHTML=`<div class="card" id="r"></div>`;
+ const upd=()=>{['TP','FN','FP','TN'].forEach(k=>V[k]=Math.max(0,+$('#'+k).value||0));const{TP,FN,FP,TN}=V,N=TP+FN+FP+TN,d=(a,b)=>b?a/b:0;
+  const acc=d(TP+TN,N),p=d(TP,TP+FP),r=d(TP,TP+FN),F=d(2*p*r,p+r),pc=v=>f(v*100)+'%';
+  $('#r').innerHTML=`<h3>Các thước đo</h3><table style="font-size:14px">
+  <tr><td style="text-align:left"><b>Accuracy</b> (tỉ lệ đoán đúng)</td><td class="m">${fr('TP + TN','TP + FN + FP + TN')} = ${fr(TP+TN,N)}</td><td><b>${pc(acc)}</b></td></tr>
+  <tr><td style="text-align:left"><b>Precision</b> (đoán dương thì đúng bao nhiêu)</td><td class="m">${fr('TP','TP + FP')} = ${fr(TP,TP+FP)}</td><td><b>${pc(p)}</b></td></tr>
+  <tr><td style="text-align:left"><b>Recall</b> (bắt được bao nhiêu mẫu dương)</td><td class="m">${fr('TP','TP + FN')} = ${fr(TP,TP+FN)}</td><td><b>${pc(r)}</b></td></tr>
+  <tr><td style="text-align:left"><b>F1</b> (trung bình điều hòa)</td><td class="m">${fr('2·<i>P</i>·<i>R</i>','<i>P</i> + <i>R</i>')} = ${fr('2·'+f(p)+'·'+f(r),f(p)+' + '+f(r))}</td><td><b>${pc(F)}</b></td></tr></table>
+  <div class="note">Accuracy che giấu sai sót khi dữ liệu lệch lớp; Precision thấp = nhiều báo nhầm, Recall thấp = nhiều bỏ sót. Nên tách tập huấn luyện và tập kiểm tra để đánh giá khách quan. Với dữ liệu chồng lấn, Perceptron không hội tụ nên dùng thuật toán túi.</div>`};
+ L.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+}
+
+const TABS=[['① Hồi quy + ngưỡng',t1],['② Mô hình Perceptron',t2],['③ Huấn luyện từng bước',t3],['④ XOR & giới hạn',t4],['⑤ Đánh giá',t5]];
+const nav=$('#nav');
+TABS.forEach(([n,fn],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{clearInterval(window.T);nav.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn()};nav.appendChild(b)});
+nav.firstChild.click();
+</script>
+</body>
+</html>
