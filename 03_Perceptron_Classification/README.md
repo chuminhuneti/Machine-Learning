@@ -28,7 +28,7 @@ Sau khi hoàn thành chương này, sinh viên có thể:
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/perceptron_minh_hoa.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/03_Perceptron_Classification/notebooks/perceptron_minh_hoa.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/03_Perceptron_Classification/notebooks/perceptron_minh_hoa.ipynb) |
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/perceptron_minh_hoa.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Perceptron_Classification.pdf) |
-| `html/` | Minh họa mô hình: [Xem minh họa Perceptron Classification – Từng bước](https://chuminhuneti.github.io/Machine-Learning/03_Perceptron_Classification/html/perceptron_minh_hoa.html) |
+| `html/` | Mô phỏng: [Xem minh họa Perceptron Classification – Từng bước](https://chuminhuneti.github.io/Machine-Learning/03_Perceptron_Classification/html/perceptron_minh_hoa.html) |
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Perceptron_Classificasion_Slides.pdf) |
 
 
