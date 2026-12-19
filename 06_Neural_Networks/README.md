@@ -24,7 +24,7 @@ Bài học giới thiệu cấu trúc mạng nơ ron nhân tạo, nguyên lý ho
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/mang_no_ron_demo.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/06_Neural_Networks/notebooks/mang_no_ron_demo.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/06_Neural_Networks/notebooks/mang_no_ron_demo.ipynb) |
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/mang_no_ron_demo.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Neural_Networks.pdf) |
-| `html/` | Minh họa trực tuyến: [Xem minh họa mạng nơ ron ](https://chuminhuneti.github.io/Machine-Learning/06_Neural_Networks/html/Mang_no_ron_truc_quan.html)|
+| `html/` | Mô phỏng: [Xem minh họa mạng nơ ron ](https://chuminhuneti.github.io/Machine-Learning/06_Neural_Networks/html/Mang_no_ron_truc_quan.html)|
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Neural_Networks_Slides.pdf) |
 
 
