@@ -33,6 +33,20 @@ math{font-size:1.08em}
 .st span.pass{opacity:1;border-color:var(--ok)}
 .t4{font-size:.88rem;margin:6px 0}.t4 td,.t4 th{padding:3px 10px;text-align:right}
 #hist4{font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:120px;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-top:6px}
+body{font-size:15px;line-height:1.55}main{margin-left:230px;padding:14px 26px 36px;max-width:1240px}#sidebar{width:230px}
+header h1{font-size:1.5rem;margin:.1em 0}header p{margin:0 0 .5em;font-size:.95rem}
+main section{display:none}main section.act{display:block}
+main section>h1{margin:.2em 0 .1em;padding:0;border:0;font-size:1.3rem}main h2{font-size:1.05rem;margin:.9em 0 .4em}
+table{margin:.6em 0;font-size:.86rem}.demo{margin:.8em 0;padding:10px 14px}.keybox,.warnbox{margin:.6em 0;padding:.4em .9em}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 120px 6px 0;margin:4px 0 10px;border-bottom:1px solid var(--border)}
+.tabs button{font:inherit;font-size:.85rem;padding:3px 10px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.tabs .pg{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:.8rem;color:var(--muted)}
+.tp{display:none}.tp.on{display:block}#sidebar a.cur{background:var(--border)}
+.demo.cv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 16px;align-items:start}
+.demo.cv>*{grid-column:2}.demo.cv>.demo-title,.demo.cv>.st{grid-column:1/-1}.demo.cv>canvas{grid-column:1;grid-row:span 7}
+@media (max-width:980px){main{margin-left:0}.demo.cv{display:block}.tabs{padding-right:0;top:44px}}
+.tp>h2:first-child{display:none}header p{display:none}header h1{font-size:1.2rem}main>details{margin:.2em 0}.demo canvas{max-height:310px}
 .eq{display:block;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:1.15rem;margin:.8em 0;overflow-x:auto}
 details{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:.2em 1em}
 details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent)}
@@ -84,7 +98,7 @@ details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent
 <h1>Bài 1. Giới thiệu về học máy: bản minh họa trực quan</h1>
 <p>Tóm tắt 6 mục của bài giảng: sơ đồ, công thức, bảng, mã Python và 4 demo tương tác</p>
 </header>
-<div class="keybox"><p><strong>Cách dùng trang này.</strong> Mục lục bên trái dẫn đến từng mục (1 đến 6). Có <strong>4 demo tương tác</strong> chạy ngay trong trình duyệt, không cần mạng: <em>Demo 1</em> ở mục 4 (hạ gradient và tốc độ học η) và <em>Demo 3</em> và <em>Demo 4</em> ở mục 4.4 (GD, momentum, Adam; vòng lặp huấn luyện từng bước) và <em>Demo 2</em> ở mục 5 (ma trận nhầm lẫn và các thang đo). Mã Python nằm trong khung <strong>“Xem mã”</strong> (bấm để mở). Số liệu giả định lấy theo bài giảng.</p></div>
+<details><summary>Cách dùng trang này</summary><div class="keybox"><p><strong>Chuyển thẻ:</strong> mỗi mục chia thành các thẻ nhỏ theo tiểu mục; dùng thanh thẻ, nút ◀ ▶ hoặc phím ← → để chuyển, nên gần như không cần cuộn.  Có <strong>4 demo tương tác</strong> chạy ngay trong trình duyệt, không cần mạng: <em>Demo 1</em> ở mục 4 (hạ gradient và tốc độ học η) và <em>Demo 3</em> và <em>Demo 4</em> ở mục 4.4 (GD, momentum, Adam; vòng lặp huấn luyện từng bước) và <em>Demo 2</em> ở mục 5 (ma trận nhầm lẫn và các thang đo). Mã Python nằm trong khung <strong>“Xem mã”</strong> (bấm để mở). Số liệu giả định lấy theo bài giảng.</p></div></details>
 
 <section id="m1"><h1>1. Từ lập trình truyền thống đến học máy</h1>
 <p>Thay vì viết từng quy tắc lọc thư rác, ta <strong>cho máy xem nhiều email đã gán nhãn</strong> rồi để máy tự rút ra quy tắc. Đó là ý tưởng cốt lõi của học máy.</p>
@@ -171,13 +185,13 @@ details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent
 </section>
 
 <section id="m4"><h1>4. Khung huấn luyện: mô hình, hàm mất mát, thuật toán tối ưu</h1>
-<div class="grid3"><div><b>Mô hình f(𝐱; θ)</b>Tìm luật trong họ luật nào?</div><div><b>Hàm mất mát L(θ)</b>Đo một luật tốt hay xấu.</div><div><b>Thuật toán tối ưu</b>Tìm luật có mất mát nhỏ nhất.</div></div>
+<div class="grid3"><div><b>Mô hình f(𝐱; 𝛉)</b>Tìm luật trong họ luật nào?</div><div><b>Hàm mất mát L(𝛉)</b>Đo một luật tốt hay xấu.</div><div><b>Thuật toán tối ưu</b>Tìm luật có mất mát nhỏ nhất.</div></div>
 <h2>4.1. Hàm mất mát MSE với mô hình ŷ = wx</h2>
 <span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>(</mo><mi>w</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mover accent="true"><mi>𝐲</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>′</mo><mo>(</mo><mi>w</mi><mo>)</mo><mo>=</mo><mn>1,32125</mn><mi>w</mi><mo>−</mo><mn>8,8275</mn></mrow></math></span>
 <p>Với x tính theo trăm m² (0,45; 0,6; 0,8; 1,2): L(5) ≈ 2,593; đáy parabol ở w ≈ 6,681 với L ≈ 0,726.</p>
 <h2>4.2. Hạ gradient và tốc độ học</h2>
 <span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>w</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>w</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mi>L</mi><mo>′</mo><mo>(</mo><msub><mi>w</mi><mi>t</mi></msub><mo>)</mo></mrow></math></span>
-<p>Mỗi bước nhân khoảng cách tới đáy với hệ số <code>1 − 1,32125η</code>. Hội tụ khi |hệ số| &lt; 1, tức η &lt; 1,514.</p>
+<p>Mỗi bước nhân khoảng cách tới đáy với hệ số <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mn>1</mn><mo>−</mo><mn>1,32125</mn><mi>η</mi><mo>|</mo></mrow></math>. Hội tụ khi |hệ số| &lt; 1, tức η &lt; 1,514.</p>
 <div class="demo"><div class="demo-title">Demo 1. Hạ gradient trên L(w): kéo thử tốc độ học η</div>
 <canvas id="cv1" width="620" height="300" aria-label="Hạ gradient"></canvas>
 <div class="ctrl"><label>η = <input type="range" id="eta" min="0.02" max="1.7" step="0.01" value="0.5"><b id="etav">0,50</b></label>
@@ -189,7 +203,7 @@ details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent
 <table><tr><th></th><th>Tham số</th><th>Siêu tham số</th></tr><tr><td>Ai quyết định</td><td>Thuật toán học từ dữ liệu</td><td>Con người đặt trước</td></tr>
 <tr><td>Ví dụ</td><td>𝐰, trọng số mạng nơ-ron</td><td>η, số lần lặp, λ, k, β, kích thước lô</td></tr>
 <tr><td>Chọn bằng</td><td>Cực tiểu mất mát (tập huấn luyện)</td><td>So sánh trên tập xác thực</td></tr></table>
-<h2>4.4. Các biến thể và vòng lặp huấn luyện</h2>
+<h2>4.4. Các biến thể: SGD, momentum, Adam</h2>
 <p><strong>SGD / mini-batch</strong>: gradient tính trên một lô nhỏ, bước rẻ nhưng nhiễu. <strong>Momentum</strong> tích lũy “vận tốc” (β = 0 thì trở về hạ gradient thường):</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>𝐯</mi><mo>←</mo><mi>β</mi><mi>𝐯</mi><mo>+</mo><mo>∇</mo><mi>L</mi><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>,</mo><mspace width="1.5em"/><mi>𝐰</mi><mo>←</mo><mi>𝐰</mi><mo>−</mo><mi>η</mi><mi>𝐯</mi></mrow></math></span><p><strong>Adam</strong> dùng trung bình động bậc một <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐦</mi></math> và bậc hai <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝐬</mi></math> của gradient, với <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mi>𝐦</mi><mo>^</mo></mover></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mi>𝐬</mi><mo>^</mo></mover></math> là bản đã hiệu chỉnh; mỗi tham số có tốc độ học riêng:</p><span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>𝐰</mi><mo>←</mo><mi>𝐰</mi><mo>−</mo><mi>η</mi><mfrac><mover accent="true"><mi>𝐦</mi><mo>^</mo></mover><mrow><msqrt><mover accent="true"><mi>𝐬</mi><mo>^</mo></mover></msqrt><mo>+</mo><mi>ε</mi></mrow></mfrac></mrow></math></span><div class="demo"><div class="demo-title">Demo 3. Hạ gradient, momentum và Adam trên hàm L = ½(w₁² + 25w₂²)</div>
 <canvas id="cv3" width="620" height="300" aria-label="So sánh các biến thể hạ gradient"></canvas>
 <div class="ctrl"><label>Số lần lặp = <input type="range" id="n3" min="1" max="60" value="25"><b id="n3v">25</b></label>
@@ -198,9 +212,8 @@ details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent
 <label>β = <input type="range" id="b3" min="0" max="0.95" step="0.05" value="0.8"><b id="b3v"></b></label></div>
 <div class="info" id="info3"></div>
 <p class="info">Xuất phát từ (−8; 1,2); ★ là cực tiểu. Màu cam: hạ gradient thường; xanh: momentum; tím: Adam (η = 0,4; β₁ = 0,9; β₂ = 0,999). Hạ gradient thường zích zắc theo w₂ vì thung lũng hẹp; η ≥ 0,08 thì phân kỳ.</p></div>
-<div class="flow"><span>Khởi tạo θ</span><i>→</i><span>Dự đoán 𝐲̂ = f(𝐱; θ)</span><i>→</i><span>Tính mất mát L</span><i>→</i><span>Tính gradient 𝐠</span><i>→</i><span>θ ← θ − η𝐠</span><i>→</i><span>Đo trên tập xác thực</span><i>→</i><span><b class="out">Dừng?</b></span></div>
-<div class="demo"><div class="demo-title">Demo 4. Vòng lặp huấn luyện từng bước: mô hình ŷ = wx trên dữ liệu giá nhà</div>
-<div class="st" id="st4"><span>① Khởi tạo θ</span><span>② Dự đoán ŷ = f(x; θ)</span><span>③ Tính mất mát L</span><span>④ Tính gradient g</span><span>⑤ Cập nhật θ ← θ − ηg</span><span>⑥ Đo trên tập xác thực</span><span>⑦ Dừng?</span></div>
+<h2>4.5. Vòng lặp huấn luyện từng bước</h2><div class="demo"><div class="demo-title">Demo 4. Vòng lặp huấn luyện từng bước: mô hình ŷ = wx trên dữ liệu giá nhà</div>
+<div class="st" id="st4"><span>① Khởi tạo 𝛉</span><span>② Dự đoán ŷ = f(x; 𝛉)</span><span>③ Tính mất mát L</span><span>④ Tính gradient g</span><span>⑤ Cập nhật 𝛉 ← 𝛉 − ηg</span><span>⑥ Đo trên tập xác thực</span><span>⑦ Dừng?</span></div>
 <canvas id="cv4" width="620" height="250" aria-label="Đường dự đoán và sai số"></canvas>
 <div class="ctrl"><label>η = <input type="range" id="eta4" min="0.1" max="1.7" step="0.05" value="0.5"><b id="eta4v">0,50</b></label>
 <button id="nx4">Bước tiếp ▶</button><button id="ep4">Chạy hết epoch ⏭</button><button id="au4">Tự chạy ⏵</button><button id="rs4">Đặt lại ↺</button></div>
@@ -208,7 +221,7 @@ details>summary{cursor:pointer;font-weight:600;padding:.5em 0;color:var(--accent
 <table class="t4"><thead><tr><th>Nhà</th><th>x (trăm m²)</th><th>y (tỷ)</th><th>ŷ = wx</th><th>(ŷ − y)²</th></tr></thead><tbody id="tb4"></tbody></table>
 <div id="hist4"></div>
 <p class="info">Dữ liệu huấn luyện: 4 chấm đặc (Bảng 4.2); xác thực: 2 chấm rỗng (số liệu giả định). Đường đỏ là sai số từng mẫu. Điều kiện dừng: |g| &lt; 0,001 hoặc 100 epoch. Thử η = 1,6 để thấy vòng lặp phân kỳ.</p></div>
-<p>Điều kiện dừng: số epoch tối đa, hội tụ (‖𝐠‖ &lt; ε) hoặc <strong>dừng sớm</strong> khi lỗi xác thực không giảm. Tập kiểm tra không tham gia vòng lặp.</p>
+<p>Điều kiện dừng: số epoch tối đa, hội tụ (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>𝐠</mi><mo>‖</mo><mo>&lt;</mo><mi>ε</mi></mrow></math>) hoặc <strong>dừng sớm</strong> khi lỗi xác thực không giảm. Tập kiểm tra không tham gia vòng lặp.</p>
 <details><summary>Xem mã: huấn luyện ŷ = wx bằng NumPy</summary>
 <pre><code>import numpy as np
 x = np.array([0.45, 0.6, 0.8, 1.2])     # diện tích (trăm m²)
@@ -224,7 +237,7 @@ print(epoch, round(w, 3), round(loss, 3))   # 16 6.681 0.726</code></pre></detai
 </section>
 
 <section id="m5"><h1>5. Khái quát hóa, điều chỉnh và đánh giá mô hình</h1>
-<p>Mục tiêu thực sự là dự đoán tốt trên <strong>dữ liệu chưa thấy</strong>. Khoảng cách tổng quát hóa = L<sub>val</sub> − L<sub>tr</sub>.</p>
+<p>Mục tiêu thực sự là dự đoán tốt trên <strong>dữ liệu chưa thấy</strong>. Khoảng cách tổng quát hóa: <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>val</mi></msub><mo>−</mo><msub><mi>L</mi><mi>tr</mi></msub></mrow></math>.</p>
 <table><tr><th>Tình trạng</th><th>Lỗi huấn luyện</th><th>Lỗi xác thực</th><th>Khắc phục</th></tr>
 <tr><td>Chưa khớp (thiên lệch cao)</td><td>Cao</td><td>Cao, gần lỗi huấn luyện</td><td>Mô hình phức tạp hơn, thêm đặc trưng, giảm điều chuẩn</td></tr>
 <tr><td>Vừa khớp</td><td>Thấp</td><td>Thấp</td><td>Giữ nguyên</td></tr>
@@ -409,6 +422,25 @@ document.getElementById('nx4').onclick=nx4;document.getElementById('rs4').onclic
 document.getElementById('ep4').onclick=function(){if(S4.done)return;do{nx4()}while(S4.s!==6&&!S4.done)};
 document.getElementById('au4').onclick=function(){if(T4){clearInterval(T4);T4=null;this.textContent='Tự chạy ⏵'}else if(!S4.done){T4=setInterval(nx4,650);this.textContent='Tạm dừng ⏸'}};
 rs4();draw1();draw3();upd();
+document.querySelectorAll('.demo').forEach(function(d){if(d.querySelector('canvas'))d.classList.add('cv')});
+(function(){var secs=[].slice.call(document.querySelectorAll('main>section')),flat=[],cur=0,links=[].slice.call(document.querySelectorAll('#sidebar a'));
+secs.forEach(function(sec){var h1=sec.querySelector('h1'),kids=[].slice.call(sec.children).filter(function(c){return c!==h1}),gs=[],g=null;
+ kids.forEach(function(k){if(k.tagName==='H2'||!g){g=document.createElement('div');g.className='tp';g.dataset.t=k.tagName==='H2'?k.textContent:'Tổng quan';gs.push(g);sec.appendChild(g)}g.appendChild(k)});
+ var bar=document.createElement('div');bar.className='tabs';var first=flat.length;
+ gs.forEach(function(gr,i){var b=document.createElement('button'),t=gr.dataset.t;b.textContent=t.length>30?t.slice(0,29)+'…':t;b.title=t;if(gs.length<2)b.style.display='none';
+  var idx=flat.length;b.onclick=function(){go(idx)};bar.appendChild(b);flat.push({sec:sec,g:gr,b:b})});
+ var pg=document.createElement('span');pg.className='pg';pg.innerHTML='<button>◀</button><i></i><button>▶</button>';bar.appendChild(pg);
+ pg.children[0].onclick=function(){go(cur-1)};pg.children[2].onclick=function(){go(cur+1)};h1.after(bar)});
+function go(n){cur=Math.max(0,Math.min(flat.length-1,n));var c=flat[cur];
+ flat.forEach(function(f){var on=f===c;f.g.classList.toggle('on',on);f.b.classList.toggle('on',on)});
+ secs.forEach(function(x){x.classList.toggle('act',x===c.sec)});
+ links.forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+c.sec.id)});
+ document.querySelectorAll('.tabs .pg i').forEach(function(i){i.textContent=(cur+1)+'/'+flat.length});
+ history.replaceState(null,'','#'+c.sec.id);window.scrollTo(0,0)}
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.getAttribute('href').slice(1);for(var i=0;i<flat.length;i++)if(flat[i].sec.id===id){go(i);break}})});
+document.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+var h=location.hash.slice(1),st=0;for(var i=0;i<flat.length;i++)if(flat[i].sec.id===h){st=i;break}go(st)})();
+
 })();
 </script>
 </body>
