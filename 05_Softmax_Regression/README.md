@@ -29,7 +29,7 @@ Sau khi hoàn thành chương này, sinh viên có thể:
 | `notebooks/` | Notebook thực hành: [Xem trên GitHub](notebooks/Softmax_Minh_Hoa.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/05_Softmax_Regression/notebooks/Softmax_Minh_Hoa.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chuminhuneti/Machine-Learning/blob/main/05_Softmax_Regression/notebooks/Softmax_Minh_Hoa.ipynb) |
 | `code/` | Mã nguồn Python: [Xem và tải mã nguồn](code/Softmax_Minh_Hoa.py) |
 | `documents/` | Tài liệu học tập: [Đọc tài liệu PDF](documents/Softmax_Regression.pdf) |
-| `html/` | Mô phỏng: [Xem minh họa Softmax Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/05_Softmax_Regression/html/Softmax_Regression_minh_họa.html) |
+| `html/` | Mô phỏng: [Xem minh họa Softmax Regression – Từng bước](https://chuminhuneti.github.io/Machine-Learning/05_Softmax_Regression/html/Softmax_Regression_Mo_Phong.html) |
 | `slides/` | Bài giảng trình chiếu: [Xem slide PDF](slides/Softmax_Regression_Slides.pdf) |
 
 ## 5. Công cụ thực hành
